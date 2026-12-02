@@ -1,4 +1,12 @@
-import { Timestamp, doc, writeBatch, type DocumentData, type DocumentReference, type WriteBatch } from 'firebase/firestore'
+import {
+  Timestamp,
+  doc,
+  getDocsFromServer,
+  writeBatch,
+  type DocumentData,
+  type DocumentReference,
+  type WriteBatch,
+} from 'firebase/firestore'
 import { db } from '../firebase.ts'
 import type { ChangeSet } from '../domain/changeset.ts'
 import { hasUnits, type Exam, type MaterialKind, type Settings } from '../domain/types.ts'
@@ -195,4 +203,35 @@ export function deleteRange(uid: string, materialId: string, rangeId: string, cs
   w.delete(rangeDoc(uid, materialId, rangeId))
   addChangeSet(w, uid, cs, Date.now())
   w.commit()
+}
+
+// ---- リセット（v0.7〜） ----
+
+/**
+ * 全データを消す（設定の「リセット」）：教材（単元・範囲も）・予定・タスク（完了済みも）・設定。
+ * 消し残しがないよう、サーバーから一覧を読んでから消す。オフラインでは読めないので失敗する（エラーを投げる）。
+ * ほかの書き込みと違い、すべて消し終わるまで待つ（画面で「消しています…」を出すため）。消した件数を返す。
+ */
+export async function resetAllData(uid: string): Promise<number> {
+  const [materials, exams, tasks] = await Promise.all([
+    getDocsFromServer(materialsCol(uid)),
+    getDocsFromServer(examsCol(uid)),
+    getDocsFromServer(tasksCol(uid)),
+  ])
+  const children = await Promise.all(
+    materials.docs.flatMap((m) => [getDocsFromServer(unitsCol(uid, m.id)), getDocsFromServer(rangesCol(uid, m.id))]),
+  )
+  const refs: DocumentReference[] = [
+    ...children.flatMap((snap) => snap.docs.map((d) => d.ref)),
+    ...materials.docs.map((d) => d.ref),
+    ...exams.docs.map((d) => d.ref),
+    ...tasks.docs.map((d) => d.ref),
+    settingsDoc(uid),
+  ]
+  for (let i = 0; i < refs.length; i += 450) {
+    const batch = writeBatch(db)
+    for (const ref of refs.slice(i, i + 450)) batch.delete(ref)
+    await batch.commit()
+  }
+  return refs.length - 1
 }

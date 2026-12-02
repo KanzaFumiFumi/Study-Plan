@@ -92,7 +92,7 @@ function ArchivedTasks({ tasks, onRestore }: { tasks: Task[]; onRestore: (task: 
       {[...byDate].map(([date, list]) => (
         <div key={date}>
           <p className="mb-1.5 px-1 text-xs font-semibold text-stone-500">{formatShortDate(date)} に完了</p>
-          <ul className="divide-y divide-stone-100 overflow-hidden rounded-3xl bg-white ring-1 ring-stone-200/80">
+          <ul className="divide-y divide-stone-200/60 overflow-hidden rounded-3xl bg-surface ring-1 ring-stone-200/80">
             {list.map((task) => (
               <ArchivedRow key={task.id} task={task} onRestore={() => onRestore(task)} />
             ))}
@@ -153,7 +153,7 @@ export function ArchiveScreen() {
 
   const itemClass = (active: boolean) =>
     `flex w-full items-center justify-between px-5 py-2.5 text-left text-sm transition ${
-      active ? 'bg-ink font-semibold text-white' : 'text-stone-800 active:bg-stone-100 pc:hover:bg-stone-50'
+      active ? 'bg-stone-200/70 font-semibold text-ink' : 'text-stone-600 active:bg-stone-100 pc:hover:bg-stone-100'
     }`
   const groupClass =
     'sticky top-0 z-10 border-b border-stone-100 bg-stone-50/95 px-5 py-1.5 text-[11px] font-bold tracking-[0.14em] text-stone-500 backdrop-blur'
@@ -162,7 +162,7 @@ export function ArchiveScreen() {
   const selector = (
     <nav
       aria-label="アーカイブのリストを選ぶ"
-      className="thin-scroll max-h-64 overflow-y-auto rounded-3xl bg-white ring-1 ring-stone-200/80 pc:sticky pc:top-8 pc:max-h-[calc(100dvh-8rem)]"
+      className="thin-scroll max-h-64 overflow-y-auto rounded-3xl bg-surface ring-1 ring-stone-200/80 pc:sticky pc:top-8 pc:max-h-[calc(100dvh-8rem)]"
     >
       <div>
         <p className={groupClass}>教材</p>

@@ -2,11 +2,14 @@ import type { ReactNode } from 'react'
 import { useData } from '../data/store.tsx'
 import { BackButton, ScreenTitle } from '../components/ui.tsx'
 
-// 図の色（テーマに合わせた黒と灰色）
-const INK = '#1c1b19'
-const MUTED = '#78716c'
-const LINE = '#d6d3d1'
-const SOFT = '#e7e5e4'
+// 図の色（v0.7〜：暗い背景に合わせる。index.css の配色と同じ値）
+const INK = '#e9e8e3'
+const MUTED = '#a09f99'
+const LINE = '#45443f'
+const SOFT = '#2a2a27'
+/** カードの面と、明るい面の上の文字 */
+const SURFACE = '#161615'
+const ON_INK = '#0e0e0d'
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -19,7 +22,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 
 function Figure({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <figure className="rounded-2xl bg-white p-4 ring-1 ring-stone-200" role="img" aria-label={label}>
+    <figure className="rounded-2xl bg-surface p-4 ring-1 ring-stone-200" role="img" aria-label={label}>
       {children}
     </figure>
   )
@@ -28,9 +31,9 @@ function Figure({ label, children }: { label: string; children: ReactNode }) {
 function Step({ n, x, y, title, sub }: { n: number; x: number; y: number; title: string; sub: string }) {
   return (
     <g>
-      <rect x={x} y={y} width={288} height={50} rx={12} fill="#fff" stroke={INK} strokeWidth={1.25} />
+      <rect x={x} y={y} width={288} height={50} rx={12} fill={SURFACE} stroke={INK} strokeWidth={1.25} />
       <circle cx={x + 20} cy={y + 25} r={11} fill={INK} />
-      <text x={x + 20} y={y + 29.5} textAnchor="middle" fontSize={12} fontWeight={700} fill="#fff">
+      <text x={x + 20} y={y + 29.5} textAnchor="middle" fontSize={12} fontWeight={700} fill={ON_INK}>
         {n}
       </text>
       <text x={x + 40} y={y + 21} fontSize={13.5} fontWeight={700} fill={INK}>
@@ -65,9 +68,9 @@ function CycleFigure({ interval }: { interval: number }) {
         0
       </text>
 
-      <rect x={28} y={172} width={156} height={62} rx={12} fill="#fff" stroke={INK} strokeWidth={1.25} />
+      <rect x={28} y={172} width={156} height={62} rx={12} fill={SURFACE} stroke={INK} strokeWidth={1.25} />
       <circle cx={48} cy={203} r={11} fill={INK} />
-      <text x={48} y={207.5} textAnchor="middle" fontSize={12} fontWeight={700} fill="#fff">
+      <text x={48} y={207.5} textAnchor="middle" fontSize={12} fontWeight={700} fill={ON_INK}>
         3
       </text>
       <text x={66} y={198} fontSize={13.5} fontWeight={700} fill={INK}>
@@ -78,10 +81,10 @@ function CycleFigure({ interval }: { interval: number }) {
       </text>
 
       <rect x={200} y={172} width={116} height={62} rx={12} fill={INK} />
-      <text x={258} y={200} textAnchor="middle" fontSize={15} fontWeight={700} fill="#fff">
+      <text x={258} y={200} textAnchor="middle" fontSize={15} fontWeight={700} fill={ON_INK}>
         卒業
       </text>
-      <text x={258} y={219} textAnchor="middle" fontSize={11} fill="#a8a29e">
+      <text x={258} y={219} textAnchor="middle" fontSize={11} fill="#57564f">
         もう出てこない
       </text>
 
@@ -103,7 +106,7 @@ function EventFigure({ leadDays }: { leadDays: number }) {
       </text>
       <line x1={16} y1={58} x2={304} y2={58} stroke={LINE} strokeWidth={2} />
       <rect x={24} y={52} width={186} height={12} rx={6} fill={SOFT} />
-      <circle cx={24} cy={58} r={6} fill="#fff" stroke={INK} strokeWidth={2} />
+      <circle cx={24} cy={58} r={6} fill={SURFACE} stroke={INK} strokeWidth={2} />
       <circle cx={210} cy={58} r={6} fill={INK} />
       <line x1={296} y1={34} x2={296} y2={64} stroke={INK} strokeWidth={2} />
       <path d="M296 34 H312 L307 40 L312 46 H296 Z" fill={INK} />
@@ -144,7 +147,7 @@ function MemorizeFigure() {
         </g>
       ))}
       <rect x={252} y={36} width={62} height={32} rx={10} fill={INK} />
-      <text x={283} y={57} textAnchor="middle" fontSize={13} fontWeight={700} fill="#fff">
+      <text x={283} y={57} textAnchor="middle" fontSize={13} fontWeight={700} fill={ON_INK}>
         完了
       </text>
     </svg>
@@ -179,8 +182,8 @@ export function GuideScreen({ onBack }: { onBack: () => void }) {
             ['紙の問題集で解く', '間違えた問題に ○△× の印をつける'],
             ['四角を押して完了', '問題集は残った印の数を選ぶだけ。暗記はチェックだけ'],
           ].map(([title, sub], i) => (
-            <li key={title} className="flex gap-3 rounded-2xl bg-white p-3 ring-1 ring-stone-200">
-              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-ink text-xs font-bold text-white">
+            <li key={title} className="flex gap-3 rounded-2xl bg-surface p-3 ring-1 ring-stone-200">
+              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-ink text-xs font-bold text-paper">
                 {i + 1}
               </span>
               <span>
@@ -220,7 +223,7 @@ export function GuideScreen({ onBack }: { onBack: () => void }) {
       </Section>
 
       <Section title="こんなときは">
-        <dl className="divide-y divide-stone-200 overflow-hidden rounded-2xl bg-white ring-1 ring-stone-200">
+        <dl className="divide-y divide-stone-200 overflow-hidden rounded-2xl bg-surface ring-1 ring-stone-200">
           {TIPS.map(([when, what]) => (
             <div key={when} className="px-4 py-3">
               <dt className="text-sm font-semibold">{when}</dt>

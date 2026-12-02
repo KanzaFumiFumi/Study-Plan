@@ -39,13 +39,13 @@ export function DayCell({
       onClick={() => onSelect(date)}
       data-date={date}
       aria-label={label}
-      className={`group flex flex-col items-center gap-1 rounded-xl pt-1 pb-1.5 transition active:scale-95 active:bg-stone-200/60 pc:hover:bg-stone-100 ${
+      className={`group flex flex-col items-center gap-1 rounded-xl pt-1 pb-1.5 transition active:scale-95 active:bg-stone-200/70 pc:hover:bg-stone-100 ${
         tall ? 'pc:h-20 pc:pt-2' : ''
       }`}
     >
       <span
         className={`num flex h-8 w-8 items-center justify-center rounded-full text-[15px] transition ${
-          isToday ? 'bg-ink font-bold text-white shadow-sm' : isPast ? 'text-stone-400' : 'text-ink'
+          isToday ? 'bg-ink font-semibold text-paper' : isPast ? 'text-stone-400' : 'text-stone-800'
         }`}
       >
         {Number(date.slice(8))}

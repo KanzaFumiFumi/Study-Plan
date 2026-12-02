@@ -31,12 +31,12 @@ export function Sheet({
 
   return createPortal(
     <div className="fixed inset-0 z-40 flex items-end justify-center pc:items-center pc:p-6">
-      <div className="absolute inset-0 bg-stone-900/45 backdrop-blur-[2px] motion-safe:animate-fade-in" onClick={onClose} aria-hidden />
+      <div className="absolute inset-0 bg-black/65 backdrop-blur-[2px] motion-safe:animate-fade-in" onClick={onClose} aria-hidden />
       <div
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="relative flex max-h-[90dvh] w-full max-w-lg flex-col rounded-t-3xl bg-paper shadow-2xl motion-safe:animate-sheet-up pc:max-h-[85dvh] pc:rounded-3xl"
+        className="relative flex max-h-[90dvh] w-full max-w-lg flex-col rounded-t-3xl bg-raised ring-1 ring-stone-200/80 motion-safe:animate-sheet-up pc:max-h-[85dvh] pc:rounded-3xl"
       >
         {/* 下から出るシートのつまみ（見た目だけ） */}
         <div className="flex justify-center pt-2.5 pc:hidden" aria-hidden>
@@ -45,7 +45,7 @@ export function Sheet({
         <header className="flex items-start justify-between gap-2 px-5 pt-3 pb-3 pc:pt-5">
           <div className="min-w-0">
             {subtitle && <p className="mb-0.5 text-xs font-medium tracking-[0.14em] text-stone-500">{subtitle}</p>}
-            <h2 className="truncate text-lg font-bold tracking-wide">{title}</h2>
+            <h2 className="truncate text-lg font-semibold tracking-wide">{title}</h2>
           </div>
           <button
             type="button"
@@ -60,7 +60,7 @@ export function Sheet({
         </header>
         <div className="thin-scroll flex-1 overflow-y-auto px-5 pt-1 pb-5">{children}</div>
         {footer && (
-          <div className="border-t border-stone-200/80 bg-paper px-5 pt-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] pc:rounded-b-3xl pc:pb-4">
+          <div className="border-t border-stone-200/80 bg-raised px-5 pt-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] pc:rounded-b-3xl pc:pb-4">
             {footer}
           </div>
         )}

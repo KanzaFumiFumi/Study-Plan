@@ -14,7 +14,7 @@ export function CheckBox({ checked }: { checked: boolean }) {
   return (
     <span
       className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md ${
-        checked ? 'bg-ink text-white motion-safe:animate-pop' : 'bg-white ring-2 ring-stone-300'
+        checked ? 'bg-stone-500 text-paper motion-safe:animate-pop' : 'ring-[1.5px] ring-stone-400'
       }`}
       aria-hidden
     >
@@ -31,7 +31,7 @@ export function CheckBox({ checked }: { checked: boolean }) {
 export function DoneMark({ done }: { done: boolean }) {
   return (
     <span
-      className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${done ? 'bg-ink text-white' : 'ring-2 ring-stone-300'}`}
+      className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${done ? 'bg-stone-500 text-paper' : 'ring-[1.5px] ring-stone-400'}`}
       aria-hidden
     >
       {done && (
@@ -49,7 +49,7 @@ export function ArchiveButton({ onClick }: { onClick: () => void }) {
     <button
       type="button"
       onClick={onClick}
-      className="shrink-0 rounded-full bg-white px-2.5 py-1 text-xs font-semibold text-stone-600 ring-1 ring-stone-300 active:bg-stone-100"
+      className="shrink-0 rounded-full bg-surface px-2.5 py-1 text-xs font-semibold text-stone-600 ring-1 ring-stone-300 active:bg-stone-100"
     >
       アーカイブへ
     </button>

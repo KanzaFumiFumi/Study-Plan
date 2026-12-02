@@ -6,9 +6,43 @@
 @theme {
   --font-sans: system-ui, -apple-system, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic UI",
     Meiryo, sans-serif;
-  /* テーマカラー（黒）と背景。配色を変えるときはここを直す（bg-ink / text-ink / bg-paper などで使う） */
-  --color-ink: #1c1b19;
-  --color-paper: #f5f4f0;
+  /*
+   * 配色（v0.7〜：黒い背景に白い文字）。配色を変えるときはここだけ直す。
+   * 参考：Material Design の暗いテーマ（真っ黒・真っ白を避け、高さは明るさで表す）、
+   * Apple HIG（暗い背景・明るい文字、文字のコントラスト 4.5:1 以上）、Linear（少し暖かい灰色、線は控えめに）。
+   * - paper：画面の背景。surface：カード。raised：シート（いちばん手前）
+   * - ink：いちばん強い文字（と、主ボタン・チェックの色）。その上に乗る文字は text-paper
+   * - stone は「背景からの強さ」の段階：小さい数字ほど背景に近く（面・線）、大きい数字ほど文字に近い
+   *   50〜100 面／200 線／300 強い線／400 弱い文字（4.5:1 以上）／500〜900 文字
+   */
+  --color-paper: #0e0e0d;
+  --color-surface: #161615;
+  --color-raised: #1c1c1a;
+  --color-ink: #e9e8e3;
+
+  --color-stone-50: #131312;
+  --color-stone-100: #1e1e1c;
+  --color-stone-200: #2a2a27;
+  --color-stone-300: #45443f;
+  --color-stone-400: #83827c;
+  --color-stone-500: #a09f99;
+  --color-stone-600: #b5b4ae;
+  --color-stone-700: #c9c8c2;
+  --color-stone-800: #dcdbd6;
+  --color-stone-900: #edece7;
+
+  /* 色は「遅れ」（赤）と「残りの印」（琥珀）だけ。暗い背景用に、面は暗く、文字は明るく彩度を落とす */
+  --color-red-50: #2b1614;
+  --color-red-200: #5a2a24;
+  --color-red-300: #7a3d35;
+  --color-red-600: #f08b7e;
+  --color-red-700: #f2a196;
+  --color-amber-50: #29200f;
+  --color-amber-100: #33290f;
+  --color-amber-200: #5a4519;
+  --color-amber-400: #8a6a26;
+  --color-amber-700: #e0b866;
+  --color-amber-800: #ecc77a;
 
   /* 動き（v0.6〜）。すべて motion-safe: をつけて使い、「視差効果を減らす」設定の端末では動かさない */
   --ease-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -64,6 +98,11 @@ body,
   min-height: 100%;
 }
 
+/* 日付の入力・スクロールバーなど、ブラウザが描く部品も暗い見た目にする */
+:root {
+  color-scheme: dark;
+}
+
 body {
   @apply bg-paper text-ink antialiased;
   -webkit-tap-highlight-color: transparent;
@@ -74,8 +113,8 @@ body {
 }
 
 ::selection {
-  background: var(--color-ink);
-  color: var(--color-paper);
+  background: var(--color-stone-300);
+  color: var(--color-ink);
 }
 
 /* キーボードで操作したときだけ、黒い輪郭でどこにいるか示す（PC版で Tab を使うとき） */
@@ -100,5 +139,5 @@ textarea {
 /* スクロールバーを細く（PC版の選ぶ欄など） */
 .thin-scroll {
   scrollbar-width: thin;
-  scrollbar-color: #d6d3d1 transparent;
+  scrollbar-color: var(--color-stone-300) transparent;
 }

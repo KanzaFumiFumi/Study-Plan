@@ -29,7 +29,7 @@ export function AddMenu({ onPick }: { onPick: (action: AddAction) => void }) {
         type="button"
         onClick={() => setOpen(true)}
         aria-label="追加"
-        className="fixed right-4 bottom-[calc(env(safe-area-inset-bottom)+5.25rem)] z-30 flex h-14 w-14 items-center justify-center rounded-full bg-ink text-white shadow-[0_8px_24px_rgba(28,27,25,0.28)] transition active:scale-90 motion-safe:animate-pop pc:right-10 pc:bottom-10 pc:hover:bg-stone-800"
+        className="fixed right-4 bottom-[calc(env(safe-area-inset-bottom)+5.25rem)] z-30 flex h-14 w-14 items-center justify-center rounded-full bg-ink text-paper shadow-[0_8px_24px_rgba(0,0,0,0.5)] transition active:scale-90 motion-safe:animate-pop pc:right-10 pc:bottom-10 pc:hover:bg-stone-800"
       >
         <PlusIcon className="h-6 w-6" />
       </button>
@@ -44,7 +44,7 @@ export function AddMenu({ onPick }: { onPick: (action: AddAction) => void }) {
                     setOpen(false)
                     onPick(item.key)
                   }}
-                  className="flex h-full w-full items-start gap-3 rounded-2xl bg-white p-3.5 text-left ring-1 ring-stone-200/80 transition active:scale-[0.98] pc:hover:ring-stone-300"
+                  className="flex h-full w-full items-start gap-3 rounded-2xl bg-surface p-3.5 text-left ring-1 ring-stone-200/70 transition active:scale-[0.98] pc:hover:bg-stone-100"
                 >
                   <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-stone-100 text-ink">
                     <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={1.8} aria-hidden>
@@ -52,7 +52,7 @@ export function AddMenu({ onPick }: { onPick: (action: AddAction) => void }) {
                     </svg>
                   </span>
                   <span className="min-w-0">
-                    <span className="block text-sm font-bold">{item.label}</span>
+                    <span className="block text-sm font-semibold">{item.label}</span>
                     <span className="mt-0.5 block text-[11px] leading-snug text-stone-500">{item.hint}</span>
                   </span>
                 </button>

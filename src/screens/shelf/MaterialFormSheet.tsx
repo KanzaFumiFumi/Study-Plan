@@ -137,7 +137,7 @@ export function MaterialFormSheet({
         {material?.kind === 'memorize' && <TargetLapsField value={targetLaps} onChange={setTargetLaps} />}
 
         {material && (
-          <div className="rounded-2xl bg-white p-3.5 ring-1 ring-stone-200/80">
+          <div className="rounded-2xl bg-surface p-3.5 ring-1 ring-stone-200/80">
             {material.archived ? (
               <Button variant="secondary" className="w-full" onClick={() => handleArchive(false)}>
                 アーカイブを解除

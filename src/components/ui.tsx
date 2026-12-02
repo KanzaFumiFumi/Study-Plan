@@ -5,10 +5,10 @@ import type { ButtonHTMLAttributes, ReactNode } from 'react'
 type Variant = 'primary' | 'secondary' | 'danger' | 'ghost' | 'soft'
 
 const VARIANTS: Record<Variant, string> = {
-  primary: 'bg-ink text-white shadow-sm active:bg-stone-700 disabled:bg-stone-300 disabled:shadow-none pc:hover:bg-stone-800',
-  secondary: 'bg-white text-stone-800 ring-1 ring-stone-300 active:bg-stone-100 disabled:text-stone-400 pc:hover:bg-stone-50',
+  primary: 'bg-ink text-paper active:bg-stone-700 disabled:bg-stone-200 disabled:text-stone-400 pc:hover:bg-stone-800',
+  secondary: 'bg-stone-100 text-stone-800 ring-1 ring-stone-200 active:bg-stone-200 disabled:text-stone-400 pc:hover:bg-stone-200/70',
   soft: 'bg-stone-200/70 text-stone-800 active:bg-stone-300/70 disabled:text-stone-400 pc:hover:bg-stone-200',
-  danger: 'bg-white text-red-700 ring-1 ring-red-200 active:bg-red-50 disabled:text-red-300 pc:hover:bg-red-50',
+  danger: 'bg-transparent text-red-700 ring-1 ring-red-200 active:bg-red-50 disabled:text-red-300 pc:hover:bg-red-50',
   ghost: 'text-ink underline-offset-4 active:underline disabled:text-stone-400 pc:hover:underline',
 }
 
@@ -47,7 +47,7 @@ export function IconButton({
 }
 
 export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <div className={`rounded-2xl bg-white p-4 shadow-[0_1px_2px_rgba(28,27,25,0.04)] ring-1 ring-stone-200/80 ${className}`}>{children}</div>
+  return <div className={`rounded-2xl bg-surface p-4 ring-1 ring-stone-200/70 ${className}`}>{children}</div>
 }
 
 /** 画面の見出し。eyebrow は上に小さく出す補足（日付など） */
@@ -56,7 +56,7 @@ export function ScreenTitle({ children, action, eyebrow }: { children: ReactNode
     <div className="mb-6 flex items-end justify-between gap-3 motion-safe:animate-rise">
       <div className="min-w-0">
         {eyebrow && <p className="mb-1 text-xs font-medium tracking-[0.12em] text-stone-500">{eyebrow}</p>}
-        <h1 className="truncate text-[28px] leading-tight font-bold tracking-wider">{children}</h1>
+        <h1 className="truncate text-[26px] leading-tight font-semibold tracking-wide">{children}</h1>
       </div>
       {action && <div className="flex shrink-0 items-center gap-2">{action}</div>}
     </div>
@@ -85,7 +85,7 @@ export function Field({ label, hint, children }: { label: string; hint?: string;
 
 /** 入力欄の見た目（幅なし）。幅を指定したいときに使う */
 export const inputBaseClass =
-  'block rounded-xl border-0 bg-white px-3 py-2.5 ring-1 ring-stone-300 transition focus:ring-2 focus:ring-ink focus:outline-none'
+  'block rounded-xl border-0 bg-stone-50 px-3 py-2.5 text-ink ring-1 ring-stone-300 transition placeholder:text-stone-400 focus:ring-2 focus:ring-stone-500 focus:outline-none'
 
 export const inputClass = `${inputBaseClass} w-full`
 
@@ -99,7 +99,7 @@ export function Segmented<T extends string>({
   onChange: (value: T) => void
 }) {
   return (
-    <div className="grid rounded-xl bg-stone-200/70 p-1" style={{ gridTemplateColumns: `repeat(${options.length}, 1fr)` }}>
+    <div className="grid rounded-xl bg-stone-100 p-1" style={{ gridTemplateColumns: `repeat(${options.length}, 1fr)` }}>
       {options.map((o) => (
         <button
           key={o.value}
@@ -107,7 +107,7 @@ export function Segmented<T extends string>({
           onClick={() => onChange(o.value)}
           aria-pressed={o.value === value}
           className={`rounded-lg py-1.5 text-sm font-medium transition ${
-            o.value === value ? 'bg-white text-ink shadow-sm' : 'text-stone-500 pc:hover:text-stone-800'
+            o.value === value ? 'bg-stone-300 text-ink' : 'text-stone-500 pc:hover:text-stone-800'
           }`}
         >
           {o.label}
@@ -136,7 +136,7 @@ export function ChoiceChips<T extends string | number>({
           onClick={() => onChange(o.value)}
           aria-pressed={o.value === value}
           className={`rounded-full px-3.5 py-1.5 text-sm ring-1 transition active:scale-95 ${
-            o.value === value ? 'bg-ink font-semibold text-white ring-ink' : 'bg-white text-stone-700 ring-stone-300 pc:hover:bg-stone-50'
+            o.value === value ? 'bg-stone-200 font-semibold text-ink ring-stone-500' : 'bg-transparent text-stone-600 ring-stone-300 pc:hover:bg-stone-100'
           }`}
         >
           {o.label}
@@ -159,7 +159,7 @@ export type BadgeTone = 'plain' | 'ink' | 'outline' | 'soft' | 'warn' | 'danger'
 
 const BADGE_TONES: Record<BadgeTone, string> = {
   plain: 'bg-stone-100 text-stone-600',
-  ink: 'bg-ink text-white',
+  ink: 'bg-stone-200 text-ink ring-1 ring-inset ring-stone-400',
   outline: 'text-stone-700 ring-1 ring-inset ring-stone-300',
   soft: 'bg-stone-200 text-stone-800',
   warn: 'bg-amber-50 text-amber-800 ring-1 ring-inset ring-amber-200',

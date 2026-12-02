@@ -87,7 +87,7 @@ function Card({ task, onOpen, onCheck }: { task: Task; onOpen: () => void; onChe
   }
 
   return (
-    <li className="flex rounded-2xl bg-white shadow-[0_1px_2px_rgba(28,27,25,0.05)] ring-1 ring-stone-200/80 transition pc:hover:ring-stone-300">
+    <li className="flex rounded-2xl bg-surface ring-1 ring-stone-200/70 transition pc:hover:ring-stone-300">
       <button
         type="button"
         onClick={onCheck}
@@ -120,7 +120,7 @@ function Card({ task, onOpen, onCheck }: { task: Task; onOpen: () => void; onChe
               onClick={togglePlanned}
               aria-pressed={planned}
               className={`ml-auto rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ${
-                planned ? 'bg-ink text-white ring-ink' : 'bg-white text-stone-700 ring-stone-300 active:bg-stone-100'
+                planned ? 'bg-stone-200 text-ink ring-stone-500' : 'text-stone-600 ring-stone-300 active:bg-stone-100'
               }`}
             >
               {planned ? '✓ 今日やる' : '今日やる'}
@@ -138,7 +138,7 @@ function DoneCard({ task, onUncheck, onArchive }: { task: Task; onUncheck: () =>
   const view = viewTask(task, data)
   const { label, title } = cardText(task, view)
   return (
-    <li className="flex items-center gap-2 rounded-2xl bg-white/60 pr-3 ring-1 ring-stone-200/70">
+    <li className="flex items-center gap-2 rounded-2xl bg-surface/60 pr-3 ring-1 ring-stone-200/70">
       <button
         type="button"
         onClick={onUncheck}
@@ -185,7 +185,7 @@ export function ListsScreen() {
   const selector = (
     <nav
       aria-label="リストを選ぶ"
-      className="thin-scroll max-h-64 overflow-y-auto rounded-3xl bg-white ring-1 ring-stone-200/80 pc:sticky pc:top-8 pc:max-h-[calc(100dvh-8rem)]"
+      className="thin-scroll max-h-64 overflow-y-auto rounded-3xl bg-surface ring-1 ring-stone-200/80 pc:sticky pc:top-8 pc:max-h-[calc(100dvh-8rem)]"
     >
       {LIST_GROUPS.map((group) => (
         <div key={group}>
@@ -202,7 +202,7 @@ export function ListsScreen() {
                 onClick={() => select(d.key)}
                 aria-current={active ? 'true' : undefined}
                 className={`flex w-full items-center justify-between px-5 py-2.5 text-left text-sm transition ${
-                  active ? 'bg-ink font-semibold text-white' : 'text-stone-800 active:bg-stone-100 pc:hover:bg-stone-50'
+                  active ? 'bg-stone-200/70 font-semibold text-ink' : 'text-stone-600 active:bg-stone-100 pc:hover:bg-stone-100'
                 }`}
               >
                 <span>{d.label}</span>
@@ -219,10 +219,10 @@ export function ListsScreen() {
   )
 
   const list = (
-    <section aria-label={`${LIST_GROUP_LABEL[def.group]}の${def.label}のリスト`} className="rounded-3xl bg-stone-200/60 p-3">
+    <section aria-label={`${LIST_GROUP_LABEL[def.group]}の${def.label}のリスト`} className="rounded-3xl bg-stone-50 p-3 ring-1 ring-stone-200/60">
       <header className="px-1 pb-2.5">
         <div className="flex items-center gap-2">
-          <h2 className="text-lg font-bold tracking-wide">{def.label}</h2>
+          <h2 className="text-lg font-semibold tracking-wide">{def.label}</h2>
           <span className="num text-sm text-stone-500">{tasks.length}</span>
           <span className="ml-auto">
             <Badge tone={def.group === 'assignment' ? 'plain' : 'outline'}>{LIST_GROUP_LABEL[def.group]}</Badge>
@@ -262,7 +262,7 @@ export function ListsScreen() {
           key={action.label}
           type="button"
           onClick={() => ('sheet' in action ? setAdding(action.sheet) : nav(action.screen))}
-          className="mt-2 block w-full rounded-xl px-2 py-2 text-left text-sm font-medium text-stone-600 transition active:bg-stone-300/60 pc:hover:bg-stone-300/40"
+          className="mt-2 block w-full rounded-xl px-2 py-2 text-left text-sm font-medium text-stone-500 transition active:bg-stone-100 pc:hover:bg-stone-100 pc:hover:text-stone-700"
         >
           {action.label}
           {'screen' in action && ' ›'}

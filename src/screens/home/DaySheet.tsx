@@ -118,7 +118,7 @@ export function DaySheet({
     toast('この日の暗記を外しました')
   }
 
-  const listClass = 'divide-y divide-stone-100 overflow-hidden rounded-2xl bg-white ring-1 ring-stone-200/80'
+  const listClass = 'divide-y divide-stone-200/60 overflow-hidden rounded-2xl bg-surface ring-1 ring-stone-200/80'
   const none = <p className="px-1 text-sm text-stone-400">なし</p>
 
   return (
@@ -143,9 +143,9 @@ export function DaySheet({
                   <button
                     type="button"
                     onClick={() => onEditExam(exam)}
-                    className="flex w-full items-center gap-2.5 rounded-2xl bg-ink px-4 py-3 text-left text-white transition active:scale-[0.99]"
+                    className="flex w-full items-center gap-2.5 rounded-2xl bg-stone-100 px-4 py-3 text-left ring-1 ring-stone-200 transition active:scale-[0.99] pc:hover:bg-stone-200/70"
                   >
-                    <span className="h-2 w-2 rotate-45 bg-white" aria-hidden />
+                    <span className="h-2 w-2 rotate-45 bg-ink" aria-hidden />
                     <span className="min-w-0 flex-1 truncate font-semibold">{exam.name}</span>
                     {exam.category && <span className="text-xs text-stone-400">{exam.category}</span>}
                   </button>
@@ -157,7 +157,7 @@ export function DaySheet({
             <button
               type="button"
               onClick={() => onAddExam(date)}
-              className="flex w-full items-center justify-center gap-1.5 rounded-2xl border border-dashed border-stone-300 py-2.5 text-sm font-medium text-stone-600 transition active:bg-stone-100 pc:hover:bg-white"
+              className="flex w-full items-center justify-center gap-1.5 rounded-2xl border border-dashed border-stone-300 py-2.5 text-sm font-medium text-stone-500 transition active:bg-stone-100 pc:hover:bg-stone-100 pc:hover:text-stone-700"
             >
               <PlusIcon />
               この日に予定を追加

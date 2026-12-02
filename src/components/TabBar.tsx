@@ -43,7 +43,7 @@ function TabIcon({ path, active, className }: { path: string; active: boolean; c
 /** スマホ版：画面の下のタブ。今いる画面には下に小さな点 */
 export function TabBar({ current, onChange }: { current: TabKey; onChange: (tab: TabKey) => void }) {
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-stone-200/80 bg-paper/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl">
+    <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-stone-200/60 bg-paper/85 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl">
       <ul className="mx-auto grid max-w-lg grid-cols-5">
         {TABS.map((tab) => {
           const active = tab.key === current
@@ -54,10 +54,10 @@ export function TabBar({ current, onChange }: { current: TabKey; onChange: (tab:
                 onClick={() => onChange(tab.key)}
                 aria-current={active ? 'page' : undefined}
                 className={`relative flex w-full flex-col items-center gap-0.5 pt-2 pb-2.5 text-[11px] tracking-tight whitespace-nowrap transition active:scale-95 ${
-                  active ? 'font-bold text-ink' : 'text-stone-400'
+                  active ? 'font-semibold text-ink' : 'text-stone-400'
                 }`}
               >
-                <TabIcon path={tab.icon} active={active} className="h-6 w-6" />
+                <TabIcon path={tab.icon} active={active} className="h-[22px] w-[22px]" />
                 {tab.label}
                 <span
                   className={`absolute bottom-1 h-1 w-1 rounded-full bg-ink transition-opacity ${active ? 'opacity-100' : 'opacity-0'}`}
@@ -75,12 +75,12 @@ export function TabBar({ current, onChange }: { current: TabKey; onChange: (tab:
 /** PC版：画面の左のメニュー。中身はタブと同じ */
 export function SideNav({ current, onChange }: { current: TabKey; onChange: (tab: TabKey) => void }) {
   return (
-    <nav className="fixed inset-y-0 left-0 z-20 flex w-60 flex-col border-r border-stone-200/80 bg-paper px-4 py-7">
+    <nav className="fixed inset-y-0 left-0 z-20 flex w-60 flex-col border-r border-stone-200/60 bg-stone-50 px-4 py-7">
       <div className="flex items-center gap-3 px-2 pb-8">
         <img src="/icon.svg" alt="" className="h-9 w-9 rounded-xl" />
         <div>
-          <p className="text-sm leading-tight font-bold tracking-wider">学習ワークフロー</p>
-          <p className="text-[11px] text-stone-500">周回と暗記のToDo</p>
+          <p className="text-sm leading-tight font-semibold tracking-wide">学習ワークフロー</p>
+          <p className="text-[11px] text-stone-400">周回と暗記のToDo</p>
         </div>
       </div>
       <ul className="space-y-1">
@@ -93,10 +93,10 @@ export function SideNav({ current, onChange }: { current: TabKey; onChange: (tab
                 onClick={() => onChange(tab.key)}
                 aria-current={active ? 'page' : undefined}
                 className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm transition ${
-                  active ? 'bg-ink font-semibold text-white shadow-sm' : 'text-stone-600 hover:bg-stone-200/60 hover:text-ink'
+                  active ? 'bg-stone-200/70 font-semibold text-ink' : 'text-stone-500 hover:bg-stone-100 hover:text-stone-800'
                 }`}
               >
-                <TabIcon path={tab.icon} active={active} className="h-5 w-5" />
+                <TabIcon path={tab.icon} active={active} className="h-[18px] w-[18px]" />
                 {tab.label}
               </button>
             </li>

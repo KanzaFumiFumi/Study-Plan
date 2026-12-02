@@ -38,7 +38,7 @@ function GroupedPicker({
         const count = keys.filter((k) => selected.has(k)).length
         const all = count === keys.length
         return (
-          <details key={material.id} open className="overflow-hidden rounded-2xl bg-white ring-1 ring-stone-200/80">
+          <details key={material.id} open className="overflow-hidden rounded-2xl bg-surface ring-1 ring-stone-200/80">
             <summary className="flex cursor-pointer items-center gap-2 bg-stone-50 px-3.5 py-2.5 text-sm font-semibold">
               <span className="min-w-0 flex-1 truncate">
                 {material.name}
@@ -56,7 +56,7 @@ function GroupedPicker({
                 {all ? 'すべて外す' : 'すべて選ぶ'}
               </button>
             </summary>
-            <ul className="divide-y divide-stone-100">
+            <ul className="divide-y divide-stone-200/60">
               {items.map((item) => (
                 <li key={item.key}>
                   <label className="flex cursor-pointer items-center gap-3 px-3.5 py-2.5 active:bg-stone-50 pc:hover:bg-stone-50">

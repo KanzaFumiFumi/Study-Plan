@@ -46,7 +46,7 @@ function ArrowIcon({ up }: { up: boolean }) {
 /** 並べ替えの ↑↓ ボタン */
 function MoveButtons({ onUp, onDown, canUp, canDown, label }: { onUp: () => void; onDown: () => void; canUp: boolean; canDown: boolean; label: string }) {
   const cls =
-    'flex h-9 w-9 items-center justify-center rounded-lg bg-white text-ink ring-1 ring-stone-300 active:bg-stone-100 disabled:opacity-30'
+    'flex h-9 w-9 items-center justify-center rounded-lg bg-surface text-ink ring-1 ring-stone-300 active:bg-stone-100 disabled:opacity-30'
   return (
     <span className="flex shrink-0 gap-1.5">
       <button type="button" className={cls} disabled={!canUp} onClick={onUp} aria-label={`${label}を上へ`}>
@@ -96,9 +96,9 @@ export function MaterialCard({
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           {material.subject && !move && <p className="mb-0.5 text-[11px] font-medium tracking-wider text-stone-500">{material.subject}</p>}
-          <p className="leading-snug font-bold">{material.name}</p>
+          <p className="leading-snug font-semibold">{material.name}</p>
         </div>
-        {!move && <span className="num shrink-0 text-lg leading-none font-bold text-stone-300">{percent}<span className="text-xs">%</span></span>}
+        {!move && <span className="num shrink-0 text-lg leading-none font-semibold text-stone-400">{percent}<span className="text-xs">%</span></span>}
       </div>
       <p className="mt-1.5 text-xs text-stone-500">{summary}</p>
       {!move && (
@@ -111,14 +111,14 @@ export function MaterialCard({
 
   if (move) {
     return (
-      <li className="flex items-center gap-3 rounded-2xl bg-white p-3 pl-4 ring-1 ring-stone-200/80">
+      <li className="flex items-center gap-3 rounded-2xl bg-surface p-3 pl-4 ring-1 ring-stone-200/80">
         <div className="min-w-0 flex-1">{body}</div>
         <MoveButtons {...move} label={material.name} />
       </li>
     )
   }
   return (
-    <li className="flex flex-col rounded-3xl bg-white shadow-[0_1px_2px_rgba(28,27,25,0.04)] ring-1 ring-stone-200/80 transition pc:hover:-translate-y-0.5 pc:hover:shadow-md">
+    <li className="flex flex-col rounded-3xl bg-surface ring-1 ring-stone-200/70 transition pc:hover:bg-stone-100/60 pc:hover:ring-stone-300">
       <button type="button" onClick={onOpen} className="w-full flex-1 rounded-3xl p-5 text-left transition active:scale-[0.99]">
         {body}
       </button>
@@ -220,7 +220,7 @@ export function ShelfScreen() {
             onClick={() => setReordering(!reordering)}
             aria-pressed={reordering}
             className={`rounded-full px-3.5 py-1.5 text-sm font-semibold ring-1 transition active:scale-95 ${
-              reordering ? 'bg-ink text-white ring-ink' : 'bg-white text-stone-700 ring-stone-300 pc:hover:bg-stone-50'
+              reordering ? 'bg-stone-200 text-ink ring-stone-500' : 'text-stone-600 ring-stone-300 pc:hover:bg-stone-100'
             }`}
           >
             {reordering ? '並べ替え完了' : '並べ替え'}
@@ -282,7 +282,7 @@ export function ShelfScreen() {
         <button
           type="button"
           onClick={openArchive}
-          className="mt-8 flex w-full items-center justify-between rounded-2xl px-4 py-3 text-sm text-stone-500 ring-1 ring-stone-200/80 transition active:bg-stone-100 pc:hover:bg-white"
+          className="mt-8 flex w-full items-center justify-between rounded-2xl px-4 py-3 text-sm text-stone-500 ring-1 ring-stone-200/80 transition active:bg-stone-100 pc:hover:bg-surface"
         >
           <span>アーカイブした{MATERIAL_KIND_LABEL[kind]}の教材 {archived.length}冊</span>
           <span className="flex items-center gap-1 font-semibold text-stone-700">

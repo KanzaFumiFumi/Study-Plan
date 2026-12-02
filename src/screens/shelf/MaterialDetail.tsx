@@ -131,8 +131,8 @@ export function MaterialDetail({
         </div>
       )}
 
-      <div className="mb-6 rounded-3xl bg-white p-4 ring-1 ring-stone-200/80">
-        <div className="grid grid-cols-4 divide-x divide-stone-100">
+      <div className="mb-6 rounded-3xl bg-surface p-4 ring-1 ring-stone-200/80">
+        <div className="grid grid-cols-4 divide-x divide-stone-200/60">
           {summary.map(([label, count]) => (
             <div key={label} className="px-1 text-center">
               <p className="num text-xl font-bold">{count}</p>
@@ -151,7 +151,7 @@ export function MaterialDetail({
       {items.length === 0 ? (
         <EmptyState>{childLabel}がまだありません。下のボタンから、改行区切りでまとめて追加できます。</EmptyState>
       ) : (
-        <ul className="divide-y divide-stone-100 overflow-hidden rounded-3xl bg-white ring-1 ring-stone-200/80">
+        <ul className="divide-y divide-stone-200/60 overflow-hidden rounded-3xl bg-surface ring-1 ring-stone-200/80">
           {isCycle
             ? myUnits.map((unit) => (
                 <li key={unit.id}>

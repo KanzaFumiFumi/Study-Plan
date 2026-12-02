@@ -18,7 +18,7 @@ function EventRow({ exam, onOpen }: { exam: Exam; onOpen: () => void }) {
       <button
         type="button"
         onClick={onOpen}
-        className="flex w-full items-center gap-4 rounded-2xl bg-white p-3 pr-4 text-left ring-1 ring-stone-200/80 transition active:scale-[0.99] pc:hover:ring-stone-300"
+        className="flex w-full items-center gap-4 rounded-2xl bg-surface p-3 pr-4 text-left ring-1 ring-stone-200/80 transition active:scale-[0.99] pc:hover:ring-stone-300"
       >
         <span className="flex w-12 shrink-0 flex-col items-center rounded-xl bg-stone-100 py-1.5">
           <span className="num text-[10px] font-semibold text-stone-500">{m}月</span>

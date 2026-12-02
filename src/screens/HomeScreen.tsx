@@ -34,7 +34,7 @@ function ProgressRing({ done, total }: { done: number; total: number }) {
   return (
     <div className="relative h-14 w-14 shrink-0" role="img" aria-label={`今日のチェックリスト ${done} / ${total} 完了`}>
       <svg viewBox="0 0 56 56" className="h-14 w-14 -rotate-90" aria-hidden>
-        <circle cx="28" cy="28" r={r} fill="none" stroke="#e7e5e4" strokeWidth="4" />
+        <circle cx="28" cy="28" r={r} fill="none" stroke="currentColor" strokeWidth="4" className="text-stone-200" />
         <circle
           cx="28"
           cy="28"
@@ -48,7 +48,7 @@ function ProgressRing({ done, total }: { done: number; total: number }) {
           className="text-ink transition-[stroke-dashoffset] duration-500"
         />
       </svg>
-      <span className="num absolute inset-0 flex items-center justify-center text-[13px] font-bold">
+      <span className="num absolute inset-0 flex items-center justify-center text-[13px] font-semibold text-stone-700">
         {total ? `${done}/${total}` : '—'}
       </span>
     </div>
@@ -66,7 +66,7 @@ function NextEvent({ onOpenList, onAdd }: { onOpenList: () => void; onAdd: () =>
       <button
         type="button"
         onClick={onAdd}
-        className="flex w-full items-center gap-3 rounded-3xl border border-dashed border-stone-300 p-4 text-left text-sm text-stone-500 transition active:bg-stone-100 pc:hover:bg-white"
+        className="flex w-full items-center gap-3 rounded-3xl border border-dashed border-stone-300 p-4 text-left text-sm text-stone-500 transition active:bg-stone-100 pc:hover:bg-surface"
       >
         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-stone-200/70 text-stone-600">
           <PlusIcon />
@@ -80,36 +80,30 @@ function NextEvent({ onOpenList, onAdd }: { onOpenList: () => void; onAdd: () =>
       type="button"
       onClick={onOpenList}
       aria-label={`予定の一覧（次は${next.exam.name}）`}
-      className="relative w-full overflow-hidden rounded-3xl bg-ink p-5 text-left text-white shadow-[0_10px_30px_-12px_rgba(28,27,25,0.6)] transition active:scale-[0.99]"
+      className="relative w-full overflow-hidden rounded-3xl bg-surface p-5 text-left ring-1 ring-stone-200/70 transition active:scale-[0.99] pc:hover:ring-stone-300"
     >
-      {/* うっすらとした同心円（飾り） */}
-      <svg viewBox="0 0 200 200" className="pointer-events-none absolute -top-16 -right-16 h-56 w-56 text-white/[0.06]" aria-hidden>
-        {[30, 55, 80, 100].map((r) => (
-          <circle key={r} cx="100" cy="100" r={r} fill="none" stroke="currentColor" strokeWidth="1.2" />
-        ))}
-      </svg>
       <div className="relative flex items-end justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-[11px] font-medium tracking-[0.18em] text-stone-400">
+          <p className="text-[11px] font-medium tracking-[0.14em] text-stone-500">
             {next.exam.category ? `${next.exam.category}・` : ''}
             {formatShortDate(next.exam.date)}
           </p>
-          <p className="mt-1 truncate text-lg font-bold tracking-wide">{next.exam.name}</p>
+          <p className="mt-1 truncate text-lg font-semibold tracking-wide">{next.exam.name}</p>
         </div>
         <p className="shrink-0 text-right">
           {next.daysLeft === 0 ? (
-            <span className="text-3xl font-bold">今日</span>
+            <span className="text-3xl font-semibold">今日</span>
           ) : (
             <>
-              <span className="text-xs text-stone-400">あと</span>
-              <span className="num mx-1 text-5xl leading-none font-bold">{next.daysLeft}</span>
-              <span className="text-xs text-stone-400">日</span>
+              <span className="text-xs text-stone-500">あと</span>
+              <span className="num mx-1 text-5xl leading-none font-light">{next.daysLeft}</span>
+              <span className="text-xs text-stone-500">日</span>
             </>
           )}
         </p>
       </div>
       {rest.length > 0 && (
-        <ul className="relative mt-4 space-y-1 border-t border-white/15 pt-3 text-xs text-stone-300">
+        <ul className="relative mt-4 space-y-1 border-t border-stone-200 pt-3 text-xs text-stone-600">
           {rest.slice(0, 2).map(({ exam, daysLeft }) => (
             <li key={exam.id} className="flex justify-between gap-2">
               <span className="truncate">{exam.name}</span>
@@ -133,12 +127,12 @@ function StartGuide() {
     { text: '試験・大会などの日は「＋」→「予定」、単語帳はカレンダーの日付をタップして割り当てる' },
   ]
   return (
-    <section className="rounded-3xl bg-white p-5 ring-1 ring-stone-200/80">
-      <h2 className="font-bold tracking-wide">はじめかた</h2>
+    <section className="rounded-3xl bg-surface p-5 ring-1 ring-stone-200/80">
+      <h2 className="font-semibold tracking-wide">はじめかた</h2>
       <ol className="mt-4 space-y-3.5">
         {steps.map((s, i) => (
           <li key={s.text} className="flex items-start gap-3">
-            <span className="num flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-ink text-xs font-bold text-white">
+            <span className="num flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-stone-200 text-xs font-semibold text-ink">
               {i + 1}
             </span>
             <span className="flex-1 text-sm leading-relaxed">{s.text}</span>
@@ -174,9 +168,9 @@ function DueTodayAssignments() {
     <section>
       <SectionHeader aside={tasks.length > 0 && `${done} / ${tasks.length} 完了`}>今日提出の課題</SectionHeader>
       {tasks.length === 0 ? (
-        <p className="rounded-2xl bg-white/60 px-4 py-3 text-sm text-stone-400 ring-1 ring-stone-200/80">今日が締切の課題はありません</p>
+        <p className="rounded-2xl bg-surface/60 px-4 py-3 text-sm text-stone-400 ring-1 ring-stone-200/80">今日が締切の課題はありません</p>
       ) : (
-        <ul className="divide-y divide-stone-100 overflow-hidden rounded-2xl bg-white ring-1 ring-stone-200/80">
+        <ul className="divide-y divide-stone-200/60 overflow-hidden rounded-2xl bg-surface ring-1 ring-stone-200/80">
           {tasks.map((task) => {
             const view = viewTask(task, data)
             const isDone = task.status === 'done'
@@ -270,7 +264,7 @@ export function HomeScreen() {
     <header className="mb-6 motion-safe:animate-rise">
       <div className="mb-5 flex items-center justify-between gap-2">
         <LayoutSwitch />
-        <IconButton label="使い方" onClick={() => nav('guide')} className="text-sm font-bold ring-1 ring-stone-300">
+        <IconButton label="使い方" onClick={() => nav('guide')} className="text-sm font-semibold ring-1 ring-stone-300">
           ?
         </IconButton>
       </div>
@@ -279,7 +273,7 @@ export function HomeScreen() {
           <p className="num text-xs font-medium tracking-[0.18em] text-stone-500">
             {today.slice(0, 4)}年・{weekdayOf(today)}曜日
           </p>
-          <h1 className="num mt-1 text-[40px] leading-none font-bold tracking-wide">{formatMonthDay(today)}</h1>
+          <h1 className="num mt-1.5 text-[40px] leading-none font-light tracking-wide">{formatMonthDay(today)}</h1>
         </div>
         <ProgressRing done={done.length} total={total} />
       </div>
@@ -299,7 +293,7 @@ export function HomeScreen() {
           「リスト」の「今日やる」や、右下の「＋」から追加できます。
         </EmptyState>
       ) : (
-        <ul className="divide-y divide-stone-100 overflow-hidden rounded-3xl bg-white shadow-[0_1px_2px_rgba(28,27,25,0.04)] ring-1 ring-stone-200/80">
+        <ul className="divide-y divide-stone-200/60 overflow-hidden rounded-3xl bg-surface ring-1 ring-stone-200/70">
           {items.map((item) => (
             <ChecklistRow key={item.task.id} item={item} onOpen={() => setCompleting(item.task)} onCheck={() => actions.check(item.task)} />
           ))}

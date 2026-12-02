@@ -41,8 +41,8 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           className="pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+4.75rem)] z-50 pc:bottom-8 pc:left-60 flex justify-center px-4"
         >
           <p
-            className={`max-w-md rounded-full px-5 py-2.5 text-sm text-white shadow-xl motion-safe:animate-rise ${
-              toast.tone === 'error' ? 'bg-red-700' : 'bg-ink'
+            className={`max-w-md rounded-full px-5 py-2.5 text-sm shadow-[0_8px_24px_rgba(0,0,0,0.5)] ring-1 motion-safe:animate-rise ${
+              toast.tone === 'error' ? 'bg-red-50 text-red-700 ring-red-200' : 'bg-stone-200 text-ink ring-stone-300'
             }`}
           >
             {toast.message}

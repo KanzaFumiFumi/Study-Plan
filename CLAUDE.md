@@ -3,12 +3,19 @@
 問題集の「周回」と単語帳などの「暗記」を、定期考査・模試・資格・共通テスト、さらに大会・旅行・趣味などの「予定」に向けて
 同じ手順で回すための個人用ToDo。利用者は1人。スマホ（ホーム画面のPWA）とPCの両方で使う。**UIの文言はすべて日本語。**
 
-## 見た目（v0.2〜）
-- テーマカラーは黒。落ち着いたモノトーン（`stone` 系の灰色）。色を使うのは「遅れ」（赤）と「残りの印」（琥珀）だけ。
-- テーマカラーと背景は `src/index.css` の `@theme`（`--color-ink` / `--color-paper`）で定義し、`bg-ink` `text-ink` などで使う。
-  PWA の色は `vite.config.ts`・`index.html`・`public/icon.svg`（`npm run icons` で再生成）に同じ値を書いている。
+## 見た目（v0.2〜、v0.7 で黒い背景・白い文字に）
+- **黒い背景に白い文字の、落ち着いて集中できる画面。** 色を使うのは「遅れ」（赤）と「残りの印」（琥珀）だけ。
+  参考にしたもの：Material Design の暗いテーマ（真っ黒・真っ白を避ける、高さは影ではなく面の明るさで表す、文字の強さを3段階に）、
+  Apple HIG（文字のコントラスト 4.5:1 以上）、Linear の UI 刷新（ナビゲーションは控えめ、線は柔らかく、少し暖かい灰色）、Vercel Geist（暗い灰色の段階）。
+- 配色はすべて `src/index.css` の `@theme` で定義する（変えるときはそこだけ直す）。
+  - `paper`（画面の背景 #0e0e0d）・`surface`（カード）・`raised`（シート）。カードは `bg-surface`、白（`bg-white`）は使わない。
+  - `ink`（いちばん強い文字 #e9e8e3）。明るい面（`bg-ink`）の上の文字は `text-paper`。明るい面は主ボタン・＋・今日の日付など「1画面に1つの主役」だけに使う。
+  - `stone` は暗い背景用に入れ替えてある：**数字が小さいほど背景に近い**（50〜100 面、200 線、300 強い線、400 弱い文字〈4.5:1 以上〉、500〜900 文字）。
+    選んでいる状態は明るい塊ではなく `bg-stone-200/70 text-ink` のように少し明るい面で示す。
+  - 赤・琥珀も暗い背景用に入れ替えてある（`red-50` は暗い面、`red-700` は明るい文字）。影は使わない（暗い背景では見えないため）。
+- PWA の色（`vite.config.ts`・`index.html` の theme-color）は背景と同じ #0e0e0d。アイコン（`public/icon.svg`）は #1c1b19 の面に白い印のまま。
 - 部品と動き（v0.6〜）：見出し・カード・ボタンは `components/ui.tsx`（`ScreenTitle`・`SectionHeader`・`Button`・`IconButton` など）にそろえる。
-  カードは白に細い線（`ring-stone-200/80`）、角は `rounded-2xl`〜`rounded-3xl`。動きは `index.css` の `--animate-*`（rise・sheet-up・fade-in・pop）を
+  カードは `bg-surface` に細い線（`ring-stone-200/70`）、角は `rounded-2xl`〜`rounded-3xl`。動きは `index.css` の `--animate-*`（rise・sheet-up・fade-in・pop）を
   必ず `motion-safe:` つきで使う。数字は `num` クラス（桁そろえ）。線の矢印・＋は `Chevron`・`PlusIcon`（文字の矢印は端末で色がつく）。
 - 画面：ホーム・リスト・本棚・アーカイブ・設定（タブ）＋ 使い方（`GuideScreen`、ホームの「?」と設定から開く。勉強の流れの図つき）。
   v0.6 で「今日」と「予定」を「ホーム」にまとめた（古い `#today`・`#exams` は `Shell` でホームに読み替える）。
@@ -101,6 +108,8 @@ Windows で Node / Java を winget で入れた直後は、シェルの PATH を
   - v0.5〜：`lap|null`（完了したのが何周目か）、`before|null`（完了する前の単元・範囲の記録。チェックを外すときに戻す）、
     `createdBy|null`（そのタスクを自動で作った完了のタスクID）、`archived`（アーカイブへ送った）。
     v0.4 までのタスクにはないので、読み込み時に null / false で補う。lap のない古い完了は、同じ単元の完了した順に数えて補う（`withLaps`）。
+- リセット（v0.7〜、設定のいちばん下）：`data/commands.ts` の `resetAllData` が教材（単元・範囲も）・予定・タスク・設定をすべて消す。
+  消し残しがないよう `getDocsFromServer` で一覧を読むので、オンラインのときだけ。確認のシートで「リセット」と入力してから実行する。
 - `settings/main` 設定：`cycleIntervalDays(7), examLeadDays(3)`（v0.6 で `memorizeIntervals` をなくした。古い値は読まない）
 
 ## タスク生成ルール（詳細は src/domain のコメントとテスト）

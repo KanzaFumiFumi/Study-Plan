@@ -1,24 +1,26 @@
 import { useState, type ReactNode } from 'react'
 import type { User } from 'firebase/auth'
 import { signOutUser } from '../firebase.ts'
-import { saveSettings } from '../data/commands.ts'
+import { resetAllData, saveSettings } from '../data/commands.ts'
 import { collectAllData, downloadJson } from '../data/exportData.ts'
 import { useData } from '../data/store.tsx'
 import { validateSettings } from '../domain/settings.ts'
 import type { Settings } from '../domain/types.ts'
 import { useNav } from '../hooks/useNav.ts'
 import { useToday } from '../hooks/useToday.ts'
+import { Sheet } from '../components/Sheet.tsx'
 import { useToast } from '../components/Toast.tsx'
-import { Button, Chevron, ScreenTitle, SectionHeader, inputBaseClass } from '../components/ui.tsx'
+import { Button, Chevron, Field, ScreenTitle, SectionHeader, inputBaseClass, inputClass } from '../components/ui.tsx'
 
 // 設定（v0.6 で見た目を整理。暗記の復習間隔はなくした：暗記は教材ごとの目標の周回数とカレンダーで決める）
+// v0.7：いちばん下に「リセット」（全データを消す。シートを開き、「リセット」と入力してから実行する）
 
-/** 設定の1つのまとまり（白いカードに行を並べる） */
+/** 設定の1つのまとまり（カードに行を並べる） */
 function Group({ title, children, note }: { title: string; children: ReactNode; note?: ReactNode }) {
   return (
     <section>
       <SectionHeader>{title}</SectionHeader>
-      <div className="divide-y divide-stone-100 overflow-hidden rounded-3xl bg-white ring-1 ring-stone-200/80">{children}</div>
+      <div className="divide-y divide-stone-200/60 overflow-hidden rounded-3xl bg-surface ring-1 ring-stone-200/80">{children}</div>
       {note && <p className="mt-2 px-2 text-xs leading-relaxed text-stone-500">{note}</p>}
     </section>
   )
@@ -89,13 +91,14 @@ function TaskSettings() {
   )
 }
 
-function ExportRow() {
+/** 全データを JSON に書き出す（バックアップの行と、リセットの前に使う） */
+function useExportJson(): { busy: boolean; run: () => Promise<void> } {
   const { uid } = useData()
   const today = useToday()
   const toast = useToast()
   const [busy, setBusy] = useState(false)
 
-  async function handleExport() {
+  async function run() {
     setBusy(true)
     try {
       const data = await collectAllData(uid)
@@ -108,6 +111,11 @@ function ExportRow() {
       setBusy(false)
     }
   }
+  return { busy, run }
+}
+
+function ExportRow() {
+  const { busy, run: handleExport } = useExportJson()
 
   return (
     <button
@@ -136,11 +144,11 @@ export function SettingsScreen({ user }: { user: User }) {
         <button
           type="button"
           onClick={() => nav('guide')}
-          className="flex w-full items-center gap-4 rounded-3xl bg-ink px-5 py-4 text-left text-white shadow-[0_10px_30px_-12px_rgba(28,27,25,0.6)] transition active:scale-[0.99]"
+          className="flex w-full items-center gap-4 rounded-3xl bg-surface px-5 py-4 text-left ring-1 ring-stone-200/70 transition active:scale-[0.99] pc:hover:bg-stone-100"
         >
           <span className="min-w-0 flex-1">
-            <span className="block font-bold tracking-wide">使い方</span>
-            <span className="block text-xs text-stone-400">勉強の流れを図で見る</span>
+            <span className="block font-semibold tracking-wide">使い方</span>
+            <span className="block text-xs text-stone-500">勉強の流れを図で見る</span>
           </span>
           <Chevron direction="right" className="h-5 w-5 text-stone-400" />
         </button>
@@ -165,9 +173,106 @@ export function SettingsScreen({ user }: { user: User }) {
           </button>
         </Group>
 
+        <ResetGroup />
+
         <p className="num text-center text-xs tracking-wider text-stone-400">学習ワークフロー v{__APP_VERSION__}</p>
       </div>
     </div>
   )
 }
 
+/** 確認のために入力してもらう言葉 */
+const RESET_WORD = 'リセット'
+
+/** 設定のいちばん下：全データのリセット（v0.7〜） */
+function ResetGroup() {
+  const [open, setOpen] = useState(false)
+  return (
+    <Group title="リセット" note="教材・予定・タスク・設定をすべて消して、使い始めの状態に戻します。元に戻せません。">
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className="flex w-full items-center gap-4 px-5 py-4 text-left transition active:bg-red-50 pc:hover:bg-red-50/60"
+      >
+        <span className="min-w-0 flex-1 text-sm font-semibold text-red-700">全データを消してリセット</span>
+        <Chevron direction="right" className="h-4 w-4 text-stone-400" />
+      </button>
+      {open && <ResetSheet onClose={() => setOpen(false)} />}
+    </Group>
+  )
+}
+
+/**
+ * リセットの確認（押し間違えを防ぐため2段階）：シートで消えるものを確かめ、「リセット」と入力して初めて実行できる。
+ * 消し残しがないようサーバーの一覧を読んで消すので、インターネットにつながっているときだけ実行できる。
+ */
+function ResetSheet({ onClose }: { onClose: () => void }) {
+  const { uid, materials, exams, openTasks } = useData()
+  const toast = useToast()
+  const exporter = useExportJson()
+  const [word, setWord] = useState('')
+  const [running, setRunning] = useState(false)
+  const ready = word.trim() === RESET_WORD && !running
+
+  async function handleReset() {
+    if (!navigator.onLine) {
+      toast('インターネットにつながっているときだけリセットできます', 'error')
+      return
+    }
+    setRunning(true)
+    try {
+      await resetAllData(uid)
+      toast('全データを消しました')
+      onClose()
+    } catch (e) {
+      console.error(e)
+      toast('リセットできませんでした。インターネットにつながっているか確かめてください', 'error')
+      setRunning(false)
+    }
+  }
+
+  return (
+    <Sheet
+      title="全データを消す"
+      subtitle="リセット"
+      onClose={running ? () => {} : onClose}
+      footer={
+        <Button variant="danger" className="w-full py-3" disabled={!ready} onClick={handleReset}>
+          {running ? '消しています…' : 'すべて消してリセットする'}
+        </Button>
+      }
+    >
+      <div className="space-y-5">
+        <div className="rounded-2xl bg-red-50 px-4 py-3.5 ring-1 ring-red-200">
+          <p className="text-sm font-semibold text-red-700">この操作は元に戻せません</p>
+          <ul className="mt-2 space-y-1 text-sm text-stone-600">
+            <li>教材 {materials.length}冊（単元・範囲・周回の記録を含む）</li>
+            <li>予定 {exams.length}件</li>
+            <li>タスク すべて（未完了 {openTasks.length}件と、完了済み・アーカイブ）</li>
+            <li>設定（初期値に戻ります）</li>
+          </ul>
+          <p className="mt-2 text-xs text-stone-500">スマホ版・PC版などの表示の好みは、この端末に残ります。</p>
+        </div>
+
+        <div>
+          <p className="mb-2 text-sm text-stone-600">念のため、先にバックアップを取っておくと安心です。</p>
+          <Button variant="secondary" className="w-full" disabled={exporter.busy || running} onClick={exporter.run}>
+            {exporter.busy ? '書き出し中…' : '全データを JSON で書き出す'}
+          </Button>
+        </div>
+
+        <Field label={`確認のため「${RESET_WORD}」と入力してください`}>
+          <input
+            className={inputClass}
+            value={word}
+            onChange={(e) => setWord(e.target.value)}
+            placeholder={RESET_WORD}
+            autoComplete="off"
+            aria-label="確認の言葉"
+            disabled={running}
+          />
+        </Field>
+      </div>
+    </Sheet>
+  )
+}
