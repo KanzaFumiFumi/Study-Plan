@@ -3,7 +3,7 @@ import { onSnapshot, query, where } from 'firebase/firestore'
 import type { ISODate, Task } from '../domain/types.ts'
 import { toTask } from './converters.ts'
 import { reportDataError } from './errors.ts'
-import { tasksCol } from './paths.ts'
+import { attachmentsCol, tasksCol } from './paths.ts'
 
 // 画面を開いているあいだだけ読むタスク（v0.5〜）。どちらも1つのフィールドだけで絞るので、複合インデックスは要らない。
 
@@ -35,4 +35,23 @@ export function useTasksDueOn(uid: string, date: ISODate): Task[] {
     [uid, date],
   )
   return tasks
+}
+
+/** メモの添付の本体（data URL）。メモを開いているあいだだけ読む（v0.8〜）。noteId が null なら読まない */
+export function useAttachmentBodies(uid: string, noteId: string | null): Record<string, { data: string; mime: string }> {
+  const [bodies, setBodies] = useState<Record<string, { data: string; mime: string }>>({})
+  useEffect(() => {
+    if (!noteId) return
+    return onSnapshot(
+      attachmentsCol(uid, noteId),
+      (snap) =>
+        setBodies(
+          Object.fromEntries(
+            snap.docs.map((d) => [d.id, { data: String(d.data().data ?? ''), mime: String(d.data().mime ?? '') }]),
+          ),
+        ),
+      reportDataError,
+    )
+  }, [uid, noteId])
+  return bodies
 }

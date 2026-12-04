@@ -145,7 +145,7 @@ export function DaySheet({
                     onClick={() => onEditExam(exam)}
                     className="flex w-full items-center gap-2.5 rounded-2xl bg-stone-100 px-4 py-3 text-left ring-1 ring-stone-200 transition active:scale-[0.99] pc:hover:bg-stone-200/70"
                   >
-                    <span className="h-2 w-2 rotate-45 bg-ink" aria-hidden />
+                    <span className="h-2 w-2 rotate-45 bg-navy-600" aria-hidden />
                     <span className="min-w-0 flex-1 truncate font-semibold">{exam.name}</span>
                     {exam.category && <span className="text-xs text-stone-400">{exam.category}</span>}
                   </button>

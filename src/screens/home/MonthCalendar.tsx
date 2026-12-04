@@ -45,13 +45,13 @@ export function DayCell({
     >
       <span
         className={`num flex h-8 w-8 items-center justify-center rounded-full text-[15px] transition ${
-          isToday ? 'bg-ink font-semibold text-paper' : isPast ? 'text-stone-400' : 'text-stone-800'
+          isToday ? 'bg-navy-400 font-semibold text-white' : isPast ? 'text-stone-400' : 'text-stone-800'
         }`}
       >
         {Number(date.slice(8))}
       </span>
       <span className="flex h-3 items-center gap-1" aria-hidden>
-        {mark?.events ? <span className="h-1.5 w-1.5 rotate-45 bg-ink" /> : null}
+        {mark?.events ? <span className="h-1.5 w-1.5 rotate-45 bg-navy-600" /> : null}
         {mark?.memorize ? <span className="num text-[9px] leading-none font-semibold text-stone-600">暗{mark.memorize}</span> : null}
         {mark?.tasks ? <span className="h-1 w-1 rounded-full bg-stone-400" /> : null}
       </span>
@@ -104,7 +104,7 @@ export function CalendarLegend() {
   return (
     <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 px-1 text-[11px] text-stone-500">
       <span className="flex items-center gap-1.5">
-        <span className="h-1.5 w-1.5 rotate-45 bg-ink" />
+        <span className="h-1.5 w-1.5 rotate-45 bg-navy-600" />
         予定
       </span>
       <span>暗＝暗記</span>

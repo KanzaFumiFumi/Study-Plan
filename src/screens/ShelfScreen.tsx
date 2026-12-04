@@ -103,7 +103,7 @@ export function MaterialCard({
       <p className="mt-1.5 text-xs text-stone-500">{summary}</p>
       {!move && (
         <div className="mt-3 h-1 overflow-hidden rounded-full bg-stone-100">
-          <div className="h-full rounded-full bg-ink transition-all duration-500" style={{ width: `${percent}%` }} />
+          <div className="h-full rounded-full bg-navy-600 transition-all duration-500" style={{ width: `${percent}%` }} />
         </div>
       )}
     </>
@@ -220,7 +220,7 @@ export function ShelfScreen() {
             onClick={() => setReordering(!reordering)}
             aria-pressed={reordering}
             className={`rounded-full px-3.5 py-1.5 text-sm font-semibold ring-1 transition active:scale-95 ${
-              reordering ? 'bg-stone-200 text-ink ring-stone-500' : 'text-stone-600 ring-stone-300 pc:hover:bg-stone-100'
+              reordering ? 'bg-navy-100 text-ink ring-navy-500' : 'text-stone-600 ring-stone-300 pc:hover:bg-stone-100'
             }`}
           >
             {reordering ? '並べ替え完了' : '並べ替え'}

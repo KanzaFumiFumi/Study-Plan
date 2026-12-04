@@ -3,21 +3,26 @@
 問題集の「周回」と単語帳などの「暗記」を、定期考査・模試・資格・共通テスト、さらに大会・旅行・趣味などの「予定」に向けて
 同じ手順で回すための個人用ToDo。利用者は1人。スマホ（ホーム画面のPWA）とPCの両方で使う。**UIの文言はすべて日本語。**
 
-## 見た目（v0.2〜、v0.7 で黒い背景・白い文字に）
-- **黒い背景に白い文字の、落ち着いて集中できる画面。** 色を使うのは「遅れ」（赤）と「残りの印」（琥珀）だけ。
+## 見た目（v0.2〜、v0.7 で黒い背景・白い文字に、v0.8 で紺を差し色に）
+- **黒い背景に白い文字の、落ち着いて集中できる画面。** 面（背景・カード・シート・灰色の段階）にはうっすら紺を混ぜ、
+  主ボタン・＋・今日の日付・選んでいる状態・進み具合は紺（`navy`）で示す。ほかに色を使うのは「遅れ」（赤）と「残りの印」（琥珀）と、
+  利用者が選ぶメモの色（`screens/notes/noteStyle.ts`）だけ。
   参考にしたもの：Material Design の暗いテーマ（真っ黒・真っ白を避ける、高さは影ではなく面の明るさで表す、文字の強さを3段階に）、
   Apple HIG（文字のコントラスト 4.5:1 以上）、Linear の UI 刷新（ナビゲーションは控えめ、線は柔らかく、少し暖かい灰色）、Vercel Geist（暗い灰色の段階）。
 - 配色はすべて `src/index.css` の `@theme` で定義する（変えるときはそこだけ直す）。
-  - `paper`（画面の背景 #0e0e0d）・`surface`（カード）・`raised`（シート）。カードは `bg-surface`、白（`bg-white`）は使わない。
-  - `ink`（いちばん強い文字 #e9e8e3）。明るい面（`bg-ink`）の上の文字は `text-paper`。明るい面は主ボタン・＋・今日の日付など「1画面に1つの主役」だけに使う。
+  - `paper`（画面の背景 #0b0d12）・`surface`（カード）・`raised`（シート）。カードは `bg-surface`、白（`bg-white`）は使わない。
+  - `ink`（いちばん強い文字 #e8ebf1）。明るい面（`bg-ink`）の上の文字は `text-paper`。
+  - `navy`（紺、v0.8〜）も stone と同じ向き：50〜300 選んでいる状態などの面、400〜500 主ボタン・＋・今日の日付の塗り（上の文字は `text-white`）、
+    600〜800 差し色の文字・線。塗りの主役は「1画面に1つ」（主ボタン・＋・今日の日付）だけ。
   - `stone` は暗い背景用に入れ替えてある：**数字が小さいほど背景に近い**（50〜100 面、200 線、300 強い線、400 弱い文字〈4.5:1 以上〉、500〜900 文字）。
-    選んでいる状態は明るい塊ではなく `bg-stone-200/70 text-ink` のように少し明るい面で示す。
+    選んでいる状態は明るい塊ではなく `bg-navy-100 text-ink` のように少し明るい紺の面で示す。
+  - 全体の決まり（キーボードの輪郭 `:focus-visible`、入力欄の 16px）は `@layer base` に入れる（部品の `outline-none` や文字の大きさが勝つように）。
   - 赤・琥珀も暗い背景用に入れ替えてある（`red-50` は暗い面、`red-700` は明るい文字）。影は使わない（暗い背景では見えないため）。
-- PWA の色（`vite.config.ts`・`index.html` の theme-color）は背景と同じ #0e0e0d。アイコン（`public/icon.svg`）は #1c1b19 の面に白い印のまま。
+- PWA の色（`vite.config.ts`・`index.html` の theme-color）は背景と同じ #0b0d12。アイコン（`public/icon.svg`）は #1c1b19 の面に白い印のまま。
 - 部品と動き（v0.6〜）：見出し・カード・ボタンは `components/ui.tsx`（`ScreenTitle`・`SectionHeader`・`Button`・`IconButton` など）にそろえる。
   カードは `bg-surface` に細い線（`ring-stone-200/70`）、角は `rounded-2xl`〜`rounded-3xl`。動きは `index.css` の `--animate-*`（rise・sheet-up・fade-in・pop）を
   必ず `motion-safe:` つきで使う。数字は `num` クラス（桁そろえ）。線の矢印・＋は `Chevron`・`PlusIcon`（文字の矢印は端末で色がつく）。
-- 画面：ホーム・リスト・本棚・アーカイブ・設定（タブ）＋ 使い方（`GuideScreen`、ホームの「?」と設定から開く。勉強の流れの図つき）。
+- 画面：ホーム・リスト・本棚・メモ・アーカイブ・設定（タブ）＋ 使い方（`GuideScreen`、ホームの「?」と設定から開く。勉強の流れの図つき）。
   v0.6 で「今日」と「予定」を「ホーム」にまとめた（古い `#today`・`#exams` は `Shell` でホームに読み替える）。
 - **スマホ版・PC版（v0.5〜）**：ホームの画面の上の `LayoutSwitch` で切り替える（`hooks/useLayout.ts`、端末ごとに localStorage）。
   中身・データ・機能は同じで、**並べ方だけ**を変える（片方にしかない機能を作らない）。
@@ -38,7 +43,15 @@
   完了済みはホームと同じく、チェック済みで残る（`doneTasksByList`）。
 - 本棚（v0.4〜）：周回系・復習系・暗記系。「並べ替え」で ↑↓、「教科別にまとめる」（端末ごとの好みとして localStorage）。
   暗記の範囲は周回を点で表示（`LapDots`）、タップで名前とやる日の追加・取り消し（`ItemEditSheet`）。アーカイブした教材はアーカイブの画面で見る。
-- アーカイブ（v0.5〜、`ArchiveScreen`）：リストごとの完了済みタスク（`archivedTasksByList`）と、解き終えた教材（＝本棚でアーカイブした教材）。
+- **メモ（v0.8〜、Google Keep と同じ使い方、`NotesScreen`・部品は `screens/notes/`）**：テキスト（書式：見出し1・見出し2・太字・斜体・下線）と
+  チェックリスト（下げ・並べ替え・チェック済みは下へ）、ピン留め、色、ラベル、アーカイブ・ゴミ箱（7日で完全に削除）、検索、グリッド／リスト表示、
+  コピー、ドラッグで並べ替え、まとめて選ぶ（長押し／PC は左上の丸）、画像・手書き・録音の添付、元に戻す・やり直す。保存ボタンはなく自動で保存する。
+  - 編集画面は1つ（`NoteEditorContext`、Shell に置く）。どの画面からも `useNoteEditor().open(id)`／`create(init)` で開く。
+  - 書式つき本文は HTML で保存する。表示・保存の前に必ず `lib/richText.ts` の `sanitizeHtml` を通す（許したタグだけ、属性はすべて消す）。
+  - 教材・予定とひも付け（教材の画面・予定の編集に `LinkedNotes`）、ホームにピン留めを4件まで（`PinnedNotes`）。
+  - メモのアーカイブとゴミ箱は、アプリの「アーカイブ」の画面に置く。リマインダー（通知）は入れていない（MVP の範囲外）。
+- アーカイブ（v0.5〜、`ArchiveScreen`）：リストごとの完了済みタスク（`archivedTasksByList`）と、解き終えた教材（＝本棚でアーカイブした教材）、
+  v0.8〜 アーカイブしたメモとメモのゴミ箱。
   v0.6〜：タスクの「未完了に戻す」（`uncompleteTask`、すべての完了済みと照らし合わせる）、教材の「本棚に戻す」。
 
 ## 最重要の設計原則
@@ -86,6 +99,7 @@ Windows で Node / Java を winget で入れた直後は、シェルの PATH を
 - 購読するのは 教材・単元・範囲・予定・設定 と **未完了のタスク**、それに **今日（日本時間）完了したタスク**（v0.4〜、チェックリスト用。
   `completedAt >= 今日0時` だけで絞るので複合インデックスは不要）。
   それより前の完了済みは、アーカイブの画面を開いているあいだ（`status == done`）と JSON 書き出しのときだけ読む。
+  メモ（v0.8〜）とメモのラベルはすべて購読する（添付の本体は除く。本体はメモを開いているあいだだけ `useAttachmentBodies` で読む）。
   今日提出の課題は、ホームを開いているあいだ `dueDate == 今日` で読む（`data/queries.ts`。どちらも1フィールドなので複合インデックスは不要）。
 - Firestore の Timestamp（`createdAt`, `completedAt`）は domain 側ではミリ秒の数値で扱い、data 層で変換する。
 - Firebase の接続設定は `.env`（`VITE_FIREBASE_*`）から読む。コミットするのは `.env.example` だけ。
@@ -108,7 +122,14 @@ Windows で Node / Java を winget で入れた直後は、シェルの PATH を
   - v0.5〜：`lap|null`（完了したのが何周目か）、`before|null`（完了する前の単元・範囲の記録。チェックを外すときに戻す）、
     `createdBy|null`（そのタスクを自動で作った完了のタスクID）、`archived`（アーカイブへ送った）。
     v0.4 までのタスクにはないので、読み込み時に null / false で補う。lap のない古い完了は、同じ単元の完了した順に数えて補う（`withLaps`）。
-- リセット（v0.7〜、設定のいちばん下）：`data/commands.ts` の `resetAllData` が教材（単元・範囲も）・予定・タスク・設定をすべて消す。
+- `notes/{id}` メモ（v0.8〜）：`kind('text'|'checklist'), title, html, text, items{id,text,checked,indent}[], color, pinned, archived,
+  trashedAt|null, labelIds[], materialIds[], examIds[], attachments{id,kind,thumb,width,height,durationSec}[], order, createdAt, updatedAt`
+  - `text` は本文の書式なしの文字（検索とチェックリストへの切り替え用）。`order` は小さいほど上（新しいメモは −作った時刻）。
+  - 添付の本体は `notes/{id}/attachments/{attId}`（`kind, data（data URL）, mime`）。無料プランでは Cloud Storage が使えないため Firestore に置く。
+    1件 1MB の上限に収まるよう、画像・手書きは JPEG に縮め（`lib/media.ts`）、録音は2分まで、添付は1メモ10個まで。メモには一覧用の小さな縮小版（thumb）だけを持つ。
+  - ゴミ箱に入れて7日たったメモは、アプリを開いたときに `store.tsx` が完全に削除する（添付も）。
+- `noteLabels/{id}` メモのラベル（v0.8〜）：`name, createdAt`。消すと、メモの `labelIds` からも外す。
+- リセット（v0.7〜、設定のいちばん下）：`data/commands.ts` の `resetAllData` が教材（単元・範囲も）・予定・タスク・メモ（添付も）・ラベル・設定をすべて消す。
   消し残しがないよう `getDocsFromServer` で一覧を読むので、オンラインのときだけ。確認のシートで「リセット」と入力してから実行する。
 - `settings/main` 設定：`cycleIntervalDays(7), examLeadDays(3)`（v0.6 で `memorizeIntervals` をなくした。古い値は読まない）
 

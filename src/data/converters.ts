@@ -3,6 +3,12 @@ import { isISODate } from '../domain/date.ts'
 import {
   DEFAULT_SETTINGS,
   DEFAULT_TARGET_LAPS,
+  NOTE_COLORS,
+  type AttachmentSummary,
+  type ChecklistItem,
+  type Note,
+  type NoteColor,
+  type NoteLabel,
   type CompletionBefore,
   type Exam,
   type Material,
@@ -178,4 +184,68 @@ export function taskPatchData(patch: Partial<Omit<Task, 'id'>>): DocumentData {
   if (typeof patch.completedAt === 'number') data.completedAt = Timestamp.fromMillis(patch.completedAt)
   if (typeof patch.createdAt === 'number') data.createdAt = Timestamp.fromMillis(patch.createdAt)
   return data
+}
+
+// ---- メモ（v0.8〜） ----
+
+const NOTE_COLOR_VALUES = new Set<NoteColor>(NOTE_COLORS.map((c) => c.value))
+const strings = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : [])
+
+function checklistItems(v: unknown): ChecklistItem[] {
+  if (!Array.isArray(v)) return []
+  return v
+    .filter((x): x is Record<string, unknown> => !!x && typeof x === 'object')
+    .map((x, i) => ({ id: str(x.id, `item${i}`), text: str(x.text), checked: x.checked === true, indent: x.indent === true }))
+}
+
+function attachmentSummaries(v: unknown): AttachmentSummary[] {
+  if (!Array.isArray(v)) return []
+  return v
+    .filter((x): x is Record<string, unknown> => !!x && typeof x === 'object' && typeof x.id === 'string')
+    .map((x) => ({
+      id: String(x.id),
+      kind: x.kind === 'drawing' || x.kind === 'audio' ? x.kind : 'image',
+      thumb: typeof x.thumb === 'string' ? x.thumb : null,
+      width: numOrNull(x.width),
+      height: numOrNull(x.height),
+      durationSec: numOrNull(x.durationSec),
+    }))
+}
+
+export function toNote(id: string, d: DocumentData): Note {
+  const createdAt = millis(d.createdAt) ?? 0
+  return {
+    id,
+    kind: d.kind === 'checklist' ? 'checklist' : 'text',
+    title: str(d.title),
+    html: str(d.html),
+    text: str(d.text),
+    items: checklistItems(d.items),
+    color: NOTE_COLOR_VALUES.has(d.color) ? d.color : 'default',
+    pinned: d.pinned === true,
+    archived: d.archived === true,
+    trashedAt: millis(d.trashedAt),
+    labelIds: strings(d.labelIds),
+    materialIds: strings(d.materialIds),
+    examIds: strings(d.examIds),
+    attachments: attachmentSummaries(d.attachments),
+    order: num(d.order, -createdAt),
+    createdAt,
+    updatedAt: millis(d.updatedAt) ?? createdAt,
+  }
+}
+
+/** メモを保存する形にする（ミリ秒 → Timestamp、id は含めない） */
+export function noteData(note: Note): DocumentData {
+  const { id: _id, ...rest } = note
+  return {
+    ...rest,
+    trashedAt: note.trashedAt === null ? null : Timestamp.fromMillis(note.trashedAt),
+    createdAt: Timestamp.fromMillis(note.createdAt),
+    updatedAt: Timestamp.fromMillis(note.updatedAt),
+  }
+}
+
+export function toNoteLabel(id: string, d: DocumentData): NoteLabel {
+  return { id, name: str(d.name), createdAt: millis(d.createdAt) ?? 0 }
 }

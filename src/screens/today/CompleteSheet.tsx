@@ -138,7 +138,7 @@ export function CompleteSheet({ task, onClose }: { task: Task; onClose: () => vo
                   onClick={() => setMarks(String(n))}
                   aria-pressed={marksValue === n}
                   className={`num rounded-xl py-3 text-lg font-semibold ring-1 transition active:scale-95 ${
-                    marksValue === n ? 'bg-ink text-paper ring-ink' : 'bg-stone-100 text-stone-800 ring-stone-200 pc:hover:bg-stone-200/70'
+                    marksValue === n ? 'bg-navy-400 text-white ring-navy-400' : 'bg-stone-100 text-stone-800 ring-stone-200 pc:hover:bg-stone-200/70'
                   }`}
                 >
                   {n}

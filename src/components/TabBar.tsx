@@ -2,9 +2,9 @@
  * 画面。guide（使い方）はタブバーには出さず、ホーム・設定の画面から開く。
  * v0.6 で「今日」と「予定」をまとめて「ホーム」にした（古い #today・#exams は Shell でホームに読み替える）。
  */
-export type TabKey = 'home' | 'lists' | 'shelf' | 'archive' | 'settings' | 'guide'
+export type TabKey = 'home' | 'lists' | 'shelf' | 'notes' | 'archive' | 'settings' | 'guide'
 
-export const TAB_KEYS: TabKey[] = ['home', 'lists', 'shelf', 'archive', 'settings', 'guide']
+export const TAB_KEYS: TabKey[] = ['home', 'lists', 'shelf', 'notes', 'archive', 'settings', 'guide']
 
 const TABS: { key: Exclude<TabKey, 'guide'>; label: string; icon: string }[] = [
   // 家
@@ -13,6 +13,8 @@ const TABS: { key: Exclude<TabKey, 'guide'>; label: string; icon: string }[] = [
   { key: 'lists', label: 'リスト', icon: 'M4.5 4h4a.5.5 0 0 1 .5.5v15a.5.5 0 0 1-.5.5h-4a.5.5 0 0 1-.5-.5v-15a.5.5 0 0 1 .5-.5Zm5.5 0h4a.5.5 0 0 1 .5.5v9a.5.5 0 0 1-.5.5h-4a.5.5 0 0 1-.5-.5v-9A.5.5 0 0 1 10 4Zm5.5 0h4a.5.5 0 0 1 .5.5v12a.5.5 0 0 1-.5.5h-4a.5.5 0 0 1-.5-.5v-12a.5.5 0 0 1 .5-.5Z' },
   // 本
   { key: 'shelf', label: '本棚', icon: 'M5 4h4v16H5zM10 4h4v16h-4zM15.5 4.8l3.8-1 3.1 15.4-3.8 1z' },
+  // 電球（v0.8〜：メモ。Keep と同じ形）
+  { key: 'notes', label: 'メモ', icon: 'M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3Z' },
   // 箱（完了済みのタスクと、解き終えた教材）
   { key: 'archive', label: 'アーカイブ', icon: 'M3.5 4.5h17v4h-17zM5 8.5V19a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8.5M10 12.5h4' },
   // 歯車
@@ -44,7 +46,7 @@ function TabIcon({ path, active, className }: { path: string; active: boolean; c
 export function TabBar({ current, onChange }: { current: TabKey; onChange: (tab: TabKey) => void }) {
   return (
     <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-stone-200/60 bg-paper/85 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl">
-      <ul className="mx-auto grid max-w-lg grid-cols-5">
+      <ul className="mx-auto grid max-w-lg grid-cols-6">
         {TABS.map((tab) => {
           const active = tab.key === current
           return (
@@ -54,13 +56,13 @@ export function TabBar({ current, onChange }: { current: TabKey; onChange: (tab:
                 onClick={() => onChange(tab.key)}
                 aria-current={active ? 'page' : undefined}
                 className={`relative flex w-full flex-col items-center gap-0.5 pt-2 pb-2.5 text-[11px] tracking-tight whitespace-nowrap transition active:scale-95 ${
-                  active ? 'font-semibold text-ink' : 'text-stone-400'
+                  active ? 'font-semibold text-navy-700' : 'text-stone-400'
                 }`}
               >
                 <TabIcon path={tab.icon} active={active} className="h-[22px] w-[22px]" />
                 {tab.label}
                 <span
-                  className={`absolute bottom-1 h-1 w-1 rounded-full bg-ink transition-opacity ${active ? 'opacity-100' : 'opacity-0'}`}
+                  className={`absolute bottom-1 h-1 w-1 rounded-full bg-navy-600 transition-opacity ${active ? 'opacity-100' : 'opacity-0'}`}
                   aria-hidden
                 />
               </button>
@@ -93,7 +95,7 @@ export function SideNav({ current, onChange }: { current: TabKey; onChange: (tab
                 onClick={() => onChange(tab.key)}
                 aria-current={active ? 'page' : undefined}
                 className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm transition ${
-                  active ? 'bg-stone-200/70 font-semibold text-ink' : 'text-stone-500 hover:bg-stone-100 hover:text-stone-800'
+                  active ? 'bg-navy-100 font-semibold text-ink' : 'text-stone-500 hover:bg-stone-100 hover:text-stone-800'
                 }`}
               >
                 <TabIcon path={tab.icon} active={active} className="h-[18px] w-[18px]" />

@@ -120,7 +120,7 @@ function Card({ task, onOpen, onCheck }: { task: Task; onOpen: () => void; onChe
               onClick={togglePlanned}
               aria-pressed={planned}
               className={`ml-auto rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ${
-                planned ? 'bg-stone-200 text-ink ring-stone-500' : 'text-stone-600 ring-stone-300 active:bg-stone-100'
+                planned ? 'bg-navy-100 text-ink ring-navy-500' : 'text-stone-600 ring-stone-300 active:bg-stone-100'
               }`}
             >
               {planned ? '✓ 今日やる' : '今日やる'}
@@ -202,11 +202,11 @@ export function ListsScreen() {
                 onClick={() => select(d.key)}
                 aria-current={active ? 'true' : undefined}
                 className={`flex w-full items-center justify-between px-5 py-2.5 text-left text-sm transition ${
-                  active ? 'bg-stone-200/70 font-semibold text-ink' : 'text-stone-600 active:bg-stone-100 pc:hover:bg-stone-100'
+                  active ? 'bg-navy-100 font-semibold text-ink' : 'text-stone-600 active:bg-stone-100 pc:hover:bg-stone-100'
                 }`}
               >
                 <span>{d.label}</span>
-                <span className={`tabular-nums text-xs ${active ? 'text-stone-300' : 'text-stone-400'}`}>
+                <span className={`tabular-nums text-xs ${active ? 'text-navy-700' : 'text-stone-400'}`}>
                   {lists[d.key].length}
                   {doneCount > 0 && <span className="ml-1.5">✓{doneCount}</span>}
                 </span>

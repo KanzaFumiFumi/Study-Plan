@@ -1,6 +1,7 @@
 import {
   Timestamp,
   doc,
+  getDocs,
   getDocsFromServer,
   writeBatch,
   type DocumentData,
@@ -9,10 +10,16 @@ import {
 } from 'firebase/firestore'
 import { db } from '../firebase.ts'
 import type { ChangeSet } from '../domain/changeset.ts'
-import { hasUnits, type Exam, type MaterialKind, type Settings } from '../domain/types.ts'
-import { newTaskData, taskPatchData } from './converters.ts'
+import { hasUnits, type AttachmentKind, type Exam, type MaterialKind, type Note, type NoteLabel, type Settings } from '../domain/types.ts'
+import { newTaskData, noteData, taskPatchData } from './converters.ts'
 import { reportDataError } from './errors.ts'
 import {
+  attachmentDoc,
+  attachmentsCol,
+  noteDoc,
+  noteLabelDoc,
+  noteLabelsCol,
+  notesCol,
   examDoc,
   examsCol,
   materialDoc,
@@ -208,24 +215,29 @@ export function deleteRange(uid: string, materialId: string, rangeId: string, cs
 // ---- リセット（v0.7〜） ----
 
 /**
- * 全データを消す（設定の「リセット」）：教材（単元・範囲も）・予定・タスク（完了済みも）・設定。
+ * 全データを消す（設定の「リセット」）：教材（単元・範囲も）・予定・タスク（完了済みも）・メモ（添付も）・メモのラベル・設定。
  * 消し残しがないよう、サーバーから一覧を読んでから消す。オフラインでは読めないので失敗する（エラーを投げる）。
  * ほかの書き込みと違い、すべて消し終わるまで待つ（画面で「消しています…」を出すため）。消した件数を返す。
  */
 export async function resetAllData(uid: string): Promise<number> {
-  const [materials, exams, tasks] = await Promise.all([
+  const [materials, exams, tasks, notes, labels] = await Promise.all([
     getDocsFromServer(materialsCol(uid)),
     getDocsFromServer(examsCol(uid)),
     getDocsFromServer(tasksCol(uid)),
+    getDocsFromServer(notesCol(uid)),
+    getDocsFromServer(noteLabelsCol(uid)),
   ])
-  const children = await Promise.all(
-    materials.docs.flatMap((m) => [getDocsFromServer(unitsCol(uid, m.id)), getDocsFromServer(rangesCol(uid, m.id))]),
-  )
+  const children = await Promise.all([
+    ...materials.docs.flatMap((m) => [getDocsFromServer(unitsCol(uid, m.id)), getDocsFromServer(rangesCol(uid, m.id))]),
+    ...notes.docs.map((n) => getDocsFromServer(attachmentsCol(uid, n.id))),
+  ])
   const refs: DocumentReference[] = [
     ...children.flatMap((snap) => snap.docs.map((d) => d.ref)),
     ...materials.docs.map((d) => d.ref),
     ...exams.docs.map((d) => d.ref),
     ...tasks.docs.map((d) => d.ref),
+    ...notes.docs.map((d) => d.ref),
+    ...labels.docs.map((d) => d.ref),
     settingsDoc(uid),
   ]
   for (let i = 0; i < refs.length; i += 450) {
@@ -234,4 +246,106 @@ export async function resetAllData(uid: string): Promise<number> {
     await batch.commit()
   }
   return refs.length - 1
+}
+
+// ---- メモ（v0.8〜） ----
+
+/** 新しいメモ・項目・添付・ラベルの ID を先に決める（保存する前から画面で使うため） */
+export function newNoteDocId(uid: string): string {
+  return doc(notesCol(uid)).id
+}
+
+/** メモをまるごと保存する（新しいメモも、編集の自動保存も） */
+export function saveNote(uid: string, note: Note): void {
+  const w = new Writer()
+  w.set(noteDoc(uid, note.id), noteData(note))
+  w.commit()
+}
+
+/** 添付の本体（data URL）。メモの attachments には要約だけを持つ */
+export interface AttachmentBody {
+  id: string
+  kind: AttachmentKind
+  data: string
+  mime: string
+}
+
+/** 添付を足す（本体を保存し、要約を足したメモも保存する） */
+export function addAttachment(uid: string, note: Note, body: AttachmentBody): void {
+  const w = new Writer()
+  w.set(attachmentDoc(uid, note.id, body.id), { kind: body.kind, data: body.data, mime: body.mime, createdAt: Timestamp.now() })
+  w.set(noteDoc(uid, note.id), noteData(note))
+  w.commit()
+}
+
+/** 添付を消す（本体を消し、要約を外したメモを保存する） */
+export function removeAttachment(uid: string, note: Note, attachmentId: string): void {
+  const w = new Writer()
+  w.delete(attachmentDoc(uid, note.id, attachmentId))
+  w.set(noteDoc(uid, note.id), noteData(note))
+  w.commit()
+}
+
+/** 一覧からの操作（ピン留め・色・アーカイブ・ゴミ箱・ラベル・並び順など）で、いくつかのメモの一部を変える */
+export function patchNotes(uid: string, updates: { id: string; patch: Partial<Omit<Note, 'id'>> }[]): void {
+  const w = new Writer()
+  for (const { id, patch } of updates) {
+    const data: DocumentData = { ...patch }
+    if ('trashedAt' in patch) data.trashedAt = patch.trashedAt == null ? null : Timestamp.fromMillis(patch.trashedAt)
+    if (typeof patch.updatedAt === 'number') data.updatedAt = Timestamp.fromMillis(patch.updatedAt)
+    w.update(noteDoc(uid, id), data)
+  }
+  w.commit()
+}
+
+/** メモを完全に削除する（添付の本体も） */
+export function deleteNotesForever(uid: string, notes: Note[]): void {
+  const w = new Writer()
+  for (const note of notes) {
+    for (const a of note.attachments) w.delete(attachmentDoc(uid, note.id, a.id))
+    w.delete(noteDoc(uid, note.id))
+  }
+  w.commit()
+}
+
+/** メモのコピーを作る（添付も複製する）。新しいメモの ID を返す */
+export async function copyNote(uid: string, note: Note, now: number): Promise<string> {
+  const bodies = await getDocs(attachmentsCol(uid, note.id))
+  const id = newNoteDocId(uid)
+  const idMap = new Map(note.attachments.map((a) => [a.id, doc(attachmentsCol(uid, id)).id]))
+  const copy: Note = {
+    ...note,
+    id,
+    pinned: false,
+    attachments: note.attachments.map((a) => ({ ...a, id: idMap.get(a.id)! })),
+    order: -now,
+    createdAt: now,
+    updatedAt: now,
+  }
+  const w = new Writer()
+  w.set(noteDoc(uid, id), noteData(copy))
+  for (const b of bodies.docs) {
+    const newId = idMap.get(b.id)
+    if (newId) w.set(attachmentDoc(uid, id, newId), b.data())
+  }
+  w.commit()
+  return id
+}
+
+export function saveNoteLabel(uid: string, label: NoteLabel): void {
+  const w = new Writer()
+  w.set(noteLabelDoc(uid, label.id), { name: label.name, createdAt: Timestamp.fromMillis(label.createdAt) })
+  w.commit()
+}
+
+export function newNoteLabelId(uid: string): string {
+  return doc(noteLabelsCol(uid)).id
+}
+
+/** ラベルを消す（そのラベルを付けていたメモからも外す） */
+export function deleteNoteLabel(uid: string, labelId: string, noteUpdates: { id: string; labelIds: string[] }[]): void {
+  const w = new Writer()
+  w.delete(noteLabelDoc(uid, labelId))
+  for (const { id, labelIds } of noteUpdates) w.update(noteDoc(uid, id), { labelIds })
+  w.commit()
 }

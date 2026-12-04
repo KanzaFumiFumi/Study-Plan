@@ -1,6 +1,8 @@
 import { useState } from 'react'
-import { updateMaterial } from '../data/commands.ts'
+import { deleteNotesForever, updateMaterial } from '../data/commands.ts'
 import { useDoneTasks } from '../data/queries.ts'
+import { TRASH_DAYS, notesIn } from '../domain/notes.ts'
+import { NoteBrowser } from './notes/NoteBrowser.tsx'
 import { useData } from '../data/store.tsx'
 import { viewTask } from '../data/taskView.ts'
 import { formatShortDate, todayJST } from '../domain/date.ts'
@@ -18,7 +20,7 @@ import { MaterialDetail } from './shelf/MaterialDetail.tsx'
 // アーカイブ（v0.5〜）。完了したタスクをリストごとに、解き終えた教材（本棚でアーカイブしたもの）を見る。
 // 完了済みは、完了した日が終わるか「アーカイブへ」を押すと、リストからここに移る。見るだけの画面。
 
-type ArchiveKey = ListKey | 'materials'
+type ArchiveKey = ListKey | 'materials' | 'notes-archived' | 'notes-trash'
 
 const SELECTED_KEY = 'studyplan.archive.selected'
 /** 一度に出す件数（「もっと見る」で増やす） */
@@ -28,7 +30,8 @@ const KINDS: MaterialKind[] = ['cycle', 'review', 'memorize']
 function loadSelected(): ArchiveKey {
   try {
     const saved = localStorage.getItem(SELECTED_KEY)
-    if (saved === 'materials' || LIST_DEFS.some((d) => d.key === saved)) return saved as ArchiveKey
+    if (saved === 'materials' || saved === 'notes-archived' || saved === 'notes-trash' || LIST_DEFS.some((d) => d.key === saved))
+      return saved as ArchiveKey
   } catch {
     // 読めなければ最初のリスト
   }
@@ -113,7 +116,7 @@ function ArchivedTasks({ tasks, onRestore }: { tasks: Task[]; onRestore: (task: 
 }
 
 export function ArchiveScreen() {
-  const { uid, units, materials } = useData()
+  const { uid, units, materials, notes } = useData()
   const today = useToday()
   const pc = useIsPc()
   const done = useDoneTasks(uid)
@@ -140,6 +143,14 @@ export function ArchiveScreen() {
   const lists = archivedTasksByList(done ?? [], units, materials, today)
   const total = Object.values(lists).reduce((n, list) => n + list.length, 0)
   const finished = materials.filter((m) => m.archived)
+  const archivedNotes = notesIn(notes, 'archived')
+  const trashNotes = notesIn(notes, 'trash')
+
+  function emptyTrash() {
+    if (!window.confirm(`ゴミ箱のメモ${trashNotes.length}件を完全に削除しますか？\n元に戻せません。`)) return
+    deleteNotesForever(uid, trashNotes)
+    toast('ゴミ箱を空にしました')
+  }
   const def = LIST_DEFS.find((d) => d.key === selected)
 
   function select(key: ArchiveKey) {
@@ -153,7 +164,7 @@ export function ArchiveScreen() {
 
   const itemClass = (active: boolean) =>
     `flex w-full items-center justify-between px-5 py-2.5 text-left text-sm transition ${
-      active ? 'bg-stone-200/70 font-semibold text-ink' : 'text-stone-600 active:bg-stone-100 pc:hover:bg-stone-100'
+      active ? 'bg-navy-100 font-semibold text-ink' : 'text-stone-600 active:bg-stone-100 pc:hover:bg-stone-100'
     }`
   const groupClass =
     'sticky top-0 z-10 border-b border-stone-100 bg-stone-50/95 px-5 py-1.5 text-[11px] font-bold tracking-[0.14em] text-stone-500 backdrop-blur'
@@ -173,10 +184,30 @@ export function ArchiveScreen() {
           className={itemClass(selected === 'materials')}
         >
           <span>解き終えた教材</span>
-          <span className={`tabular-nums text-xs ${selected === 'materials' ? 'text-stone-300' : 'text-stone-400'}`}>
+          <span className={`tabular-nums text-xs ${selected === 'materials' ? 'text-navy-700' : 'text-stone-400'}`}>
             {finished.length}
           </span>
         </button>
+      </div>
+      <div>
+        <p className={groupClass}>メモ</p>
+        {(
+          [
+            ['notes-archived', 'アーカイブしたメモ', archivedNotes.length],
+            ['notes-trash', 'ゴミ箱', trashNotes.length],
+          ] as const
+        ).map(([key, label, count]) => (
+          <button
+            key={key}
+            type="button"
+            onClick={() => select(key)}
+            aria-current={selected === key ? 'true' : undefined}
+            className={itemClass(selected === key)}
+          >
+            <span>{label}</span>
+            <span className={`tabular-nums text-xs ${selected === key ? 'text-navy-700' : 'text-stone-400'}`}>{count}</span>
+          </button>
+        ))}
       </div>
       {LIST_GROUPS.map((group) => (
         <div key={group}>
@@ -192,7 +223,7 @@ export function ArchiveScreen() {
                 className={itemClass(active)}
               >
                 <span>{d.label}</span>
-                <span className={`tabular-nums text-xs ${active ? 'text-stone-300' : 'text-stone-400'}`}>
+                <span className={`tabular-nums text-xs ${active ? 'text-navy-700' : 'text-stone-400'}`}>
                   {done ? lists[d.key].length : ''}
                 </span>
               </button>
@@ -203,8 +234,40 @@ export function ArchiveScreen() {
     </nav>
   )
 
-  const content =
-    selected === 'materials' || !def ? (
+  const notesContent =
+    selected === 'notes-archived' || selected === 'notes-trash' ? (
+      <section aria-label={selected === 'notes-trash' ? 'メモのゴミ箱' : 'アーカイブしたメモ'}>
+        <header className="mb-4 flex items-start gap-3 px-1">
+          <div className="min-w-0 flex-1">
+            <h2 className="font-semibold tracking-wide">{selected === 'notes-trash' ? 'ゴミ箱' : 'アーカイブしたメモ'}</h2>
+            <p className="mt-0.5 text-[11px] leading-relaxed text-stone-500">
+              {selected === 'notes-trash'
+                ? `ゴミ箱のメモは${TRASH_DAYS}日たつと完全に削除されます。開くと復元できます。`
+                : 'メモの画面からしまったメモ。開いて編集したり、戻したりできます。'}
+            </p>
+          </div>
+          {selected === 'notes-trash' && trashNotes.length > 0 && (
+            <Button variant="danger" className="shrink-0 px-3.5 py-1.5 text-xs" onClick={emptyTrash}>
+              ゴミ箱を空にする
+            </Button>
+          )}
+        </header>
+        {(selected === 'notes-trash' ? trashNotes : archivedNotes).length === 0 ? (
+          <EmptyState>{selected === 'notes-trash' ? 'ゴミ箱にメモはありません。' : 'アーカイブしたメモはありません。'}</EmptyState>
+        ) : (
+          <NoteBrowser
+            notes={selected === 'notes-trash' ? trashNotes : archivedNotes}
+            view={selected === 'notes-trash' ? 'trash' : 'archived'}
+            display="grid"
+            columns={pc ? 3 : 2}
+          />
+        )}
+      </section>
+    ) : null
+
+  const content = notesContent ? (
+    notesContent
+  ) : selected === 'materials' || !def ? (
       <section aria-label="解き終えた教材">
         <header className="mb-3 px-1">
           <h2 className="font-bold tracking-wide">解き終えた教材</h2>

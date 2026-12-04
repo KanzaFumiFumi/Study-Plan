@@ -19,6 +19,7 @@ import { AddMenu, type AddAction } from './home/AddMenu.tsx'
 import { DaySheet } from './home/DaySheet.tsx'
 import { EventsSheet } from './home/EventsSheet.tsx'
 import { WeekCalendar } from './home/WeekCalendar.tsx'
+import { PinnedNotes } from './notes/LinkedNotes.tsx'
 import { AddAssignmentSheet, AddFirstLapSheet, AddRedoSheet } from './today/AddTaskSheets.tsx'
 import { CompleteSheet } from './today/CompleteSheet.tsx'
 
@@ -45,7 +46,7 @@ function ProgressRing({ done, total }: { done: number; total: number }) {
           strokeLinecap="round"
           strokeDasharray={length}
           strokeDashoffset={length * (1 - ratio)}
-          className="text-ink transition-[stroke-dashoffset] duration-500"
+          className="text-navy-600 transition-[stroke-dashoffset] duration-500"
         />
       </svg>
       <span className="num absolute inset-0 flex items-center justify-center text-[13px] font-semibold text-stone-700">
@@ -80,11 +81,11 @@ function NextEvent({ onOpenList, onAdd }: { onOpenList: () => void; onAdd: () =>
       type="button"
       onClick={onOpenList}
       aria-label={`予定の一覧（次は${next.exam.name}）`}
-      className="relative w-full overflow-hidden rounded-3xl bg-surface p-5 text-left ring-1 ring-stone-200/70 transition active:scale-[0.99] pc:hover:ring-stone-300"
+      className="relative w-full overflow-hidden rounded-3xl bg-gradient-to-br from-navy-200/80 to-navy-50 p-5 text-left ring-1 ring-navy-300/70 transition active:scale-[0.99] pc:hover:ring-navy-500/60"
     >
       <div className="relative flex items-end justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-[11px] font-medium tracking-[0.14em] text-stone-500">
+          <p className="text-[11px] font-medium tracking-[0.14em] text-navy-700">
             {next.exam.category ? `${next.exam.category}・` : ''}
             {formatShortDate(next.exam.date)}
           </p>
@@ -103,7 +104,7 @@ function NextEvent({ onOpenList, onAdd }: { onOpenList: () => void; onAdd: () =>
         </p>
       </div>
       {rest.length > 0 && (
-        <ul className="relative mt-4 space-y-1 border-t border-stone-200 pt-3 text-xs text-stone-600">
+        <ul className="relative mt-4 space-y-1 border-t border-navy-300/70 pt-3 text-xs text-stone-600">
           {rest.slice(0, 2).map(({ exam, daysLeft }) => (
             <li key={exam.id} className="flex justify-between gap-2">
               <span className="truncate">{exam.name}</span>
@@ -132,7 +133,7 @@ function StartGuide() {
       <ol className="mt-4 space-y-3.5">
         {steps.map((s, i) => (
           <li key={s.text} className="flex items-start gap-3">
-            <span className="num flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-stone-200 text-xs font-semibold text-ink">
+            <span className="num flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-navy-200 text-xs font-semibold text-navy-800">
               {i + 1}
             </span>
             <span className="flex-1 text-sm leading-relaxed">{s.text}</span>
@@ -357,6 +358,7 @@ export function HomeScreen() {
             {materials.length === 0 && <StartGuide />}
             <DueTodayAssignments />
             {checklist}
+            <PinnedNotes />
           </div>
           <div className="space-y-5">
             {nextEvent}
@@ -377,6 +379,7 @@ export function HomeScreen() {
         {materials.length === 0 && <StartGuide />}
         <DueTodayAssignments />
         {checklist}
+        <PinnedNotes />
       </div>
       {sheets}
     </>

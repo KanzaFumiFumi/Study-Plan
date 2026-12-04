@@ -13,6 +13,7 @@ import { BackButton, Button, EmptyState, PlusIcon, ScreenTitle } from '../../com
 import { BulkAddSheet } from './BulkAddSheet.tsx'
 import { ItemEditSheet } from './ItemEditSheet.tsx'
 import { MaterialFormSheet } from './MaterialFormSheet.tsx'
+import { LinkedNotes } from '../notes/LinkedNotes.tsx'
 
 type EditItem = { kind: 'unit'; unit: Unit } | { kind: 'range'; range: Range }
 
@@ -42,7 +43,7 @@ export function LapDots({ done, planned, target }: { done: number; planned: numb
         <span
           key={i}
           className={`h-2 w-2 rounded-full ${
-            i < done ? 'bg-ink' : i < done + planned ? 'ring-[1.5px] ring-ink ring-inset' : 'bg-stone-200'
+            i < done ? 'bg-navy-600' : i < done + planned ? 'ring-[1.5px] ring-navy-600 ring-inset' : 'bg-stone-200'
           }`}
         />
       ))}
@@ -142,7 +143,7 @@ export function MaterialDetail({
         </div>
         <div className="mt-4 flex items-center gap-3">
           <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-stone-100">
-            <div className="h-full rounded-full bg-ink transition-all duration-500" style={{ width: `${Math.round(progress * 100)}%` }} />
+            <div className="h-full rounded-full bg-navy-600 transition-all duration-500" style={{ width: `${Math.round(progress * 100)}%` }} />
           </div>
           <span className="num text-xs font-semibold text-stone-600">{Math.round(progress * 100)}%</span>
         </div>
@@ -215,6 +216,10 @@ export function MaterialDetail({
           範囲をタップすると、名前の変更・日付の追加と取り消しができます。まとめて決めるときは、ホームのカレンダーで日付をタップします。
         </p>
       )}
+
+      <div className="mt-10">
+        <LinkedNotes materialId={material.id} />
+      </div>
 
       {editingMaterial && (
         <MaterialFormSheet material={material} defaultKind={material.kind} onClose={() => setEditingMaterial(false)} />

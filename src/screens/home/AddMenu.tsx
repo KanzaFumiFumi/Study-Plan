@@ -29,7 +29,7 @@ export function AddMenu({ onPick }: { onPick: (action: AddAction) => void }) {
         type="button"
         onClick={() => setOpen(true)}
         aria-label="追加"
-        className="fixed right-4 bottom-[calc(env(safe-area-inset-bottom)+5.25rem)] z-30 flex h-14 w-14 items-center justify-center rounded-full bg-ink text-paper shadow-[0_8px_24px_rgba(0,0,0,0.5)] transition active:scale-90 motion-safe:animate-pop pc:right-10 pc:bottom-10 pc:hover:bg-stone-800"
+        className="fixed right-4 bottom-[calc(env(safe-area-inset-bottom)+5.25rem)] z-30 flex h-14 w-14 items-center justify-center rounded-full bg-navy-400 text-white shadow-[0_8px_24px_rgba(0,0,0,0.5)] transition active:scale-90 motion-safe:animate-pop pc:right-10 pc:bottom-10 pc:hover:bg-navy-500"
       >
         <PlusIcon className="h-6 w-6" />
       </button>

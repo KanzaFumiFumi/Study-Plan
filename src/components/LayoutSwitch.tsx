@@ -21,7 +21,7 @@ export function LayoutSwitch() {
             onClick={() => setLayout(o.value)}
             aria-pressed={active}
             className={`flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold transition ${
-              active ? 'bg-stone-300 text-ink' : 'text-stone-500 pc:hover:text-stone-800'
+              active ? 'bg-navy-200 text-ink' : 'text-stone-500 pc:hover:text-stone-800'
             }`}
           >
             <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth={1.9} aria-hidden>

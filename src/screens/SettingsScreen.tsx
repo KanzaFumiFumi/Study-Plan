@@ -188,7 +188,7 @@ const RESET_WORD = 'リセット'
 function ResetGroup() {
   const [open, setOpen] = useState(false)
   return (
-    <Group title="リセット" note="教材・予定・タスク・設定をすべて消して、使い始めの状態に戻します。元に戻せません。">
+    <Group title="リセット" note="教材・予定・タスク・メモ・設定をすべて消して、使い始めの状態に戻します。元に戻せません。">
       <button
         type="button"
         onClick={() => setOpen(true)}
@@ -207,7 +207,7 @@ function ResetGroup() {
  * 消し残しがないようサーバーの一覧を読んで消すので、インターネットにつながっているときだけ実行できる。
  */
 function ResetSheet({ onClose }: { onClose: () => void }) {
-  const { uid, materials, exams, openTasks } = useData()
+  const { uid, materials, exams, openTasks, notes } = useData()
   const toast = useToast()
   const exporter = useExportJson()
   const [word, setWord] = useState('')
@@ -249,6 +249,7 @@ function ResetSheet({ onClose }: { onClose: () => void }) {
             <li>教材 {materials.length}冊（単元・範囲・周回の記録を含む）</li>
             <li>予定 {exams.length}件</li>
             <li>タスク すべて（未完了 {openTasks.length}件と、完了済み・アーカイブ）</li>
+            <li>メモ {notes.length}件（ラベル・画像・手書き・録音を含む）</li>
             <li>設定（初期値に戻ります）</li>
           </ul>
           <p className="mt-2 text-xs text-stone-500">スマホ版・PC版などの表示の好みは、この端末に残ります。</p>

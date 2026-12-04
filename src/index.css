@@ -7,31 +7,42 @@
   --font-sans: system-ui, -apple-system, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic UI",
     Meiryo, sans-serif;
   /*
-   * 配色（v0.7〜：黒い背景に白い文字）。配色を変えるときはここだけ直す。
+   * 配色（v0.7〜：黒い背景に白い文字。v0.8〜：面にうっすら紺を混ぜ、紺を差し色に）。配色を変えるときはここだけ直す。
    * 参考：Material Design の暗いテーマ（真っ黒・真っ白を避け、高さは明るさで表す）、
-   * Apple HIG（暗い背景・明るい文字、文字のコントラスト 4.5:1 以上）、Linear（少し暖かい灰色、線は控えめに）。
+   * Apple HIG（暗い背景・明るい文字、文字のコントラスト 4.5:1 以上）、Linear（ナビゲーションと線は控えめに）。
    * - paper：画面の背景。surface：カード。raised：シート（いちばん手前）
-   * - ink：いちばん強い文字（と、主ボタン・チェックの色）。その上に乗る文字は text-paper
+   * - ink：いちばん強い文字。明るい面（bg-ink）の上の文字は text-paper
    * - stone は「背景からの強さ」の段階：小さい数字ほど背景に近く（面・線）、大きい数字ほど文字に近い
    *   50〜100 面／200 線／300 強い線／400 弱い文字（4.5:1 以上）／500〜900 文字
+   * - navy（紺）も同じ向き：50〜300 選んでいる状態などの面／400〜500 主ボタン・＋・今日の日付の塗り（白い文字で 7:1）／600〜800 差し色の文字・線
    */
-  --color-paper: #0e0e0d;
-  --color-surface: #161615;
-  --color-raised: #1c1c1a;
-  --color-ink: #e9e8e3;
+  --color-paper: #0b0d12;
+  --color-surface: #12151d;
+  --color-raised: #181c26;
+  --color-ink: #e8ebf1;
 
-  --color-stone-50: #131312;
-  --color-stone-100: #1e1e1c;
-  --color-stone-200: #2a2a27;
-  --color-stone-300: #45443f;
-  --color-stone-400: #83827c;
-  --color-stone-500: #a09f99;
-  --color-stone-600: #b5b4ae;
-  --color-stone-700: #c9c8c2;
-  --color-stone-800: #dcdbd6;
-  --color-stone-900: #edece7;
+  --color-stone-50: #0f121a;
+  --color-stone-100: #191d28;
+  --color-stone-200: #262b38;
+  --color-stone-300: #3d4456;
+  --color-stone-400: #818a9e;
+  --color-stone-500: #a1a8b8;
+  --color-stone-600: #b6bcc9;
+  --color-stone-700: #cacfda;
+  --color-stone-800: #dde1e9;
+  --color-stone-900: #eef0f4;
 
-  /* 色は「遅れ」（赤）と「残りの印」（琥珀）だけ。暗い背景用に、面は暗く、文字は明るく彩度を落とす */
+  --color-navy-50: #0f1628;
+  --color-navy-100: #152039;
+  --color-navy-200: #1c2b4d;
+  --color-navy-300: #27396a;
+  --color-navy-400: #3a5296;
+  --color-navy-500: #5672bd;
+  --color-navy-600: #7f97d6;
+  --color-navy-700: #a7b8e6;
+  --color-navy-800: #c9d4f1;
+
+  /* 紺のほかに色を使うのは「遅れ」（赤）と「残りの印」（琥珀）だけ（メモの色は利用者が選ぶもの）。暗い背景用に、面は暗く、文字は明るく彩度を落とす */
   --color-red-50: #2b1614;
   --color-red-200: #5a2a24;
   --color-red-300: #7a3d35;
@@ -113,27 +124,53 @@ body {
 }
 
 ::selection {
-  background: var(--color-stone-300);
+  background: var(--color-navy-300);
   color: var(--color-ink);
 }
 
 /* キーボードで操作したときだけ、黒い輪郭でどこにいるか示す（PC版で Tab を使うとき） */
-:focus-visible {
-  outline: 2px solid var(--color-ink);
-  outline-offset: 2px;
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-navy-600);
+    outline-offset: 2px;
+  }
 }
 
 /* iOS は 16px 未満の入力欄にフォーカスすると画面を拡大するので、入力欄は常に 16px 以上にする */
-input,
-select,
-textarea {
-  font-size: 16px;
+@layer base {
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
 }
 
 /* 数字の桁をそろえる（日付・件数・残り日数） */
 .num {
   font-variant-numeric: tabular-nums;
   letter-spacing: 0;
+}
+
+/* メモの書式つき本文（v0.8〜）。見出し1・見出し2・太字・斜体・下線だけ */
+.rich h1 {
+  font-size: 1.3em;
+  font-weight: 600;
+  line-height: 1.35;
+  margin: 0.25em 0;
+}
+.rich h2 {
+  font-size: 1.12em;
+  font-weight: 600;
+  line-height: 1.4;
+  margin: 0.2em 0;
+}
+.rich b,
+.rich strong {
+  font-weight: 700;
+}
+.rich u {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 /* スクロールバーを細く（PC版の選ぶ欄など） */

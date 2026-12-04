@@ -104,7 +104,7 @@ export function MaterialFormSheet({
                   <label
                     key={o.value}
                     className={`flex cursor-pointer gap-3 rounded-xl p-3 ring-1 ${
-                      kind === o.value ? 'bg-stone-100 ring-2 ring-ink' : 'ring-stone-300'
+                      kind === o.value ? 'bg-navy-100 ring-2 ring-navy-500' : 'ring-stone-300'
                     }`}
                   >
                     <input

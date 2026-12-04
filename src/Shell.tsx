@@ -10,6 +10,8 @@ import { GuideScreen } from './screens/GuideScreen.tsx'
 import { ListsScreen } from './screens/ListsScreen.tsx'
 import { SettingsScreen } from './screens/SettingsScreen.tsx'
 import { ShelfScreen } from './screens/ShelfScreen.tsx'
+import { NotesScreen } from './screens/NotesScreen.tsx'
+import { NoteEditorProvider } from './screens/notes/NoteEditorContext.tsx'
 import { HomeScreen } from './screens/HomeScreen.tsx'
 import { SyncStatus } from './components/SyncStatus.tsx'
 
@@ -31,6 +33,8 @@ function Screen({ tab, user, onBack }: { tab: TabKey; user: User; onBack: () => 
       return <ListsScreen />
     case 'shelf':
       return <ShelfScreen />
+    case 'notes':
+      return <NotesScreen />
     case 'archive':
       return <ArchiveScreen />
     case 'settings':
@@ -68,6 +72,7 @@ export function Shell({ user }: { user: User }) {
       <ToastProvider>
         <NavContext.Provider value={navigate}>
           <LayoutContext.Provider value={{ layout, setLayout }}>
+            <NoteEditorProvider>
             {layout === 'pc' ? (
               <div className="min-h-full">
                 <SideNav current={tab} onChange={navigate} />
@@ -87,6 +92,7 @@ export function Shell({ user }: { user: User }) {
                 <TabBar current={tab} onChange={navigate} />
               </div>
             )}
+            </NoteEditorProvider>
           </LayoutContext.Provider>
         </NavContext.Provider>
       </ToastProvider>

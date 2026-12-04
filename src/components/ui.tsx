@@ -5,7 +5,7 @@ import type { ButtonHTMLAttributes, ReactNode } from 'react'
 type Variant = 'primary' | 'secondary' | 'danger' | 'ghost' | 'soft'
 
 const VARIANTS: Record<Variant, string> = {
-  primary: 'bg-ink text-paper active:bg-stone-700 disabled:bg-stone-200 disabled:text-stone-400 pc:hover:bg-stone-800',
+  primary: 'bg-navy-400 text-white active:bg-navy-300 disabled:bg-stone-200 disabled:text-stone-400 pc:hover:bg-navy-500',
   secondary: 'bg-stone-100 text-stone-800 ring-1 ring-stone-200 active:bg-stone-200 disabled:text-stone-400 pc:hover:bg-stone-200/70',
   soft: 'bg-stone-200/70 text-stone-800 active:bg-stone-300/70 disabled:text-stone-400 pc:hover:bg-stone-200',
   danger: 'bg-transparent text-red-700 ring-1 ring-red-200 active:bg-red-50 disabled:text-red-300 pc:hover:bg-red-50',
@@ -85,7 +85,7 @@ export function Field({ label, hint, children }: { label: string; hint?: string;
 
 /** 入力欄の見た目（幅なし）。幅を指定したいときに使う */
 export const inputBaseClass =
-  'block rounded-xl border-0 bg-stone-50 px-3 py-2.5 text-ink ring-1 ring-stone-300 transition placeholder:text-stone-400 focus:ring-2 focus:ring-stone-500 focus:outline-none'
+  'block rounded-xl border-0 bg-stone-50 px-3 py-2.5 text-ink ring-1 ring-stone-300 transition placeholder:text-stone-400 focus:ring-2 focus:ring-navy-500 focus:outline-none'
 
 export const inputClass = `${inputBaseClass} w-full`
 
@@ -107,7 +107,7 @@ export function Segmented<T extends string>({
           onClick={() => onChange(o.value)}
           aria-pressed={o.value === value}
           className={`rounded-lg py-1.5 text-sm font-medium transition ${
-            o.value === value ? 'bg-stone-300 text-ink' : 'text-stone-500 pc:hover:text-stone-800'
+            o.value === value ? 'bg-navy-200 text-ink' : 'text-stone-500 pc:hover:text-stone-800'
           }`}
         >
           {o.label}
@@ -136,7 +136,7 @@ export function ChoiceChips<T extends string | number>({
           onClick={() => onChange(o.value)}
           aria-pressed={o.value === value}
           className={`rounded-full px-3.5 py-1.5 text-sm ring-1 transition active:scale-95 ${
-            o.value === value ? 'bg-stone-200 font-semibold text-ink ring-stone-500' : 'bg-transparent text-stone-600 ring-stone-300 pc:hover:bg-stone-100'
+            o.value === value ? 'bg-navy-100 font-semibold text-ink ring-navy-500' : 'bg-transparent text-stone-600 ring-stone-300 pc:hover:bg-stone-100'
           }`}
         >
           {o.label}
@@ -159,7 +159,7 @@ export type BadgeTone = 'plain' | 'ink' | 'outline' | 'soft' | 'warn' | 'danger'
 
 const BADGE_TONES: Record<BadgeTone, string> = {
   plain: 'bg-stone-100 text-stone-600',
-  ink: 'bg-stone-200 text-ink ring-1 ring-inset ring-stone-400',
+  ink: 'bg-navy-100 text-navy-800 ring-1 ring-inset ring-navy-300',
   outline: 'text-stone-700 ring-1 ring-inset ring-stone-300',
   soft: 'bg-stone-200 text-stone-800',
   warn: 'bg-amber-50 text-amber-800 ring-1 ring-inset ring-amber-200',

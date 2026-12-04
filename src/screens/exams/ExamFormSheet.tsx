@@ -11,6 +11,7 @@ import { useToast } from '../../components/Toast.tsx'
 import { RangePicker, UnitPicker } from '../../components/UnitPicker.tsx'
 import { Button, ChoiceChips, Field, inputClass } from '../../components/ui.tsx'
 import { EVENT_CATEGORIES, namePlaceholder } from './categories.ts'
+import { LinkedNotes } from '../notes/LinkedNotes.tsx'
 
 const LEAD_DAY_OPTIONS = [0, 1, 3, 7, 14]
 
@@ -163,6 +164,8 @@ export function ExamFormSheet({
             <RangePicker selected={selectedRanges} onChange={setSelectedRanges} alwaysShowMaterialIds={inRangeMaterialIds} />
           </div>
         )}
+
+        {exam && <LinkedNotes examId={exam.id} />}
 
         {exam && (
           <Button variant="danger" className="w-full" onClick={handleDelete}>

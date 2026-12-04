@@ -1,21 +1,25 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Timestamp, onSnapshot, query, where, type SnapshotMetadata } from 'firebase/firestore'
 import { jstStartOfDayMs } from '../domain/date.ts'
+import { expiredTrash, sortLabels } from '../domain/notes.ts'
 import { sortMaterials } from '../domain/shelf.ts'
 import {
   DEFAULT_SETTINGS,
   hasUnits,
   type Exam,
   type Material,
+  type Note,
+  type NoteLabel,
   type Range,
   type Settings,
   type Task,
   type Unit,
 } from '../domain/types.ts'
 import { useToday } from '../hooks/useToday.ts'
-import { toExam, toMaterial, toRange, toSettings, toTask, toUnit } from './converters.ts'
+import { deleteNotesForever } from './commands.ts'
+import { toExam, toMaterial, toNote, toNoteLabel, toRange, toSettings, toTask, toUnit } from './converters.ts'
 import { reportDataError } from './errors.ts'
-import { examsCol, materialsCol, rangesCol, settingsDoc, tasksCol, unitsCol } from './paths.ts'
+import { examsCol, materialsCol, noteLabelsCol, notesCol, rangesCol, settingsDoc, tasksCol, unitsCol } from './paths.ts'
 
 export interface DataValue {
   uid: string
@@ -30,6 +34,10 @@ export interface DataValue {
   /** 今日（日本時間）完了したタスク（v0.4〜、今日のチェックリストに済みとして出す）。それ以前の完了済みは JSON 書き出しのときだけ読む */
   doneToday: Task[]
   settings: Settings
+  /** メモ（v0.8〜。ふだん・アーカイブ・ゴミ箱のすべて。添付の本体は含まない） */
+  notes: Note[]
+  /** メモのラベル（名前の順） */
+  noteLabels: NoteLabel[]
   /** サーバーに届いていない書き込みがある（オフラインなど） */
   hasPendingWrites: boolean
 }
@@ -56,6 +64,8 @@ export function DataProvider({ uid, children }: { uid: string; children: ReactNo
   const [openTasks, setOpenTasks] = useState<Task[] | null>(null)
   const [doneToday, setDoneToday] = useState<Task[]>([])
   const [settings, setSettings] = useState<Settings | null>(null)
+  const [notes, setNotes] = useState<Note[] | null>(null)
+  const [noteLabels, setNoteLabels] = useState<NoteLabel[] | null>(null)
   const today = useToday()
   const [pending, setPending] = useState<Record<string, boolean>>({})
 
@@ -101,6 +111,24 @@ export function DataProvider({ uid, children }: { uid: string; children: ReactNo
         },
         reportDataError,
       ),
+      onSnapshot(
+        notesCol(uid),
+        opts,
+        (snap) => {
+          setNotes(snap.docs.map((d) => toNote(d.id, d.data())))
+          trackPending('notes', snap.metadata)
+        },
+        reportDataError,
+      ),
+      onSnapshot(
+        noteLabelsCol(uid),
+        opts,
+        (snap) => {
+          setNoteLabels(sortLabels(snap.docs.map((d) => toNoteLabel(d.id, d.data()))))
+          trackPending('noteLabels', snap.metadata)
+        },
+        reportDataError,
+      ),
     ]
     return () => unsubs.forEach((unsub) => unsub())
   }, [uid])
@@ -115,6 +143,15 @@ export function DataProvider({ uid, children }: { uid: string; children: ReactNo
       ),
     [uid, today],
   )
+
+  // ゴミ箱に入れて7日たったメモを完全に削除する（Keep と同じ。日付が変わるたび・開くたびに確かめる）
+  const expiredIds = notes ? expiredTrash(notes, Date.now()).map((n) => n.id).join(',') : ''
+  useEffect(() => {
+    if (!expiredIds || !notes) return
+    const ids = new Set(expiredIds.split(','))
+    deleteNotesForever(uid, notes.filter((n) => ids.has(n.id)))
+    // notes は expiredIds が変わったときだけ使えばよい（依存に入れると、メモを編集するたびに走ってしまう）
+  }, [uid, expiredIds, today])
 
   // 単元・範囲は教材ごとのサブコレクションなので、教材の一覧に合わせて購読を張り直す
   const materialKeys = materials?.map((m) => `${m.id}:${m.kind}`).join(',') ?? ''
@@ -155,6 +192,8 @@ export function DataProvider({ uid, children }: { uid: string; children: ReactNo
     !!exams &&
     !!openTasks &&
     !!settings &&
+    !!notes &&
+    !!noteLabels &&
     materials.every((m) =>
       m.kind === 'memorize' ? rangesByMaterial[m.id] !== undefined : unitsByMaterial[m.id] !== undefined,
     )
@@ -174,9 +213,11 @@ export function DataProvider({ uid, children }: { uid: string; children: ReactNo
       openTasks: openTasks ?? [],
       doneToday,
       settings: settings ?? DEFAULT_SETTINGS,
+      notes: notes ?? [],
+      noteLabels: noteLabels ?? [],
       hasPendingWrites: Object.values(pending).some(Boolean),
     }
-  }, [uid, initialLoaded, materials, unitsByMaterial, rangesByMaterial, exams, openTasks, doneToday, settings, pending])
+  }, [uid, initialLoaded, materials, unitsByMaterial, rangesByMaterial, exams, openTasks, doneToday, settings, notes, noteLabels, pending])
 
   return <DataContext.Provider value={value}>{children}</DataContext.Provider>
 }

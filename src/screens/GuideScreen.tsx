@@ -3,13 +3,13 @@ import { useData } from '../data/store.tsx'
 import { BackButton, ScreenTitle } from '../components/ui.tsx'
 
 // 図の色（v0.7〜：暗い背景に合わせる。index.css の配色と同じ値）
-const INK = '#e9e8e3'
-const MUTED = '#a09f99'
-const LINE = '#45443f'
-const SOFT = '#2a2a27'
+const INK = '#e8ebf1'
+const MUTED = '#a1a8b8'
+const LINE = '#3d4456'
+const SOFT = '#262b38'
 /** カードの面と、明るい面の上の文字 */
-const SURFACE = '#161615'
-const ON_INK = '#0e0e0d'
+const SURFACE = '#12151d'
+const ON_INK = '#0b0d12'
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -162,6 +162,7 @@ const TIPS: [string, string][] = [
   ['単語帳をいつやるか決めたい', 'ホームのカレンダーで日付をタップし、暗記の範囲を割り当てる'],
   ['間違えて完了した・アーカイブへ送った', 'チェックを外す／アーカイブの「未完了に戻す」'],
   ['解き終えた教材をしまいたい・戻したい', '本棚の「編集」→「アーカイブする」／アーカイブの「本棚に戻す」'],
+  ['解き方や思いついたことを書き留めたい', '「メモ」に書く（写真・手書き・録音も付けられる）。教材や予定にひも付けると、その画面からも開ける'],
 ]
 
 /** 使い方（説明ページ） */
@@ -183,7 +184,7 @@ export function GuideScreen({ onBack }: { onBack: () => void }) {
             ['四角を押して完了', '問題集は残った印の数を選ぶだけ。暗記はチェックだけ'],
           ].map(([title, sub], i) => (
             <li key={title} className="flex gap-3 rounded-2xl bg-surface p-3 ring-1 ring-stone-200">
-              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-ink text-xs font-bold text-paper">
+              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-navy-200 text-xs font-semibold text-navy-800">
                 {i + 1}
               </span>
               <span>

@@ -173,3 +173,93 @@ export const TASK_TYPE_LABEL: Record<TaskType, string> = {
   cycle: '周回',
   redo: '解き直し',
 }
+
+// ===== メモ（v0.8〜、Google Keep のようなメモ） =====
+
+/** メモの色（Keep の暗いテーマの色に、紺を足したもの）。'default' は色なし */
+export type NoteColor =
+  | 'default'
+  | 'red'
+  | 'orange'
+  | 'yellow'
+  | 'green'
+  | 'teal'
+  | 'blue'
+  | 'navy'
+  | 'purple'
+  | 'pink'
+  | 'brown'
+  | 'gray'
+
+export const NOTE_COLORS: { value: NoteColor; label: string }[] = [
+  { value: 'default', label: '色なし' },
+  { value: 'red', label: '赤' },
+  { value: 'orange', label: 'オレンジ' },
+  { value: 'yellow', label: '黄' },
+  { value: 'green', label: '緑' },
+  { value: 'teal', label: '青緑' },
+  { value: 'blue', label: '水色' },
+  { value: 'navy', label: '紺' },
+  { value: 'purple', label: '紫' },
+  { value: 'pink', label: 'ピンク' },
+  { value: 'brown', label: '茶' },
+  { value: 'gray', label: '灰' },
+]
+
+/** チェックリストのメモの1項目。indent は1段下げ（Keep の子項目） */
+export interface ChecklistItem {
+  id: string
+  text: string
+  checked: boolean
+  indent: boolean
+}
+
+/** 添付の種類：画像・手書き（どちらも JPEG）・音声 */
+export type AttachmentKind = 'image' | 'drawing' | 'audio'
+
+/**
+ * メモに載せる添付の要約。本体（大きなデータ）は notes/{id}/attachments/{attId} に別に置き、メモを開いたときだけ読む。
+ * 一覧に出すため、画像と手書きは小さな縮小版（thumb、JPEG の data URL）をここに持つ。
+ */
+export interface AttachmentSummary {
+  id: string
+  kind: AttachmentKind
+  thumb: string | null
+  width: number | null
+  height: number | null
+  durationSec: number | null
+}
+
+/** メモ（users/{uid}/notes/{id}） */
+export interface Note {
+  id: string
+  /** テキストのメモか、チェックリストのメモか */
+  kind: 'text' | 'checklist'
+  title: string
+  /** テキストのメモの本文（書式つき。見出し・太字・斜体・下線だけを許した HTML） */
+  html: string
+  /** 本文の書式なしの文字（検索と、チェックリストへの切り替えに使う） */
+  text: string
+  items: ChecklistItem[]
+  color: NoteColor
+  pinned: boolean
+  archived: boolean
+  /** ゴミ箱に入れた時刻（ミリ秒）。7日たつと完全に削除する。ゴミ箱でなければ null */
+  trashedAt: number | null
+  labelIds: string[]
+  /** ひも付けた教材・予定 */
+  materialIds: string[]
+  examIds: string[]
+  attachments: AttachmentSummary[]
+  /** 並び順（小さいほど上）。新しいメモは −作った時刻 なので上に来る */
+  order: number
+  createdAt: number
+  updatedAt: number
+}
+
+/** メモのラベル（users/{uid}/noteLabels/{id}） */
+export interface NoteLabel {
+  id: string
+  name: string
+  createdAt: number
+}

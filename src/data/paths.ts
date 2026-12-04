@@ -20,3 +20,12 @@ export const tasksCol = (uid: string) => collection(db, 'users', uid, 'tasks')
 export const taskDoc = (uid: string, taskId: string) => doc(db, 'users', uid, 'tasks', taskId)
 
 export const settingsDoc = (uid: string) => doc(db, 'users', uid, 'settings', 'main')
+
+// メモ（v0.8〜）
+export const notesCol = (uid: string) => collection(db, 'users', uid, 'notes')
+export const noteDoc = (uid: string, noteId: string) => doc(db, 'users', uid, 'notes', noteId)
+export const attachmentsCol = (uid: string, noteId: string) => collection(db, 'users', uid, 'notes', noteId, 'attachments')
+export const attachmentDoc = (uid: string, noteId: string, attachmentId: string) =>
+  doc(db, 'users', uid, 'notes', noteId, 'attachments', attachmentId)
+export const noteLabelsCol = (uid: string) => collection(db, 'users', uid, 'noteLabels')
+export const noteLabelDoc = (uid: string, labelId: string) => doc(db, 'users', uid, 'noteLabels', labelId)
