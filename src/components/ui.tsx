@@ -5,7 +5,7 @@ import type { ButtonHTMLAttributes, ReactNode } from 'react'
 type Variant = 'primary' | 'secondary' | 'danger' | 'ghost' | 'soft'
 
 const VARIANTS: Record<Variant, string> = {
-  primary: 'bg-navy-400 text-white active:bg-navy-300 disabled:bg-stone-200 disabled:text-stone-400 pc:hover:bg-navy-500',
+  primary: 'bg-transparent text-navy-600 ring-1 ring-navy-600 active:bg-navy-100 disabled:ring-stone-200 disabled:text-stone-400 pc:hover:bg-navy-100',
   secondary: 'bg-stone-100 text-stone-800 ring-1 ring-stone-200 active:bg-stone-200 disabled:text-stone-400 pc:hover:bg-stone-200/70',
   soft: 'bg-stone-200/70 text-stone-800 active:bg-stone-300/70 disabled:text-stone-400 pc:hover:bg-stone-200',
   danger: 'bg-transparent text-red-700 ring-1 ring-red-200 active:bg-red-50 disabled:text-red-300 pc:hover:bg-red-50',
@@ -39,7 +39,7 @@ export function IconButton({
       aria-label={label}
       title={label}
       {...props}
-      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-stone-600 transition active:scale-95 active:bg-stone-200/70 disabled:opacity-30 pc:hover:bg-stone-200/60 ${className}`}
+      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full is-circle text-stone-600 transition active:scale-95 active:bg-stone-200/70 disabled:opacity-30 pc:hover:bg-stone-200/60 ${className}`}
     >
       {children}
     </button>
@@ -47,7 +47,7 @@ export function IconButton({
 }
 
 export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <div className={`rounded-2xl bg-surface p-4 ring-1 ring-stone-200/70 ${className}`}>{children}</div>
+  return <div className={`rounded-2xl bg-surface p-4 ring-1 ring-stone-200 ${className}`}>{children}</div>
 }
 
 /** 画面の見出し。eyebrow は上に小さく出す補足（日付など） */

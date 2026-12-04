@@ -31,7 +31,7 @@ export function CheckBox({ checked }: { checked: boolean }) {
 export function DoneMark({ done }: { done: boolean }) {
   return (
     <span
-      className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${done ? 'bg-stone-500 text-paper' : 'ring-[1.5px] ring-stone-400'}`}
+      className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full is-circle ${done ? 'bg-stone-500 text-paper' : 'ring-[1.5px] ring-stone-400'}`}
       aria-hidden
     >
       {done && (

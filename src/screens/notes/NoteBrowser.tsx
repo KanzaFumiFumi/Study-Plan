@@ -83,7 +83,7 @@ export function NoteBrowser({
   return (
     <>
       {selected.size > 0 && (
-        <div className="fixed inset-x-0 top-0 z-30 border-b border-stone-200/70 bg-raised/95 pt-[env(safe-area-inset-top)] backdrop-blur-xl motion-safe:animate-fade-in pc:left-60">
+        <div className="fixed inset-x-0 top-0 z-30 border-b border-stone-200 bg-raised/95 pt-[env(safe-area-inset-top)] backdrop-blur-xl motion-safe:animate-fade-in pc:left-60">
           <div className="mx-auto flex max-w-6xl items-center gap-0.5 px-3 py-2">
             <ToolButton icon="close" label="選択をやめる" onClick={clear} />
             <span className="num mr-auto px-2 text-sm font-semibold">{selected.size}件を選択</span>
@@ -140,7 +140,7 @@ export function NoteBrowser({
                   aria-label={c.label}
                   title={c.label}
                   onClick={() => patchAll({ color: c.value }, '色を変えました')}
-                  className="flex h-8 w-8 items-center justify-center rounded-full ring-2 ring-stone-300/60 transition active:scale-90"
+                  className="flex h-8 w-8 items-center justify-center rounded-full is-circle ring-2 ring-stone-300/60 transition active:scale-90"
                   style={{ backgroundColor: NOTE_COLOR_HEX[c.value] ?? 'transparent' }}
                 >
                   {c.value === 'default' && <span className="h-4 w-px rotate-45 bg-stone-500" aria-hidden />}

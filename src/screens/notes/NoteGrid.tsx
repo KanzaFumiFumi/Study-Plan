@@ -55,7 +55,7 @@ export function NoteGrid({
                   <button
                     type="button"
                     {...handleProps(note.id, 'ドラッグして並べ替え')}
-                    className="absolute right-1.5 bottom-1.5 flex h-8 w-8 items-center justify-center rounded-full bg-black/30 text-stone-600 ring-1 ring-stone-300/50"
+                    className="absolute right-1.5 bottom-1.5 flex h-8 w-8 items-center justify-center rounded-full is-circle bg-black/30 text-stone-600 ring-1 ring-stone-300/50"
                   >
                     <NoteIcon name="grip" className="h-4 w-4" />
                   </button>

@@ -144,7 +144,7 @@ export function DrawingSheet({ base, onSave, onClose }: { base?: string; onSave:
             onClick={() => setSize(s.width)}
             aria-label={`${s.label}線`}
             aria-pressed={size === s.width}
-            className={`flex h-8 w-8 items-center justify-center rounded-full transition ${size === s.width ? 'bg-navy-200' : 'pc:hover:bg-stone-200/60'}`}
+            className={`flex h-8 w-8 items-center justify-center rounded-full is-circle transition ${size === s.width ? 'bg-navy-200' : 'pc:hover:bg-stone-200/60'}`}
           >
             <span className="rounded-full bg-stone-700" style={{ width: Math.max(3, s.width), height: Math.max(3, s.width) }} />
           </button>
@@ -232,7 +232,7 @@ export function AudioRecorderSheet({
             type="button"
             onClick={() => void stop()}
             aria-label="止めて保存"
-            className="flex h-20 w-20 items-center justify-center rounded-full bg-red-50 text-red-700 ring-2 ring-red-200 transition active:scale-95 motion-safe:animate-pulse"
+            className="flex h-20 w-20 items-center justify-center rounded-full is-circle bg-red-50 text-red-700 ring-2 ring-red-200 transition active:scale-95 motion-safe:animate-pulse"
           >
             <NoteIcon name="stop" className="h-8 w-8" filled />
           </button>
@@ -242,7 +242,7 @@ export function AudioRecorderSheet({
             onClick={() => void start()}
             disabled={state === 'saving'}
             aria-label="録音を始める"
-            className="flex h-20 w-20 items-center justify-center rounded-full bg-navy-400 text-white transition active:scale-95 disabled:opacity-50"
+            className="flex h-20 w-20 items-center justify-center rounded-full is-circle bg-navy-400 text-paper transition active:scale-95 disabled:opacity-50"
           >
             <NoteIcon name="mic" className="h-8 w-8" />
           </button>

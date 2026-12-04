@@ -44,8 +44,8 @@ export function DayCell({
       }`}
     >
       <span
-        className={`num flex h-8 w-8 items-center justify-center rounded-full text-[15px] transition ${
-          isToday ? 'bg-navy-400 font-semibold text-white' : isPast ? 'text-stone-400' : 'text-stone-800'
+        className={`num flex h-8 w-8 items-center justify-center rounded-full is-circle text-[15px] transition ${
+          isToday ? 'bg-shu font-semibold text-ink' : isPast ? 'text-stone-400' : 'text-stone-800'
         }`}
       >
         {Number(date.slice(8))}

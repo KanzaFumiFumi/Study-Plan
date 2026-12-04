@@ -87,7 +87,7 @@ function Card({ task, onOpen, onCheck }: { task: Task; onOpen: () => void; onChe
   }
 
   return (
-    <li className="flex rounded-2xl bg-surface ring-1 ring-stone-200/70 transition pc:hover:ring-stone-300">
+    <li className="flex rounded-2xl bg-surface ring-1 ring-stone-200 transition pc:hover:ring-stone-300">
       <button
         type="button"
         onClick={onCheck}
@@ -138,7 +138,7 @@ function DoneCard({ task, onUncheck, onArchive }: { task: Task; onUncheck: () =>
   const view = viewTask(task, data)
   const { label, title } = cardText(task, view)
   return (
-    <li className="flex items-center gap-2 rounded-2xl bg-surface/60 pr-3 ring-1 ring-stone-200/70">
+    <li className="flex items-center gap-2 rounded-2xl bg-surface/60 pr-3 ring-1 ring-stone-200">
       <button
         type="button"
         onClick={onUncheck}
@@ -185,7 +185,7 @@ export function ListsScreen() {
   const selector = (
     <nav
       aria-label="リストを選ぶ"
-      className="thin-scroll max-h-64 overflow-y-auto rounded-3xl bg-surface ring-1 ring-stone-200/80 pc:sticky pc:top-8 pc:max-h-[calc(100dvh-8rem)]"
+      className="thin-scroll max-h-64 overflow-y-auto rounded-3xl bg-surface ring-1 ring-stone-200 pc:sticky pc:top-8 pc:max-h-[calc(100dvh-8rem)]"
     >
       {LIST_GROUPS.map((group) => (
         <div key={group}>
@@ -219,7 +219,7 @@ export function ListsScreen() {
   )
 
   const list = (
-    <section aria-label={`${LIST_GROUP_LABEL[def.group]}の${def.label}のリスト`} className="rounded-3xl bg-stone-50 p-3 ring-1 ring-stone-200/60">
+    <section aria-label={`${LIST_GROUP_LABEL[def.group]}の${def.label}のリスト`} className="rounded-3xl bg-stone-50 p-3 ring-1 ring-stone-200">
       <header className="px-1 pb-2.5">
         <div className="flex items-center gap-2">
           <h2 className="text-lg font-semibold tracking-wide">{def.label}</h2>

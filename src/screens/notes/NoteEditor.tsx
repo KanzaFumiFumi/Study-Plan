@@ -334,7 +334,7 @@ export function NoteEditor({
               aria-label={c.label}
               title={c.label}
               onClick={() => change({ color: c.value })}
-              className={`flex h-8 w-8 items-center justify-center rounded-full ring-2 transition active:scale-90 ${
+              className={`flex h-8 w-8 items-center justify-center rounded-full is-circle ring-2 transition active:scale-90 ${
                 note.color === c.value ? 'ring-navy-600' : 'ring-stone-300/60'
               }`}
               style={{ backgroundColor: NOTE_COLOR_HEX[c.value] ?? 'transparent' }}
@@ -401,7 +401,7 @@ export function NoteEditor({
             title="文字の書式"
             aria-pressed={showFormat}
             onClick={() => setShowFormat(!showFormat)}
-            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[15px] font-semibold transition active:scale-90 ${
+            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full is-circle text-[15px] font-semibold transition active:scale-90 ${
               showFormat ? 'bg-navy-200 text-navy-800' : 'text-stone-600 pc:hover:bg-stone-200/60'
             }`}
           >
@@ -496,7 +496,7 @@ export function NoteEditor({
                     type="button"
                     onClick={() => detach(a.id)}
                     aria-label="録音を削除"
-                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-stone-500 pc:hover:bg-black/20"
+                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full is-circle text-stone-500 pc:hover:bg-black/20"
                   >
                     <NoteIcon name="close" className="h-4 w-4" />
                   </button>

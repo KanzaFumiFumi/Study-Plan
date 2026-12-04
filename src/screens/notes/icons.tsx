@@ -76,7 +76,7 @@ export function ToolButton({
       aria-pressed={active || undefined}
       disabled={disabled}
       onClick={onClick}
-      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition active:scale-90 disabled:opacity-30 ${
+      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full is-circle transition active:scale-90 disabled:opacity-30 ${
         active ? 'bg-navy-200 text-navy-800' : 'text-stone-600 pc:hover:bg-stone-200/60 pc:hover:text-ink'
       }`}
     >

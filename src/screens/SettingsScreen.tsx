@@ -20,7 +20,7 @@ function Group({ title, children, note }: { title: string; children: ReactNode; 
   return (
     <section>
       <SectionHeader>{title}</SectionHeader>
-      <div className="divide-y divide-stone-200/60 overflow-hidden rounded-3xl bg-surface ring-1 ring-stone-200/80">{children}</div>
+      <div className="divide-y divide-stone-200 overflow-hidden rounded-3xl bg-surface ring-1 ring-stone-200">{children}</div>
       {note && <p className="mt-2 px-2 text-xs leading-relaxed text-stone-500">{note}</p>}
     </section>
   )
@@ -144,7 +144,7 @@ export function SettingsScreen({ user }: { user: User }) {
         <button
           type="button"
           onClick={() => nav('guide')}
-          className="flex w-full items-center gap-4 rounded-3xl bg-surface px-5 py-4 text-left ring-1 ring-stone-200/70 transition active:scale-[0.99] pc:hover:bg-stone-100"
+          className="flex w-full items-center gap-4 rounded-3xl bg-surface px-5 py-4 text-left ring-1 ring-stone-200 transition active:scale-[0.99] pc:hover:bg-stone-100"
         >
           <span className="min-w-0 flex-1">
             <span className="block font-semibold tracking-wide">使い方</span>

@@ -45,7 +45,7 @@ function TabIcon({ path, active, className }: { path: string; active: boolean; c
 /** スマホ版：画面の下のタブ。今いる画面には下に小さな点 */
 export function TabBar({ current, onChange }: { current: TabKey; onChange: (tab: TabKey) => void }) {
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-stone-200/60 bg-paper/85 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl">
+    <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-stone-200 bg-paper/85 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl">
       <ul className="mx-auto grid max-w-lg grid-cols-6">
         {TABS.map((tab) => {
           const active = tab.key === current
@@ -77,7 +77,7 @@ export function TabBar({ current, onChange }: { current: TabKey; onChange: (tab:
 /** PC版：画面の左のメニュー。中身はタブと同じ */
 export function SideNav({ current, onChange }: { current: TabKey; onChange: (tab: TabKey) => void }) {
   return (
-    <nav className="fixed inset-y-0 left-0 z-20 flex w-60 flex-col border-r border-stone-200/60 bg-stone-50 px-4 py-7">
+    <nav className="fixed inset-y-0 left-0 z-20 flex w-60 flex-col border-r border-stone-200 bg-stone-50 px-4 py-7">
       <div className="flex items-center gap-3 px-2 pb-8">
         <img src="/icon.svg" alt="" className="h-9 w-9 rounded-xl" />
         <div>

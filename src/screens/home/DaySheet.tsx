@@ -52,7 +52,7 @@ function TaskLine({
           type="button"
           onClick={onRemove}
           aria-label={`「${view.heading}」をこの日から外す`}
-          className="mr-2 flex h-8 w-8 items-center justify-center rounded-full text-stone-400 transition active:bg-stone-100 pc:hover:bg-stone-100 pc:hover:text-stone-700"
+          className="mr-2 flex h-8 w-8 items-center justify-center rounded-full is-circle text-stone-400 transition active:bg-stone-100 pc:hover:bg-stone-100 pc:hover:text-stone-700"
         >
           <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={2.2} aria-hidden>
             <path d="M6 6l12 12M18 6 6 18" strokeLinecap="round" />
@@ -118,7 +118,7 @@ export function DaySheet({
     toast('この日の暗記を外しました')
   }
 
-  const listClass = 'divide-y divide-stone-200/60 overflow-hidden rounded-2xl bg-surface ring-1 ring-stone-200/80'
+  const listClass = 'divide-y divide-stone-200 overflow-hidden rounded-2xl bg-surface ring-1 ring-stone-200'
   const none = <p className="px-1 text-sm text-stone-400">なし</p>
 
   return (

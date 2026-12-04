@@ -69,7 +69,7 @@ export function NotesScreen() {
       </ScreenTitle>
 
       {/* 検索 */}
-      <label className="mb-3 flex items-center gap-2 rounded-full bg-stone-100 px-4 ring-1 ring-stone-200/70 focus-within:ring-2 focus-within:ring-navy-500">
+      <label className="mb-3 flex items-center gap-2 rounded-full bg-stone-100 px-4 ring-1 ring-stone-200 focus-within:ring-2 focus-within:ring-navy-500">
         <NoteIcon name="search" className="h-[18px] w-[18px] shrink-0 text-stone-500" />
         <input
           type="search"
@@ -104,7 +104,7 @@ export function NotesScreen() {
 
       {/* メモを書き始める（Keep の「メモを入力…」） */}
       {!searching && (
-        <div className="mb-7 flex items-center gap-0.5 rounded-2xl bg-surface py-1.5 pr-1.5 pl-4 ring-1 ring-stone-200/70 pc:mx-auto pc:max-w-xl">
+        <div className="mb-7 flex items-center gap-0.5 rounded-2xl bg-surface py-1.5 pr-1.5 pl-4 ring-1 ring-stone-200 pc:mx-auto pc:max-w-xl">
           <button type="button" onClick={() => editor.create(newInit())} className="min-w-0 flex-1 py-2 text-left text-[15px] text-stone-400">
             メモを入力…
           </button>

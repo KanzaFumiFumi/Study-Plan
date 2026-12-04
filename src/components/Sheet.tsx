@@ -61,7 +61,7 @@ export function Sheet({
         aria-modal="true"
         aria-label={title}
         style={panelStyle}
-        className={`relative flex max-h-[90dvh] w-full flex-col rounded-t-3xl bg-raised ring-1 ring-stone-200/80 motion-safe:animate-sheet-up pc:max-h-[85dvh] pc:rounded-3xl ${
+        className={`relative flex max-h-[90dvh] w-full flex-col rounded-t-3xl bg-raised ring-1 ring-stone-200 motion-safe:animate-sheet-up pc:max-h-[85dvh] pc:rounded-3xl ${
           wide ? 'max-w-lg pc:max-w-2xl' : 'max-w-lg'
         }`}
       >
@@ -80,7 +80,7 @@ export function Sheet({
               type="button"
               onClick={onClose}
               aria-label="閉じる"
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-stone-200/70 text-stone-600 transition active:scale-95 pc:hover:bg-stone-300/70"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full is-circle bg-stone-200/70 text-stone-600 transition active:scale-95 pc:hover:bg-stone-300/70"
             >
               <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={2.2} aria-hidden>
                 <path d="M6 6l12 12M18 6 6 18" strokeLinecap="round" />
@@ -92,7 +92,7 @@ export function Sheet({
         {footer && (
           <div
             style={panelStyle}
-            className="border-t border-stone-200/80 bg-raised px-5 pt-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] pc:rounded-b-3xl pc:pb-4"
+            className="border-t border-stone-200 bg-raised px-5 pt-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] pc:rounded-b-3xl pc:pb-4"
           >
             {footer}
           </div>

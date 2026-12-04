@@ -111,14 +111,14 @@ export function MaterialCard({
 
   if (move) {
     return (
-      <li className="flex items-center gap-3 rounded-2xl bg-surface p-3 pl-4 ring-1 ring-stone-200/80">
+      <li className="flex items-center gap-3 rounded-2xl bg-surface p-3 pl-4 ring-1 ring-stone-200">
         <div className="min-w-0 flex-1">{body}</div>
         <MoveButtons {...move} label={material.name} />
       </li>
     )
   }
   return (
-    <li className="flex flex-col rounded-3xl bg-surface ring-1 ring-stone-200/70 transition pc:hover:bg-stone-100/60 pc:hover:ring-stone-300">
+    <li className="flex flex-col rounded-3xl bg-surface ring-1 ring-stone-200 transition pc:hover:bg-stone-100/60 pc:hover:ring-stone-300">
       <button type="button" onClick={onOpen} className="w-full flex-1 rounded-3xl p-5 text-left transition active:scale-[0.99]">
         {body}
       </button>
@@ -282,7 +282,7 @@ export function ShelfScreen() {
         <button
           type="button"
           onClick={openArchive}
-          className="mt-8 flex w-full items-center justify-between rounded-2xl px-4 py-3 text-sm text-stone-500 ring-1 ring-stone-200/80 transition active:bg-stone-100 pc:hover:bg-surface"
+          className="mt-8 flex w-full items-center justify-between rounded-2xl px-4 py-3 text-sm text-stone-500 ring-1 ring-stone-200 transition active:bg-stone-100 pc:hover:bg-surface"
         >
           <span>アーカイブした{MATERIAL_KIND_LABEL[kind]}の教材 {archived.length}冊</span>
           <span className="flex items-center gap-1 font-semibold text-stone-700">

@@ -48,7 +48,7 @@ export function WeekCalendar({ onSelect, monthFirst = false }: { onSelect: (date
   }
 
   return (
-    <section aria-label="カレンダー" className="rounded-3xl bg-surface p-3 pb-2.5 ring-1 ring-stone-200/70">
+    <section aria-label="カレンダー" className="rounded-3xl bg-surface p-3 pb-2.5 ring-1 ring-stone-200">
       <div className="flex items-center gap-1 pb-2 pl-2">
         <p className="num mr-auto text-[15px] font-semibold tracking-wide">
           {shown.year}年{shown.month}月

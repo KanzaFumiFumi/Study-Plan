@@ -85,7 +85,7 @@ export function NoteCard({
     <div
       data-note-id={note.id}
       style={noteSurfaceStyle(note.color)}
-      className={`group relative overflow-hidden rounded-2xl ring-1 transition ${colored ? 'ring-white/[0.06]' : 'bg-surface ring-stone-200/70'} ${
+      className={`group relative overflow-hidden rounded-2xl ring-1 transition ${colored ? 'ring-white/[0.06]' : 'bg-surface ring-stone-200'} ${
         selected ? 'ring-2 ring-navy-600' : 'pc:hover:ring-stone-300'
       } ${dragging ? 'opacity-60 ring-2 ring-navy-500' : ''}`}
     >
@@ -178,7 +178,7 @@ export function NoteCard({
           onClick={onTogglePin}
           aria-label={note.pinned ? '固定を解除' : '固定する'}
           title={note.pinned ? '固定を解除' : '固定する'}
-          className={`absolute top-1.5 right-1.5 flex h-8 w-8 items-center justify-center rounded-full transition pc:hover:bg-black/20 ${
+          className={`absolute top-1.5 right-1.5 flex h-8 w-8 items-center justify-center rounded-full is-circle transition pc:hover:bg-black/20 ${
             note.pinned ? 'text-navy-700' : 'text-stone-500 opacity-0 group-hover:opacity-100 focus-visible:opacity-100'
           }`}
         >
@@ -191,9 +191,9 @@ export function NoteCard({
           onClick={onSelect}
           aria-label={selected ? '選択を外す' : '選択する'}
           aria-pressed={selected}
-          className={`absolute top-1.5 left-1.5 flex h-7 w-7 items-center justify-center rounded-full transition ${
+          className={`absolute top-1.5 left-1.5 flex h-7 w-7 items-center justify-center rounded-full is-circle transition ${
             selected
-              ? 'bg-navy-500 text-white opacity-100'
+              ? 'bg-navy-600 text-paper opacity-100'
               : selecting
                 ? 'bg-black/40 text-stone-500 ring-1 ring-stone-400 opacity-100'
                 : 'bg-black/40 text-stone-500 opacity-0 group-hover:opacity-100 focus-visible:opacity-100'

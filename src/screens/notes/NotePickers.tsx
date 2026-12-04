@@ -32,7 +32,7 @@ function CheckRow({
       >
         <span
           className={`flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-[4px] ${
-            state === 'off' ? 'ring-[1.5px] ring-stone-400' : 'bg-navy-500 text-white'
+            state === 'off' ? 'ring-[1.5px] ring-stone-400' : 'bg-navy-600 text-paper'
           }`}
           aria-hidden
         >
@@ -41,7 +41,7 @@ function CheckRow({
               <path d="m5 12 5 5 9-10" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           )}
-          {state === 'mixed' && <span className="h-0.5 w-2.5 rounded bg-white" />}
+          {state === 'mixed' && <span className="h-0.5 w-2.5 bg-paper" />}
         </span>
         <span className="min-w-0 flex-1">
           <span className="block truncate text-sm">{label}</span>
@@ -102,7 +102,7 @@ export function LabelPickerSheet({
       {shown.length === 0 ? (
         !query.trim() && <EmptyState>ラベルはまだありません。名前を入力して作れます。</EmptyState>
       ) : (
-        <ul className="divide-y divide-stone-200/60 overflow-hidden rounded-2xl bg-surface ring-1 ring-stone-200/70">
+        <ul className="divide-y divide-stone-200 overflow-hidden rounded-2xl bg-surface ring-1 ring-stone-200">
           {shown.map((l) => {
             const state = stateOf(l.id)
             return <CheckRow key={l.id} label={l.name} state={state} onToggle={() => onToggle(l.id, state !== 'on')} />
@@ -159,7 +159,7 @@ export function LabelManagerSheet({ onClose }: { onClose: () => void }) {
           type="button"
           onClick={create}
           disabled={!newName.trim()}
-          className="shrink-0 rounded-xl bg-navy-400 px-4 text-sm font-semibold text-white transition active:scale-95 disabled:bg-stone-200 disabled:text-stone-400"
+          className="shrink-0 rounded-xl bg-navy-400 px-4 text-sm font-semibold text-paper transition active:scale-95 disabled:bg-stone-200 disabled:text-stone-400"
         >
           作成
         </button>
@@ -186,7 +186,7 @@ export function LabelManagerSheet({ onClose }: { onClose: () => void }) {
                   onClick={() => remove(l.id, l.name)}
                   aria-label={`ラベル「${l.name}」を削除`}
                   title="削除"
-                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-stone-500 transition active:bg-stone-100 pc:hover:bg-stone-100 pc:hover:text-red-700"
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full is-circle text-stone-500 transition active:bg-stone-100 pc:hover:bg-stone-100 pc:hover:text-red-700"
                 >
                   <NoteIcon name="trash" className="h-[18px] w-[18px]" />
                 </button>
@@ -226,7 +226,7 @@ export function LinkPickerSheet({
       {shownMaterials.length === 0 ? (
         <p className="mb-5 px-1 text-sm text-stone-400">本棚に教材がありません</p>
       ) : (
-        <ul className="mb-5 divide-y divide-stone-200/60 overflow-hidden rounded-2xl bg-surface ring-1 ring-stone-200/70">
+        <ul className="mb-5 divide-y divide-stone-200 overflow-hidden rounded-2xl bg-surface ring-1 ring-stone-200">
           {shownMaterials.map((m) => (
             <CheckRow
               key={m.id}
@@ -242,7 +242,7 @@ export function LinkPickerSheet({
       {shownExams.length === 0 ? (
         <p className="px-1 text-sm text-stone-400">これからの予定がありません</p>
       ) : (
-        <ul className="divide-y divide-stone-200/60 overflow-hidden rounded-2xl bg-surface ring-1 ring-stone-200/70">
+        <ul className="divide-y divide-stone-200 overflow-hidden rounded-2xl bg-surface ring-1 ring-stone-200">
           {shownExams.map((e) => (
             <CheckRow
               key={e.id}

@@ -139,7 +139,7 @@ export function ChecklistEditor({
               onClick={() => update(item.id, { indent: !item.indent })}
               aria-label={item.indent ? '下げを戻す' : '1段下げる'}
               title={item.indent ? '下げを戻す' : '1段下げる'}
-              className="flex h-8 w-8 items-center justify-center rounded-full text-stone-500 pc:hover:bg-black/20"
+              className="flex h-8 w-8 items-center justify-center rounded-full is-circle text-stone-500 pc:hover:bg-black/20"
             >
               <NoteIcon name={item.indent ? 'outdent' : 'indent'} className="h-4 w-4" />
             </button>
@@ -150,7 +150,7 @@ export function ChecklistEditor({
             onClick={() => remove(item.id, false)}
             aria-label="項目を消す"
             title="項目を消す"
-            className="flex h-8 w-8 items-center justify-center rounded-full text-stone-500 pc:hover:bg-black/20"
+            className="flex h-8 w-8 items-center justify-center rounded-full is-circle text-stone-500 pc:hover:bg-black/20"
           >
             <NoteIcon name="close" className="h-4 w-4" />
           </button>

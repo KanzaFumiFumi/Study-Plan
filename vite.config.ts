@@ -4,7 +4,7 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
-const THEME_COLOR = '#0b0d12'
+const THEME_COLOR = '#0a0a0a'
 // 設定画面に表示するバージョン（package.json の version）
 const { version } = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as { version: string }
 
@@ -26,7 +26,7 @@ export default defineConfig({
         scope: '/',
         display: 'standalone',
         orientation: 'portrait',
-        background_color: '#0b0d12',
+        background_color: '#0a0a0a',
         theme_color: THEME_COLOR,
         icons: [
           { src: 'pwa-64x64.png', sizes: '64x64', type: 'image/png' },
@@ -40,6 +40,23 @@ export default defineConfig({
         navigateFallback: '/index.html',
         // Firebase Hosting の予約URL（/__/auth/handler など）は Service Worker で横取りしない
         navigateFallbackDenylist: [/^\/__\//],
+        // 明朝体（Google Fonts、v0.9〜）は一度読んだらとっておき、オフラインでも同じ書体で表示する
+        runtimeCaching: [
+          {
+            urlPattern: /^https:\/\/fonts\.googleapis\.com\//,
+            handler: 'StaleWhileRevalidate',
+            options: { cacheName: 'google-fonts-css' },
+          },
+          {
+            urlPattern: /^https:\/\/fonts\.gstatic\.com\//,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'google-fonts-files',
+              expiration: { maxEntries: 200, maxAgeSeconds: 60 * 60 * 24 * 365 },
+              cacheableResponse: { statuses: [0, 200] },
+            },
+          },
+        ],
       },
     }),
   ],

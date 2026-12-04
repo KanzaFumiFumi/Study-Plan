@@ -95,7 +95,7 @@ function ArchivedTasks({ tasks, onRestore }: { tasks: Task[]; onRestore: (task: 
       {[...byDate].map(([date, list]) => (
         <div key={date}>
           <p className="mb-1.5 px-1 text-xs font-semibold text-stone-500">{formatShortDate(date)} に完了</p>
-          <ul className="divide-y divide-stone-200/60 overflow-hidden rounded-3xl bg-surface ring-1 ring-stone-200/80">
+          <ul className="divide-y divide-stone-200 overflow-hidden rounded-3xl bg-surface ring-1 ring-stone-200">
             {list.map((task) => (
               <ArchivedRow key={task.id} task={task} onRestore={() => onRestore(task)} />
             ))}
@@ -173,7 +173,7 @@ export function ArchiveScreen() {
   const selector = (
     <nav
       aria-label="アーカイブのリストを選ぶ"
-      className="thin-scroll max-h-64 overflow-y-auto rounded-3xl bg-surface ring-1 ring-stone-200/80 pc:sticky pc:top-8 pc:max-h-[calc(100dvh-8rem)]"
+      className="thin-scroll max-h-64 overflow-y-auto rounded-3xl bg-surface ring-1 ring-stone-200 pc:sticky pc:top-8 pc:max-h-[calc(100dvh-8rem)]"
     >
       <div>
         <p className={groupClass}>教材</p>

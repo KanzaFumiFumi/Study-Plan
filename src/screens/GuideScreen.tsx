@@ -3,13 +3,13 @@ import { useData } from '../data/store.tsx'
 import { BackButton, ScreenTitle } from '../components/ui.tsx'
 
 // 図の色（v0.7〜：暗い背景に合わせる。index.css の配色と同じ値）
-const INK = '#e8ebf1'
-const MUTED = '#a1a8b8'
-const LINE = '#3d4456'
-const SOFT = '#262b38'
+const INK = '#eae5d9'
+const MUTED = '#8c8881'
+const LINE = '#4a453c'
+const SOFT = '#2a2620'
 /** カードの面と、明るい面の上の文字 */
-const SURFACE = '#12151d'
-const ON_INK = '#0b0d12'
+const SURFACE = '#141414'
+const ON_INK = '#0a0a0a'
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -31,7 +31,7 @@ function Figure({ label, children }: { label: string; children: ReactNode }) {
 function Step({ n, x, y, title, sub }: { n: number; x: number; y: number; title: string; sub: string }) {
   return (
     <g>
-      <rect x={x} y={y} width={288} height={50} rx={12} fill={SURFACE} stroke={INK} strokeWidth={1.25} />
+      <rect x={x} y={y} width={288} height={50} rx={0} fill={SURFACE} stroke={INK} strokeWidth={1.25} />
       <circle cx={x + 20} cy={y + 25} r={11} fill={INK} />
       <text x={x + 20} y={y + 29.5} textAnchor="middle" fontSize={12} fontWeight={700} fill={ON_INK}>
         {n}
@@ -68,7 +68,7 @@ function CycleFigure({ interval }: { interval: number }) {
         0
       </text>
 
-      <rect x={28} y={172} width={156} height={62} rx={12} fill={SURFACE} stroke={INK} strokeWidth={1.25} />
+      <rect x={28} y={172} width={156} height={62} rx={0} fill={SURFACE} stroke={INK} strokeWidth={1.25} />
       <circle cx={48} cy={203} r={11} fill={INK} />
       <text x={48} y={207.5} textAnchor="middle" fontSize={12} fontWeight={700} fill={ON_INK}>
         3
@@ -80,7 +80,7 @@ function CycleFigure({ interval }: { interval: number }) {
         印の問題だけ解く
       </text>
 
-      <rect x={200} y={172} width={116} height={62} rx={12} fill={INK} />
+      <rect x={200} y={172} width={116} height={62} rx={0} fill={INK} />
       <text x={258} y={200} textAnchor="middle" fontSize={15} fontWeight={700} fill={ON_INK}>
         卒業
       </text>
@@ -105,7 +105,7 @@ function EventFigure({ leadDays }: { leadDays: number }) {
         範囲の単元を解いて仕上げる
       </text>
       <line x1={16} y1={58} x2={304} y2={58} stroke={LINE} strokeWidth={2} />
-      <rect x={24} y={52} width={186} height={12} rx={6} fill={SOFT} />
+      <rect x={24} y={52} width={186} height={12} rx={0} fill={SOFT} />
       <circle cx={24} cy={58} r={6} fill={SURFACE} stroke={INK} strokeWidth={2} />
       <circle cx={210} cy={58} r={6} fill={INK} />
       <line x1={296} y1={34} x2={296} y2={64} stroke={INK} strokeWidth={2} />
@@ -133,7 +133,7 @@ function MemorizeFigure() {
       <line x1={16} y1={52} x2={250} y2={52} stroke={LINE} strokeWidth={2} />
       {xs.map((x, i) => (
         <g key={x}>
-          <rect x={x - 26} y={18} width={52} height={20} rx={6} fill={SOFT} />
+          <rect x={x - 26} y={18} width={52} height={20} rx={0} fill={SOFT} />
           <text x={x} y={32} textAnchor="middle" fontSize={10.5} fill={MUTED}>
             カレンダー
           </text>
@@ -146,7 +146,7 @@ function MemorizeFigure() {
           </text>
         </g>
       ))}
-      <rect x={252} y={36} width={62} height={32} rx={10} fill={INK} />
+      <rect x={252} y={36} width={62} height={32} rx={0} fill={INK} />
       <text x={283} y={57} textAnchor="middle" fontSize={13} fontWeight={700} fill={ON_INK}>
         完了
       </text>
@@ -184,7 +184,7 @@ export function GuideScreen({ onBack }: { onBack: () => void }) {
             ['四角を押して完了', '問題集は残った印の数を選ぶだけ。暗記はチェックだけ'],
           ].map(([title, sub], i) => (
             <li key={title} className="flex gap-3 rounded-2xl bg-surface p-3 ring-1 ring-stone-200">
-              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-navy-200 text-xs font-semibold text-navy-800">
+              <span className="flex h-6 w-6 shrink-0 items-center justify-center bg-navy-600 text-xs font-semibold text-paper">
                 {i + 1}
               </span>
               <span>

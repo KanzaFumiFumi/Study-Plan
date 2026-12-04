@@ -36,7 +36,7 @@ function RangeSchedule({ range, material }: { range: Range; material: Material }
         </span>
       </p>
       {planned.length > 0 ? (
-        <ul className="mb-3 divide-y divide-stone-200/60 overflow-hidden rounded-2xl bg-surface ring-1 ring-stone-200/80">
+        <ul className="mb-3 divide-y divide-stone-200 overflow-hidden rounded-2xl bg-surface ring-1 ring-stone-200">
           {planned.map((task) => (
             <li key={task.id} className="flex items-center gap-2 py-2 pr-2 pl-4">
               <span className={`num flex-1 text-sm ${task.dueDate < today ? 'text-red-700' : ''}`}>
