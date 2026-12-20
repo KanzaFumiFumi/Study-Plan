@@ -72,7 +72,7 @@ function TaskSettings() {
       title="タスクの作り方"
       note="変更は、これから作るタスクに使われます（作成済みのタスクの期限は変わりません）。暗記の周回数は、本棚の教材ごとに決めます。"
     >
-      <DaysRow label="定例周回の間隔" hint="周回系・復習系の単元を完了してから、次の周までの日数（初期値 7）" value={cycle} onChange={setCycle} />
+      <DaysRow label="定例周回の間隔" hint="周回系の単元を完了してから、次の周までの日数（初期値 7）" value={cycle} onChange={setCycle} />
       <DaysRow
         label="予定の何日前までに仕上げるか"
         hint="新しい予定の最初の値（初期値 3）。予定ごとに変えられます"

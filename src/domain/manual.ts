@@ -52,7 +52,7 @@ function addUnitTasks(type: TaskType, targets: UnitTarget[], openTasks: Task[], 
   return { changes, created, merged }
 }
 
-/** 4.3 授業の一周目：選んだ単元（周回系・復習系）ごとに、今日が期限の first タスクを作る */
+/** 4.3 授業の一周目：選んだ単元（周回系）ごとに、今日が期限の first タスクを作る */
 export function addFirstLaps(input: { targets: UnitTarget[]; openTasks: Task[]; today: ISODate }): ManualResult {
   return addUnitTasks('first', input.targets, input.openTasks, input.today)
 }

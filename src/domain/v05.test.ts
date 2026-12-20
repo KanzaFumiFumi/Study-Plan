@@ -27,7 +27,7 @@ function stateWith(overrides: Partial<State> = {}): State {
   return { materials: [cycleBook, wordBook], units: [], ranges: [], exams: [], tasks: [], ...overrides }
 }
 
-describe('チェックを外す（周回系・復習系）', () => {
+describe('チェックを外す（周回系）', () => {
   test('完了して外すと、単元の記録とタスクが元に戻り、自動で作った次の周回は消える', () => {
     const unit = makeUnit({ lapCount: 1, remainingMarks: 6, lastDoneAt: '2026-09-27' })
     const task = makeTask({ id: 'c1', type: 'cycle', dueDate: today })

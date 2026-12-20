@@ -20,7 +20,7 @@ const QUICK_MARKS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
 
 /**
  * タスクをタップしたときのシート：完了する。
- * 周回系・復習系の単元は残りの印の数を選ぶ。暗記（v0.6〜）と単元のない課題は、押すだけで完了。
+ * 周回系の単元は残りの印の数を選ぶ。暗記（v0.6〜）と単元のない課題は、押すだけで完了。
  */
 export function CompleteSheet({ task, onClose }: { task: Task; onClose: () => void }) {
   const data = useData()

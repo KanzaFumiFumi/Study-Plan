@@ -55,7 +55,8 @@ export function toMaterial(id: string, d: DocumentData): Material {
     id,
     name: str(d.name),
     subject: str(d.subject),
-    kind: d.kind === 'memorize' || d.kind === 'review' ? d.kind : 'cycle',
+    // v0.9 までの「復習系」（'review'）は周回系として読む（v0.10 で周回系にまとめた）
+    kind: d.kind === 'memorize' ? 'memorize' : 'cycle',
     archived: d.archived === true,
     // order は v0.4 で追加。v0.3 までの教材にはないので、作った時刻を並び順として使う
     order: num(d.order, createdAt),

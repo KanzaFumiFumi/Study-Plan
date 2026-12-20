@@ -25,7 +25,7 @@ type ArchiveKey = ListKey | 'materials' | 'notes-archived' | 'notes-trash'
 const SELECTED_KEY = 'studyplan.archive.selected'
 /** 一度に出す件数（「もっと見る」で増やす） */
 const PAGE_SIZE = 50
-const KINDS: MaterialKind[] = ['cycle', 'review', 'memorize']
+const KINDS: MaterialKind[] = ['cycle', 'memorize']
 
 function loadSelected(): ArchiveKey {
   try {

@@ -12,7 +12,7 @@ const TONES: Record<TaskType, BadgeTone> = {
   redo: 'plain',
 }
 
-/** タスクの種類のバッジ。周回系・復習系の単元のタスクは「何周目か」で表示する */
+/** タスクの種類のバッジ。周回系の単元のタスクは「何周目か」で表示する */
 export function TaskBadge({ task, unit }: { task: Pick<Task, 'type' | 'status' | 'lap'>; unit?: Unit }) {
   return <Badge tone={TONES[task.type]}>{taskLabel(task, unit)}</Badge>
 }

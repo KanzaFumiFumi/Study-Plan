@@ -16,7 +16,7 @@ import { AddAssignmentSheet, AddFirstLapSheet, AddRedoSheet } from './today/AddT
 import { CompleteSheet } from './today/CompleteSheet.tsx'
 
 // リスト（v0.3〜）。Trello のリストのように、種類ごとにタスクのカードを並べる。
-// v0.4：上の欄でリストを縦に並べて選び、選んだリストを下に出す。周回系・復習系は「何周目か」のリスト。
+// v0.4：上の欄でリストを縦に並べて選び、選んだリストを下に出す。周回系は「何周目か」のリスト。
 // v0.5：四角で完了・チェックを外す。完了したものは今日のうちはチェック済みで残り、「アーカイブへ」か次の日にアーカイブへ。
 
 type AddSheet = 'first' | 'assignment' | 'redo'

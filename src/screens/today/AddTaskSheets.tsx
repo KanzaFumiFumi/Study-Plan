@@ -28,7 +28,7 @@ function resultMessage(label: string, { created, merged }: ManualResult): string
   return parts.join('。') || '変更はありません'
 }
 
-/** 4.3 授業の一周目：今日の範囲の単元（周回系・復習系）を選ぶ */
+/** 4.3 授業の一周目：今日の範囲の単元（周回系）を選ぶ */
 export function AddFirstLapSheet({ onClose }: { onClose: () => void }) {
   const { uid, openTasks } = useData()
   const today = useToday()

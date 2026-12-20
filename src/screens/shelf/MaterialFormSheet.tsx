@@ -11,8 +11,7 @@ import { Button, ChoiceChips, Field, inputBaseClass, inputClass } from '../../co
 const DEFAULT_SUBJECTS = ['数学', '英語', '国語', '理科', '社会', '情報']
 
 const KIND_OPTIONS: { value: MaterialKind; label: string; description: string }[] = [
-  { value: 'cycle', label: '周回系', description: '問題集など。単元ごとに周回し、残った印の数を記録する' },
-  { value: 'review', label: '復習系', description: '教科書・ノート・プリントなど。周回系と同じく、単元ごとに残った印の数で回す' },
+  { value: 'cycle', label: '周回系', description: '問題集・教科書・ノート・プリントなど。単元ごとに周回し、残った印の数を記録する' },
   { value: 'memorize', label: '暗記系', description: '単語帳など。目標の周回数を決め、範囲ごとにいつやるかをカレンダーで決める' },
 ]
 
@@ -45,7 +44,7 @@ export function MaterialFormSheet({
 
   function handleSave() {
     const trimmed = { name: name.trim(), subject: subject.trim() }
-    // 目標の周回数は暗記系だけ使う（周回系・復習系は初期値のまま保存する）
+    // 目標の周回数は暗記系だけ使う（周回系は初期値のまま保存する）
     const lapsValue = kind === 'memorize' ? laps : (material?.targetLaps ?? DEFAULT_TARGET_LAPS)
     if (material) {
       updateMaterial(uid, material.id, { ...trimmed, targetLaps: lapsValue })

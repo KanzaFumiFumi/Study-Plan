@@ -32,7 +32,7 @@ export function lapOfTask(task: Pick<Task, 'status' | 'lap'>, unit?: Pick<Unit, 
 
 /**
  * 画面に出すタスクの名前（v0.4〜）。
- * 周回系・復習系の単元のタスク（1周目・定例周回・予定に向けた仕上げ）は「何周目か」で表す。
+ * 周回系の単元のタスク（1周目・定例周回・予定に向けた仕上げ）は「何周目か」で表す。
  * 解き直し・課題・暗記はこれまでどおりの名前。
  */
 export function taskLabel(task: Pick<Task, 'type' | 'status' | 'lap'>, unit?: Pick<Unit, 'lapCount'>): string {

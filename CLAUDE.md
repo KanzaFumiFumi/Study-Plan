@@ -25,7 +25,7 @@
   - スマホ版：下のタブ（`TabBar`）・1列。PC版：左のメニュー（`SideNav`）・2列。入力のシートは PC版では画面の中央。
   - `<html data-layout="pc">` をつけているので、小さな違いは CSS の `pc:` で書く（`index.css` の `@custom-variant`）。
     並びが大きく変わる画面（ホーム・リスト・アーカイブ）は `useIsPc()` で組み立てを分ける。
-- 周回系・復習系の単元のタスク（first / cycle / exam）は、画面では「何周目か」（一周目・二周目…）で表示する（`labels.ts` の `taskLabel`）。
+- 周回系の単元のタスク（first / cycle / exam）は、画面では「何周目か」（一周目・二周目…）で表示する（`labels.ts` の `taskLabel`）。
   完了済みは完了したときの周（`lap`）で表示する。
 - ホーム（v0.6〜、`HomeScreen`、部品は `screens/home/`）：上から 日付と進み具合の輪／次の予定（タップで `EventsSheet`）／
   カレンダー（`WeekCalendar`：ふだんは週の帯、「月」で月表示。PC版は最初から月）／今日提出の課題／今日のチェックリスト。
@@ -34,10 +34,10 @@
     今日完了したものはチェック済みで残し、四角でチェックを外せる・「アーカイブへ」で消せる（`TaskCheck.tsx` の `useTaskActions`）。
   - 今日提出の課題：締切が今日の課題を、未完了・完了済み・アーカイブ済みすべて（`assignmentsDueOn`）。
 - リスト（v0.3〜、`ListsScreen`）：上の欄（縦スクロール）でリストを選び、下にカードを出す（`lists.ts` の `tasksByList`）。
-  リストは 提出物（課題）／周回系・復習系（一周目・二周目・三周目・四周目以降・解き直し）／暗記系（暗記）。
+  リストは 提出物（課題）／周回系（一周目・二周目・三周目・四周目以降・解き直し）／暗記系（暗記）。
   カードの四角で完了、タップはホームと同じ `CompleteSheet`、「今日やる」でホームのチェックリストに入れる。
   完了済みはホームと同じく、チェック済みで残る（`doneTasksByList`）。
-- 本棚（v0.4〜）：周回系・復習系・暗記系。「並べ替え」で ↑↓、「教科別にまとめる」（端末ごとの好みとして localStorage）。
+- 本棚（v0.4〜）：周回系・暗記系（v0.10 で復習系を周回系にまとめた）。「並べ替え」で ↑↓、「教科別にまとめる」（端末ごとの好みとして localStorage）。
   暗記の範囲は周回を点で表示（`LapDots`）、タップで名前とやる日の追加・取り消し（`ItemEditSheet`）。アーカイブした教材はアーカイブの画面で見る。
 - **メモ（v0.8〜、Google Keep と同じ使い方、`NotesScreen`・部品は `screens/notes/`）**：テキスト（書式：見出し1・見出し2・太字・斜体・下線）と
   チェックリスト（下げ・並べ替え・チェック済みは下へ）、ピン留め、色、ラベル、アーカイブ・ゴミ箱（7日で完全に削除）、検索、グリッド／リスト表示、
@@ -51,7 +51,7 @@
   v0.6〜：タスクの「未完了に戻す」（`uncompleteTask`、すべての完了済みと照らし合わせる）、教材の「本棚に戻す」。
 
 ## 最重要の設計原則
-- **入力はToDoの「完了」操作1か所に集約する。** 完了すると単元・範囲の記録が更新され、周回系・復習系は次のタスクが自動で作られる
+- **入力はToDoの「完了」操作1か所に集約する。** 完了すると単元・範囲の記録が更新され、周回系は次のタスクが自動で作られる
   （暗記系は v0.6〜、いつやるかをカレンダーで決める）。
 - 問題ごとの印（○△×）は紙に書く。アプリは「問題集×単元」の単位でだけ記録する。
 - 勉強時間ではなく「単元が何周目で、印がいくつ残っているか」を管理する。
@@ -102,11 +102,12 @@ Windows で Node / Java を winget で入れた直後は、シェルの PATH を
 - セキュリティルール：`users/{uid}` 以下は本人だけ読み書きでき、それ以外はすべて拒否（`firestore.rules`）。
 
 ## データモデル（すべて `users/{uid}/` の下）
-- `materials/{id}` 教材：`name, subject, kind('cycle'|'review'|'memorize'), archived, order, targetLaps, createdAt`
-  - `review`（復習系、v0.4〜）は周回系と同じ仕組み（単元・残りの印）。単元を持つかは `hasUnits(kind)` で判定する。
-  - `targetLaps`（v0.6〜）は暗記系の目標の周回数（1〜20、ないときは3）。周回系・復習系では使わない。
+- `materials/{id}` 教材：`name, subject, kind('cycle'|'memorize'), archived, order, targetLaps, createdAt`
+  - v0.4〜v0.9 の「復習系」（`'review'`）は v0.10 で周回系にまとめた。データはそのままで、読み込み時に `'cycle'` として扱う（`converters.ts`）。
+    単元を持つかは `hasUnits(kind)` で判定する。
+  - `targetLaps`（v0.6〜）は暗記系の目標の周回数（1〜20、ないときは3）。周回系では使わない。
   - `order`（v0.4〜）は本棚の並び順。ないとき（v0.3 まで）は createdAt を使う。並べ替えると 0, 1, 2… を保存し、新しい教材は作った時刻。
-- `materials/{id}/units/{id}` 周回系・復習系の単元：`name, order, lapCount, remainingMarks|null, graduated, lastDoneAt|null`
+- `materials/{id}/units/{id}` 周回系の単元：`name, order, lapCount, remainingMarks|null, graduated, lastDoneAt|null`
 - `materials/{id}/ranges/{id}` 暗記系の範囲：`label, order, lapCount, lastDoneAt|null`（v0.6〜）
   - v0.5 までの `started, step, nextReviewAt, lastResult` はデータに残るが読まない（`lapCount` がない範囲は0周から）。
 - `exams/{id}` 予定（試験・大会・旅行・趣味など）：`name, category, date, unitRefs{materialId,unitId}[]`,

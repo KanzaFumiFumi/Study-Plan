@@ -25,7 +25,7 @@ export function sendToArchive(task: Task): ChangeSet {
 
 export interface UncompleteInput {
   task: Task
-  /** タスクの単元（周回系・復習系）。見つからなければ undefined */
+  /** タスクの単元（周回系）。見つからなければ undefined */
   unit?: Unit
   /** タスクの範囲（暗記系）。見つからなければ undefined */
   range?: Range

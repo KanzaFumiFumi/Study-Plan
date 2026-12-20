@@ -131,7 +131,7 @@ const newRangeData = (label: string, order: number) => ({
   lastDoneAt: null,
 })
 
-/** 教材を追加する。lines は単元名（周回系・復習系）または範囲名（暗記系）。追加した教材のIDを返す */
+/** 教材を追加する。lines は単元名（周回系）または範囲名（暗記系）。追加した教材のIDを返す */
 export function addMaterial(
   uid: string,
   input: { name: string; subject: string; kind: MaterialKind; targetLaps: number },

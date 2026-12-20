@@ -148,7 +148,7 @@ export function ExamFormSheet({
         </div>
 
         <div>
-          <p className="mb-1 text-sm font-medium text-stone-700">範囲：単元（周回系・復習系）</p>
+          <p className="mb-1 text-sm font-medium text-stone-700">範囲：単元（周回系）</p>
           <p className="mb-2 text-xs text-stone-500">
             まだ卒業していない単元に、予定に向けたタスクを作ります（何周目かで表示）。ほかの予定と重なる単元は1つにまとめます。
           </p>

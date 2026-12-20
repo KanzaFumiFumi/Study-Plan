@@ -2,18 +2,17 @@
 export type ISODate = string
 
 /**
- * 教材の種類。周回系（問題集など）・復習系（v0.4〜。教科書・ノートなど）・暗記系（単語帳など）。
- * 復習系は周回系と同じ仕組み（単元ごとに残りの印の数を記録する）で、本棚の分類だけが違う。
+ * 教材の種類。周回系（問題集・教科書・ノートなど）・暗記系（単語帳など）。
+ * v0.4〜v0.9 にあった「復習系」は v0.10 で周回系にまとめた（もともと同じ仕組み。保存された 'review' は周回系として読む）。
  */
-export type MaterialKind = 'cycle' | 'review' | 'memorize'
+export type MaterialKind = 'cycle' | 'memorize'
 
 export const MATERIAL_KIND_LABEL: Record<MaterialKind, string> = {
   cycle: '周回系',
-  review: '復習系',
   memorize: '暗記系',
 }
 
-/** 単元（units）を持つ種類か。周回系と復習系は単元、暗記系は範囲（ranges） */
+/** 単元（units）を持つ種類か。周回系は単元、暗記系は範囲（ranges） */
 export function hasUnits(kind: MaterialKind): boolean {
   return kind !== 'memorize'
 }
@@ -27,7 +26,7 @@ export interface Material {
   archived: boolean
   /** 本棚での並び順（v0.4〜。小さいほど上）。v0.3 までの教材にはないので createdAt で補う */
   order: number
-  /** 暗記系で、範囲ごとに何周するか（v0.6〜）。周回系・復習系では使わない。ないときは DEFAULT_TARGET_LAPS */
+  /** 暗記系で、範囲ごとに何周するか（v0.6〜）。周回系では使わない。ないときは DEFAULT_TARGET_LAPS */
   targetLaps: number
   /** ミリ秒（Firestore では Timestamp） */
   createdAt: number
@@ -36,7 +35,7 @@ export interface Material {
 /** 暗記系の目標の周回数の初期値 */
 export const DEFAULT_TARGET_LAPS = 3
 
-/** 周回系・復習系の単元（materials/{materialId}/units/{id}）。materialId はパスから補う */
+/** 周回系の単元（materials/{materialId}/units/{id}）。materialId はパスから補う */
 export interface Unit {
   id: string
   materialId: string
@@ -133,7 +132,7 @@ export interface Task {
   result: TaskResult | null
   /** 「今日やる」と選んだ日（v0.4〜）。この日が今日なら、期限が先でも今日のチェックリストに出す。期限は変えない */
   plannedFor: ISODate | null
-  /** 完了したのが何周目か（v0.5〜。周回系・復習系の単元のタスクだけ。それ以外と未完了は null） */
+  /** 完了したのが何周目か（v0.5〜。周回系の単元のタスクだけ。それ以外と未完了は null） */
   lap: number | null
   /** 完了する前の単元・範囲の記録（v0.5〜。チェックを外すときに使う。単元も範囲もないタスクと未完了は null） */
   before: CompletionBefore | null
@@ -161,7 +160,7 @@ export const DEFAULT_SETTINGS: Settings = {
 }
 
 /**
- * タスクの種類の名前。周回系・復習系の単元のタスク（first / cycle / exam）は、
+ * タスクの種類の名前。周回系の単元のタスク（first / cycle / exam）は、
  * 画面では「何周目か」で表示する（labels.ts の taskLabel）。ここの名前は単元が見つからないときの予備。
  */
 export const TASK_TYPE_LABEL: Record<TaskType, string> = {

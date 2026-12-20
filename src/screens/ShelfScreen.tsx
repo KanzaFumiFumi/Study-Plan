@@ -30,7 +30,6 @@ function saveBySubject(on: boolean) {
 
 const EMPTY_TEXT: Record<MaterialKind, string> = {
   cycle: '問題集などの周回系の教材',
-  review: '教科書・ノートなどの復習系の教材',
   memorize: '単語帳などの暗記系の教材',
 }
 
@@ -169,7 +168,7 @@ export function ShelfScreen() {
   }
 
   const counts = Object.fromEntries(
-    (['cycle', 'review', 'memorize'] as const).map((k) => [k, materials.filter((m) => m.kind === k && !m.archived).length]),
+    (['cycle', 'memorize'] as const).map((k) => [k, materials.filter((m) => m.kind === k && !m.archived).length]),
   ) as Record<MaterialKind, number>
 
   function openArchive() {
@@ -202,7 +201,7 @@ export function ShelfScreen() {
             setKind(k)
             setReordering(false)
           }}
-          options={(['cycle', 'review', 'memorize'] as const).map((k) => ({
+          options={(['cycle', 'memorize'] as const).map((k) => ({
             value: k,
             label: counts[k] ? `${MATERIAL_KIND_LABEL[k]} ${counts[k]}` : MATERIAL_KIND_LABEL[k],
           }))}

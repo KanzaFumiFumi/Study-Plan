@@ -37,9 +37,9 @@ describe('周目の表示', () => {
   })
 })
 
-describe('リスト（周回系・復習系の周目ごと）', () => {
+describe('リスト（周回系の周目ごと）', () => {
   const book = makeMaterial({ id: 'book', kind: 'cycle' })
-  const notes = makeMaterial({ id: 'notes', kind: 'review' })
+  const notes = makeMaterial({ id: 'notes', kind: 'cycle' })
   const leap = makeMaterial({ id: 'leap', kind: 'memorize' })
   const materials = [book, notes, leap]
   const units = [
@@ -52,13 +52,13 @@ describe('リスト（周回系・復習系の周目ごと）', () => {
   const task = (id: string, type: TaskType, materialId: string | null, unitId: string | null, extra = {}) =>
     makeTask({ id, type, materialId, unitId, ...extra })
 
-  test('周回系と復習系に分け、何周目かでリストを決める。予定に向けたタスクも周目のリストに入る', () => {
+  test('何周目かでリストを決める。予定に向けたタスクも周目のリストに入る（v0.10：復習系だった教材も周回系のリスト）', () => {
     expect(listKeyOf(task('a', 'first', 'book', 'b0'), units, materials)).toBe('cycle-lap1')
     expect(listKeyOf(task('b', 'cycle', 'book', 'b1'), units, materials)).toBe('cycle-lap2')
     expect(listKeyOf(task('c', 'exam', 'book', 'b2'), units, materials)).toBe('cycle-lap3')
     expect(listKeyOf(task('d', 'cycle', 'book', 'b5'), units, materials)).toBe('cycle-lap4plus')
     expect(listKeyOf(task('e', 'redo', 'book', 'b1'), units, materials)).toBe('cycle-redo')
-    expect(listKeyOf(task('f', 'cycle', 'notes', 'n1'), units, materials)).toBe('review-lap2')
+    expect(listKeyOf(task('f', 'cycle', 'notes', 'n1'), units, materials)).toBe('cycle-lap2')
     expect(listKeyOf(task('g', 'assignment', 'book', 'b0'), units, materials)).toBe('assignment')
     expect(listKeyOf(task('h', 'memorize', 'leap', null, { rangeId: 'r1' }), units, materials)).toBe('memorize')
   })

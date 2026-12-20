@@ -68,7 +68,7 @@ export function MaterialDetail({
   const [bulkAdding, setBulkAdding] = useState(false)
   const [editItem, setEditItem] = useState<EditItem | null>(null)
 
-  // 周回系・復習系は単元、暗記系は範囲
+  // 周回系は単元、暗記系は範囲
   const isCycle = hasUnits(material.kind)
   const myUnits = units.filter((u) => u.materialId === material.id)
   const myRanges = ranges.filter((r) => r.materialId === material.id)

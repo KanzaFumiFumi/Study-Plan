@@ -80,14 +80,14 @@ function GroupedPicker({
 }
 
 /**
- * 教材ごとに単元をチェックボックスで選ぶ（一周目・解き直し・予定の範囲で共通）。周回系と復習系の教材が対象。
+ * 教材ごとに単元をチェックボックスで選ぶ（一周目・解き直し・予定の範囲で共通）。周回系の教材が対象。
  * selected は unitKey（materialId/unitId）の集合。
  */
 export function UnitPicker({
   selected,
   onChange,
   filter = () => true,
-  emptyMessage = '選べる単元がありません。本棚で周回系・復習系の教材と単元を登録してください。',
+  emptyMessage = '選べる単元がありません。本棚で周回系の教材と単元を登録してください。',
   alwaysShowMaterialIds = [],
 }: {
   selected: ReadonlySet<string>
