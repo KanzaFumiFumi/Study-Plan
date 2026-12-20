@@ -1,14 +1,17 @@
 /**
  * 画面。guide（使い方）はタブバーには出さず、ホーム・設定の画面から開く。
  * v0.6 で「今日」と「予定」をまとめて「ホーム」にした（古い #today・#exams は Shell でホームに読み替える）。
+ * v0.11 で「カレンダー」をホームの次に足した（ホームのカレンダーはそのまま）。
  */
-export type TabKey = 'home' | 'lists' | 'shelf' | 'notes' | 'archive' | 'settings' | 'guide'
+export type TabKey = 'home' | 'calendar' | 'lists' | 'shelf' | 'notes' | 'archive' | 'settings' | 'guide'
 
-export const TAB_KEYS: TabKey[] = ['home', 'lists', 'shelf', 'notes', 'archive', 'settings', 'guide']
+export const TAB_KEYS: TabKey[] = ['home', 'calendar', 'lists', 'shelf', 'notes', 'archive', 'settings', 'guide']
 
 const TABS: { key: Exclude<TabKey, 'guide'>; label: string; icon: string }[] = [
   // 家
   { key: 'home', label: 'ホーム', icon: 'M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1v-8.5Z' },
+  // 暦（v0.11〜：月のカレンダー）
+  { key: 'calendar', label: 'カレンダー', icon: 'M5 5.5h14a.5.5 0 0 1 .5.5v13.5a.5.5 0 0 1-.5.5H5a.5.5 0 0 1-.5-.5V6a.5.5 0 0 1 .5-.5ZM4.5 10h15M8.5 3.5v4M15.5 3.5v4M8 13.5h1.5M11.25 13.5h1.5M14.5 13.5H16M8 16.5h1.5M11.25 16.5h1.5' },
   // 並んだリスト（ボード）
   { key: 'lists', label: 'リスト', icon: 'M4.5 4h4a.5.5 0 0 1 .5.5v15a.5.5 0 0 1-.5.5h-4a.5.5 0 0 1-.5-.5v-15a.5.5 0 0 1 .5-.5Zm5.5 0h4a.5.5 0 0 1 .5.5v9a.5.5 0 0 1-.5.5h-4a.5.5 0 0 1-.5-.5v-9A.5.5 0 0 1 10 4Zm5.5 0h4a.5.5 0 0 1 .5.5v12a.5.5 0 0 1-.5.5h-4a.5.5 0 0 1-.5-.5v-12a.5.5 0 0 1 .5-.5Z' },
   // 本
@@ -46,7 +49,7 @@ function TabIcon({ path, active, className }: { path: string; active: boolean; c
 export function TabBar({ current, onChange }: { current: TabKey; onChange: (tab: TabKey) => void }) {
   return (
     <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-stone-200 bg-paper/85 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl">
-      <ul className="mx-auto grid max-w-lg grid-cols-6">
+      <ul className="mx-auto grid max-w-lg grid-cols-7">
         {TABS.map((tab) => {
           const active = tab.key === current
           return (
@@ -55,7 +58,7 @@ export function TabBar({ current, onChange }: { current: TabKey; onChange: (tab:
                 type="button"
                 onClick={() => onChange(tab.key)}
                 aria-current={active ? 'page' : undefined}
-                className={`relative flex w-full flex-col items-center gap-0.5 pt-2 pb-2.5 text-[11px] tracking-tight whitespace-nowrap transition active:scale-95 ${
+                className={`relative flex w-full flex-col items-center gap-0.5 pt-2 pb-2.5 text-[10px] tracking-tighter whitespace-nowrap transition active:scale-95 ${
                   active ? 'font-semibold text-navy-700' : 'text-stone-400'
                 }`}
               >

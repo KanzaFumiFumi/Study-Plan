@@ -18,7 +18,7 @@
 - 部品と動き（v0.6〜）：見出し・カード・ボタンは `components/ui.tsx`（`ScreenTitle`・`SectionHeader`・`Button`・`IconButton` など）にそろえる。
   カードは `bg-surface` に細い線（`ring-stone-200/70`）、角は `rounded-2xl`〜`rounded-3xl`。動きは `index.css` の `--animate-*`（rise・sheet-up・fade-in・pop）を
   必ず `motion-safe:` つきで使う。数字は `num` クラス（桁そろえ）。線の矢印・＋は `Chevron`・`PlusIcon`（文字の矢印は端末で色がつく）。
-- 画面：ホーム・リスト・本棚・メモ・アーカイブ・設定（タブ）＋ 使い方（`GuideScreen`、ホームの「?」と設定から開く。勉強の流れの図つき）。
+- 画面：ホーム・カレンダー（v0.11〜）・リスト・本棚・メモ・アーカイブ・設定（タブ）＋ 使い方（`GuideScreen`、ホームの「?」と設定から開く。勉強の流れの図つき）。
   v0.6 で「今日」と「予定」を「ホーム」にまとめた（古い `#today`・`#exams` は `Shell` でホームに読み替える）。
 - **スマホ版・PC版（v0.5〜）**：ホームの画面の上の `LayoutSwitch` で切り替える（`hooks/useLayout.ts`、端末ごとに localStorage）。
   中身・データ・機能は同じで、**並べ方だけ**を変える（片方にしかない機能を作らない）。
@@ -33,6 +33,9 @@
   - チェックリスト：四角を押すと完了（残りの印の数が要る単元は `CompleteSheet`、暗記と単元のない課題は即完了）。
     今日完了したものはチェック済みで残し、四角でチェックを外せる・「アーカイブへ」で消せる（`TaskCheck.tsx` の `useTaskActions`）。
   - 今日提出の課題：締切が今日の課題を、未完了・完了済み・アーカイブ済みすべて（`assignmentsDueOn`）。
+- カレンダー（v0.11〜、`CalendarScreen`）：ホームのカレンダーはそのまま残し、月全体を大きく見るタブを別に置いた。
+  マスに予定（◆金茶）・タスクの名前・「暗記 N」を出す（`calendar.ts` の `calendarDays`。数え方はホームの `calendarMarks` と同じ）。
+  日付を選ぶと、下（PC版で窓が広いときは右）に `DayPanel` を出す。中身はホームの `DaySheet` と同じ（`DaySheet.tsx` の `useDayDetail` を共有）。
 - リスト（v0.3〜、`ListsScreen`）：上の欄（縦スクロール）でリストを選び、下にカードを出す（`lists.ts` の `tasksByList`）。
   リストは 提出物（課題）／周回系（一周目・二周目・三周目・四周目以降・解き直し）／暗記系（暗記）。
   カードの四角で完了、タップはホームと同じ `CompleteSheet`、「今日やる」でホームのチェックリストに入れる。

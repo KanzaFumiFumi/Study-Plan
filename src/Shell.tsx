@@ -13,6 +13,7 @@ import { ShelfScreen } from './screens/ShelfScreen.tsx'
 import { NotesScreen } from './screens/NotesScreen.tsx'
 import { NoteEditorProvider } from './screens/notes/NoteEditorContext.tsx'
 import { HomeScreen } from './screens/HomeScreen.tsx'
+import { CalendarScreen } from './screens/CalendarScreen.tsx'
 import { SyncStatus } from './components/SyncStatus.tsx'
 
 function tabFromHash(): TabKey {
@@ -29,6 +30,8 @@ function Screen({ tab, user, onBack }: { tab: TabKey; user: User; onBack: () => 
   switch (tab) {
     case 'home':
       return <HomeScreen />
+    case 'calendar':
+      return <CalendarScreen />
     case 'lists':
       return <ListsScreen />
     case 'shelf':
