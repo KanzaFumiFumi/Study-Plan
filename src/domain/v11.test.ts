@@ -29,7 +29,7 @@ describe('カレンダーの画面（v0.11）', () => {
     const days = calendarDays(tasks, exams, hidden)
     for (const [date, mark] of calendarMarks(tasks, exams, hidden)) {
       const day = days.get(date)!
-      expect({ events: day.exams.length, memorize: day.memorize.length, tasks: day.tasks.length }).toEqual(mark)
+      expect({ events: day.exams.length, memorize: day.memorize.length, tasks: day.tasks.length, google: day.google.length }).toEqual(mark)
     }
   })
 })

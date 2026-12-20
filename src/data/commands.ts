@@ -10,8 +10,18 @@ import {
 } from 'firebase/firestore'
 import { db } from '../firebase.ts'
 import type { ChangeSet } from '../domain/changeset.ts'
-import { hasUnits, type AttachmentKind, type Exam, type MaterialKind, type Note, type NoteLabel, type Settings } from '../domain/types.ts'
-import { newTaskData, noteData, taskPatchData } from './converters.ts'
+import {
+  hasUnits,
+  type AttachmentKind,
+  type Exam,
+  type GoogleCalendarCache,
+  type GoogleCalendarInfo,
+  type MaterialKind,
+  type Note,
+  type NoteLabel,
+  type Settings,
+} from '../domain/types.ts'
+import { googleCalendarData, newTaskData, noteData, taskPatchData } from './converters.ts'
 import { reportDataError } from './errors.ts'
 import {
   attachmentDoc,
@@ -22,6 +32,7 @@ import {
   notesCol,
   examDoc,
   examsCol,
+  googleCalendarDoc,
   materialDoc,
   materialsCol,
   rangeDoc,
@@ -212,10 +223,34 @@ export function deleteRange(uid: string, materialId: string, rangeId: string, cs
   w.commit()
 }
 
+// ---- Google カレンダー（v0.12〜、読み込んだ予定の写し） ----
+
+/** 同期した結果を保存する（前の写しを置き換える） */
+export function saveGoogleCalendar(uid: string, cache: GoogleCalendarCache): void {
+  const w = new Writer()
+  w.set(googleCalendarDoc(uid), googleCalendarData(cache))
+  w.commit()
+}
+
+/** カレンダーごとの表示・非表示を保存する（予定はそのまま。表示を増やしたカレンダーの予定は、次の同期で読む） */
+export function saveGoogleCalendarsShown(uid: string, calendars: GoogleCalendarInfo[]): void {
+  const w = new Writer()
+  w.update(googleCalendarDoc(uid), { calendars })
+  w.commit()
+}
+
+/** 連携をやめる：読み込んだ予定の写しを消す（Google カレンダーの予定は消えない） */
+export function clearGoogleCalendar(uid: string): void {
+  const w = new Writer()
+  w.delete(googleCalendarDoc(uid))
+  w.commit()
+}
+
 // ---- リセット（v0.7〜） ----
 
 /**
- * 全データを消す（設定の「リセット」）：教材（単元・範囲も）・予定・タスク（完了済みも）・メモ（添付も）・メモのラベル・設定。
+ * 全データを消す（設定の「リセット」）：教材（単元・範囲も）・予定・タスク（完了済みも）・メモ（添付も）・メモのラベル・設定・
+ * Google カレンダーから読み込んだ予定の写し（v0.12〜）。
  * 消し残しがないよう、サーバーから一覧を読んでから消す。オフラインでは読めないので失敗する（エラーを投げる）。
  * ほかの書き込みと違い、すべて消し終わるまで待つ（画面で「消しています…」を出すため）。消した件数を返す。
  */
@@ -238,14 +273,16 @@ export async function resetAllData(uid: string): Promise<number> {
     ...tasks.docs.map((d) => d.ref),
     ...notes.docs.map((d) => d.ref),
     ...labels.docs.map((d) => d.ref),
-    settingsDoc(uid),
   ]
+  // 設定と Google カレンダーの写しは1つずつのドキュメント（なくても消してよい）。件数には数えない
+  const singles = [settingsDoc(uid), googleCalendarDoc(uid)]
+  refs.push(...singles)
   for (let i = 0; i < refs.length; i += 450) {
     const batch = writeBatch(db)
     for (const ref of refs.slice(i, i + 450)) batch.delete(ref)
     await batch.commit()
   }
-  return refs.length - 1
+  return refs.length - singles.length
 }
 
 // ---- メモ（v0.8〜） ----

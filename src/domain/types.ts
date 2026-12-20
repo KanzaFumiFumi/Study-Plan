@@ -262,3 +262,42 @@ export interface NoteLabel {
   name: string
   createdAt: number
 }
+
+// ---- Google カレンダー（v0.12〜、読み込んで表示するだけ） ----
+
+/** Google カレンダーから読み込んだ予定（表示するための写し）。日付・時刻は日本時間 */
+export interface GoogleEvent {
+  /** Google の予定のID（繰り返しの予定は1回ずつ別のID） */
+  id: string
+  calendarId: string
+  title: string
+  startDate: ISODate
+  /** 最後の日（その日を含む） */
+  endDate: ISODate
+  /** 始まる時刻 `HH:mm`。終日の予定は null */
+  startTime: string | null
+  /** 終わる時刻 `HH:mm`（終日の予定と、終わりのない予定は null。`00:00` は前の日の 24:00） */
+  endTime: string | null
+}
+
+/** 読み込むカレンダー（Google のカレンダーの一覧のうち、Google で非表示にしていないもの） */
+export interface GoogleCalendarInfo {
+  id: string
+  name: string
+  primary: boolean
+  /** アプリで表示するか（初めは、Google カレンダーで表示しているもの） */
+  shown: boolean
+}
+
+/** users/{uid}/googleCalendar/main：最後に同期したときの写し（v0.12〜） */
+export interface GoogleCalendarCache {
+  /** ミリ秒（Firestore では Timestamp） */
+  syncedAt: number
+  /** 読み込んだ期間（両端を含む） */
+  rangeStart: ISODate
+  rangeEnd: ISODate
+  calendars: GoogleCalendarInfo[]
+  events: GoogleEvent[]
+  /** 保存の上限に収まらず、遠い先の予定を省いた */
+  truncated: boolean
+}

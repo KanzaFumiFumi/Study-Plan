@@ -11,6 +11,9 @@ import {
   type NoteLabel,
   type CompletionBefore,
   type Exam,
+  type GoogleCalendarCache,
+  type GoogleCalendarInfo,
+  type GoogleEvent,
   type Material,
   type MemorizeResult,
   type NewTask,
@@ -249,4 +252,53 @@ export function noteData(note: Note): DocumentData {
 
 export function toNoteLabel(id: string, d: DocumentData): NoteLabel {
   return { id, name: str(d.name), createdAt: millis(d.createdAt) ?? 0 }
+}
+
+// ---- Google カレンダー（v0.12〜） ----
+
+const timeOrNull = (v: unknown): string | null => (typeof v === 'string' && /^\d{2}:\d{2}$/.test(v) ? v : null)
+
+function googleCalendars(v: unknown): GoogleCalendarInfo[] {
+  if (!Array.isArray(v)) return []
+  return v
+    .filter((x): x is Record<string, unknown> => !!x && typeof x === 'object' && typeof x.id === 'string')
+    .map((x) => ({ id: String(x.id), name: str(x.name, String(x.id)), primary: x.primary === true, shown: x.shown === true }))
+}
+
+function googleEvents(v: unknown): GoogleEvent[] {
+  if (!Array.isArray(v)) return []
+  return v
+    .filter(
+      (x): x is Record<string, unknown> =>
+        !!x && typeof x === 'object' && typeof x.id === 'string' && typeof x.calendarId === 'string' && isISODate(x.startDate),
+    )
+    .map((x) => {
+      const startDate = x.startDate as string
+      const endDate = dateOrNull(x.endDate)
+      return {
+        id: String(x.id),
+        calendarId: String(x.calendarId),
+        title: str(x.title),
+        startDate,
+        endDate: endDate && endDate >= startDate ? endDate : startDate,
+        startTime: timeOrNull(x.startTime),
+        endTime: timeOrNull(x.endTime),
+      }
+    })
+}
+
+export function toGoogleCalendar(d: DocumentData): GoogleCalendarCache {
+  return {
+    syncedAt: millis(d.syncedAt) ?? 0,
+    rangeStart: dateOrNull(d.rangeStart) ?? '1970-01-01',
+    rangeEnd: dateOrNull(d.rangeEnd) ?? '1970-01-01',
+    calendars: googleCalendars(d.calendars),
+    events: googleEvents(d.events),
+    truncated: d.truncated === true,
+  }
+}
+
+/** Google カレンダーの写しを保存する形にする（ミリ秒 → Timestamp） */
+export function googleCalendarData(cache: GoogleCalendarCache): DocumentData {
+  return { ...cache, syncedAt: Timestamp.fromMillis(cache.syncedAt) }
 }

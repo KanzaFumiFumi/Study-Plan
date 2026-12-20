@@ -3,10 +3,12 @@ import { saveChangeSet } from '../../data/commands.ts'
 import { useData } from '../../data/store.tsx'
 import { viewTask } from '../../data/taskView.ts'
 import { daysBetween, formatMonthDay, weekdayOf } from '../../domain/date.ts'
+import { formatSyncRange, googleEventTime } from '../../domain/googleCalendar.ts'
 import { rangeKey } from '../../domain/lookup.ts'
 import { isRangeFinished, scheduleRanges, unscheduleTask } from '../../domain/memorize.ts'
 import { tasksDueOn } from '../../domain/sort.ts'
-import type { Exam, ISODate, Task } from '../../domain/types.ts'
+import type { Exam, GoogleCalendarCache, GoogleEvent, ISODate, Task } from '../../domain/types.ts'
+import { useGoogleEventsByDate } from '../../hooks/useGoogleCalendar.ts'
 import { useToday } from '../../hooks/useToday.ts'
 import { Sheet } from '../../components/Sheet.tsx'
 import { CheckBox, useTaskActions } from '../../components/TaskCheck.tsx'
@@ -63,6 +65,34 @@ function TaskLine({
   )
 }
 
+/** その日の Google カレンダーの予定（v0.12〜、見るだけ）。読み込んだ期間の外の日は、そう書く */
+function GoogleEvents({ date, cache, events }: { date: ISODate; cache: GoogleCalendarCache; events: GoogleEvent[] }) {
+  if (date < cache.rangeStart || date > cache.rangeEnd) {
+    return (
+      <p className="px-1 text-xs leading-relaxed text-stone-400">
+        読み込んだ期間（{formatSyncRange(cache.rangeStart, cache.rangeEnd)}）の外の日です。
+      </p>
+    )
+  }
+  if (events.length === 0) return <p className="px-1 text-sm text-stone-400">なし</p>
+  const names = new Map(cache.calendars.map((c) => [c.id, c.name]))
+  // カレンダーを2つ以上表示しているときだけ、どのカレンダーの予定かを添える
+  const several = cache.calendars.filter((c) => c.shown).length > 1
+  return (
+    <ul className="divide-y divide-stone-200 overflow-hidden rounded-2xl bg-surface ring-1 ring-stone-200">
+      {events.map((event) => (
+        <li key={`${event.calendarId}|${event.id}`} className="flex items-baseline gap-3 px-4 py-3">
+          <span className="num w-[5.75rem] shrink-0 text-xs text-stone-500">{googleEventTime(event, date)}</span>
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-sm font-medium">{event.title}</span>
+            {several && <span className="mt-0.5 block truncate text-[11px] text-stone-400">{names.get(event.calendarId)}</span>}
+          </span>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
 interface DayProps {
   date: ISODate
   onOpenTask: (task: Task) => void
@@ -77,7 +107,8 @@ interface DayProps {
  */
 function useDayDetail({ date, onOpenTask, onEditExam, onAddExam }: DayProps) {
   const data = useData()
-  const { uid, exams, materials, ranges, openTasks } = data
+  const { uid, exams, materials, ranges, openTasks, googleCalendar } = data
+  const googleEvents = useGoogleEventsByDate().get(date) ?? []
   const today = useToday()
   const toast = useToast()
   const actions = useTaskActions(onOpenTask)
@@ -156,6 +187,12 @@ function useDayDetail({ date, onOpenTask, onEditExam, onAddExam }: DayProps) {
           )}
           {isPast && dayExams.length === 0 && none}
         </SheetSection>
+
+        {googleCalendar && (
+          <SheetSection title="Google カレンダー">
+            <GoogleEvents date={date} cache={googleCalendar} events={googleEvents} />
+          </SheetSection>
+        )}
 
         <SheetSection title="この日のタスク">
           {others.length === 0 ? (

@@ -29,3 +29,6 @@ export const attachmentDoc = (uid: string, noteId: string, attachmentId: string)
   doc(db, 'users', uid, 'notes', noteId, 'attachments', attachmentId)
 export const noteLabelsCol = (uid: string) => collection(db, 'users', uid, 'noteLabels')
 export const noteLabelDoc = (uid: string, labelId: string) => doc(db, 'users', uid, 'noteLabels', labelId)
+
+// Google カレンダーから読み込んだ予定の写し（v0.12〜）
+export const googleCalendarDoc = (uid: string) => doc(db, 'users', uid, 'googleCalendar', 'main')

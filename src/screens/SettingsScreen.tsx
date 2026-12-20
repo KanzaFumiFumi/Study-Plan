@@ -4,8 +4,10 @@ import { signOutUser } from '../firebase.ts'
 import { resetAllData, saveSettings } from '../data/commands.ts'
 import { collectAllData, downloadJson } from '../data/exportData.ts'
 import { useData } from '../data/store.tsx'
+import { formatSyncRange, formatSyncedAt } from '../domain/googleCalendar.ts'
 import { validateSettings } from '../domain/settings.ts'
 import type { Settings } from '../domain/types.ts'
+import { useGoogleCalendarSync } from '../hooks/useGoogleCalendar.ts'
 import { useNav } from '../hooks/useNav.ts'
 import { useToday } from '../hooks/useToday.ts'
 import { Sheet } from '../components/Sheet.tsx'
@@ -14,6 +16,7 @@ import { Button, Chevron, Field, ScreenTitle, SectionHeader, inputBaseClass, inp
 
 // 設定（v0.6 で見た目を整理。暗記の復習間隔はなくした：暗記は教材ごとの目標の周回数とカレンダーで決める）
 // v0.7：いちばん下に「リセット」（全データを消す。シートを開き、「リセット」と入力してから実行する）
+// v0.12：「Google カレンダー」（予定を読み込んで、カレンダーに表示するだけ。同期は手動）
 
 /** 設定の1つのまとまり（カードに行を並べる） */
 function Group({ title, children, note }: { title: string; children: ReactNode; note?: ReactNode }) {
@@ -91,6 +94,88 @@ function TaskSettings() {
   )
 }
 
+/** Google カレンダー（v0.12〜）：つなぐ・同期・表示するカレンダー・連携をやめる */
+function GoogleCalendarGroup() {
+  const { cache, syncing, sync, setShown, disconnect } = useGoogleCalendarSync()
+
+  if (!cache) {
+    return (
+      <Group
+        title="Google カレンダー"
+        note="読むだけで、Google カレンダーは変えません。アプリの予定・タスクも作りません。はじめに Google の許可の画面が出ます。"
+      >
+        <div className="flex items-center gap-4 px-5 py-4">
+          <span className="min-w-0 flex-1">
+            <span className="block text-sm font-semibold">Google カレンダーの予定を表示する</span>
+            <span className="mt-0.5 block text-xs leading-relaxed text-stone-500">
+              ログイン中のアカウントの予定を、ホームとカレンダーのタブに出します
+            </span>
+          </span>
+          <Button className="shrink-0 px-5" disabled={syncing} onClick={() => void sync()}>
+            {syncing ? 'つないでいます…' : 'つなぐ'}
+          </Button>
+        </div>
+      </Group>
+    )
+  }
+
+  return (
+    <Group
+      title="Google カレンダー"
+      note={
+        <>
+          <span className="num">{formatSyncRange(cache.rangeStart, cache.rangeEnd)}</span>
+          の予定を読み込んでいます（先月から1年先まで）。自動では同期しないので、Google カレンダーで予定を変えたら「今すぐ同期」を押してください。
+          連携をやめても Google カレンダーの予定は消えません。許可も取り消すときは、Google アカウントの「サードパーティ製のアプリとサービス」から。
+        </>
+      }
+    >
+      <div className="flex items-center gap-4 px-5 py-4">
+        <span className="min-w-0 flex-1">
+          <span className="block text-sm font-semibold">最後に同期した日時</span>
+          <span className="num mt-0.5 block text-xs text-stone-500">
+            {formatSyncedAt(cache.syncedAt)}・{cache.events.length}件
+          </span>
+        </span>
+        <Button className="shrink-0 px-5" disabled={syncing} onClick={() => void sync()}>
+          {syncing ? '同期中…' : '今すぐ同期'}
+        </Button>
+      </div>
+      {cache.truncated && (
+        <p className="bg-stone-50 px-5 py-3 text-xs leading-relaxed text-stone-600">
+          予定が多すぎて保存しきれないため、遠い先の予定を省きました。表示するカレンダーを減らすと、すべて読み込めることがあります。
+        </p>
+      )}
+      <div className="px-5 pt-3.5 pb-2">
+        <p className="text-xs text-stone-500">表示するカレンダー</p>
+        <ul className="mt-1">
+          {cache.calendars.map((calendar) => (
+            <li key={calendar.id}>
+              <label className="flex cursor-pointer items-center gap-3 py-2">
+                <input
+                  type="checkbox"
+                  className="h-5 w-5 shrink-0 accent-ink"
+                  checked={calendar.shown}
+                  onChange={(e) => setShown(calendar.id, e.target.checked)}
+                />
+                <span className="min-w-0 flex-1 truncate text-sm">{calendar.name}</span>
+                {calendar.primary && <span className="shrink-0 text-[11px] text-stone-400">メイン</span>}
+              </label>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <button
+        type="button"
+        onClick={disconnect}
+        className="w-full px-5 py-4 text-left text-sm font-semibold text-stone-600 transition active:bg-stone-50 pc:hover:bg-stone-50"
+      >
+        連携をやめる
+      </button>
+    </Group>
+  )
+}
+
 /** 全データを JSON に書き出す（バックアップの行と、リセットの前に使う） */
 function useExportJson(): { busy: boolean; run: () => Promise<void> } {
   const { uid } = useData()
@@ -155,6 +240,8 @@ export function SettingsScreen({ user }: { user: User }) {
 
         <TaskSettings />
 
+        <GoogleCalendarGroup />
+
         <Group title="バックアップ">
           <ExportRow />
         </Group>
@@ -207,7 +294,7 @@ function ResetGroup() {
  * 消し残しがないようサーバーの一覧を読んで消すので、インターネットにつながっているときだけ実行できる。
  */
 function ResetSheet({ onClose }: { onClose: () => void }) {
-  const { uid, materials, exams, openTasks, notes } = useData()
+  const { uid, materials, exams, openTasks, notes, googleCalendar } = useData()
   const toast = useToast()
   const exporter = useExportJson()
   const [word, setWord] = useState('')
@@ -251,6 +338,7 @@ function ResetSheet({ onClose }: { onClose: () => void }) {
             <li>タスク すべて（未完了 {openTasks.length}件と、完了済み・アーカイブ）</li>
             <li>メモ {notes.length}件（ラベル・画像・手書き・録音を含む）</li>
             <li>設定（初期値に戻ります）</li>
+            {googleCalendar && <li>Google カレンダーから読み込んだ予定（Google カレンダーの予定は消えません）</li>}
           </ul>
           <p className="mt-2 text-xs text-stone-500">スマホ版・PC版などの表示の好みは、この端末に残ります。</p>
         </div>

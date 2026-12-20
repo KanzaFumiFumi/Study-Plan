@@ -35,8 +35,8 @@ describe('ホームの週の帯（v0.6）', () => {
       [makeExam({ date: '2026-10-10' }), makeExam({ id: 'e2', date: '2026-10-20' })],
       new Set(['hidden']),
     )
-    expect(marks.get('2026-10-10')).toEqual({ events: 1, memorize: 2, tasks: 1 })
-    expect(marks.get('2026-10-20')).toEqual({ events: 1, memorize: 0, tasks: 0 })
+    expect(marks.get('2026-10-10')).toEqual({ events: 1, memorize: 2, tasks: 1, google: 0 })
+    expect(marks.get('2026-10-20')).toEqual({ events: 1, memorize: 0, tasks: 0, google: 0 })
     expect(marks.get('2026-10-11')).toBeUndefined()
   })
 })

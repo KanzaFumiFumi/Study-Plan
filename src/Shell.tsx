@@ -15,6 +15,7 @@ import { NoteEditorProvider } from './screens/notes/NoteEditorContext.tsx'
 import { HomeScreen } from './screens/HomeScreen.tsx'
 import { CalendarScreen } from './screens/CalendarScreen.tsx'
 import { SyncStatus } from './components/SyncStatus.tsx'
+import { GoogleCalendarRedirect } from './hooks/useGoogleCalendar.ts'
 
 function tabFromHash(): TabKey {
   const key = window.location.hash.slice(1)
@@ -73,6 +74,8 @@ export function Shell({ user }: { user: User }) {
   return (
     <DataProvider uid={user.uid}>
       <ToastProvider>
+        {/* Google カレンダーの許可をもらって戻ってきたら、同期を続ける（v0.12〜、iPhone のホーム画面アプリ） */}
+        <GoogleCalendarRedirect />
         <NavContext.Provider value={navigate}>
           <LayoutContext.Provider value={{ layout, setLayout }}>
             <NoteEditorProvider>

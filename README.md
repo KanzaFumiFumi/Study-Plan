@@ -130,6 +130,24 @@ npm run deploy
 - [ ] 別の Google アカウントでログインすると、何もない状態で表示される（自分のデータは見えない）
 - [ ] 「設定」→「全データを JSON で書き出す」でファイルが保存される
 
+### 10. Google カレンダーの予定を表示する（使うときだけ）
+
+Google カレンダーの予定を、アプリのカレンダーに並べて表示できます（v0.12〜）。**読むだけ**で、Google カレンダーは変えません。
+サーバーを使わないので自動では同期せず、「同期」を押したときに読み込みます。
+
+1. [Google Cloud コンソール](https://console.cloud.google.com/) を開き、画面上のプロジェクトの選択で **Firebase と同じプロジェクト**を選ぶ
+2. 「API とサービス」→「ライブラリ」で **Google Calendar API** を探し、「有効にする」を押す（料金はかかりません）
+3. 「Google Auth Platform」（以前の「OAuth 同意画面」）→「対象」を開く。公開ステータスが「テスト中」なら、「テストユーザー」に自分の Google アカウントを追加する
+   （「本番環境」なら何もしなくてよい。コンソールの版によって表示の名前が少し違います）
+4. アプリの「設定」→「Google カレンダー」→「つなぐ」を押す
+   - 「このアプリは Google で確認されていません」と出たら、自分で作ったアプリなので「詳細」→「（プロジェクト名）に移動」で進む
+   - カレンダーを読む許可にチェックを入れて「続行」する
+   - iPhone のホーム画面アプリでは、画面がいったん Google に移り、戻ってくると同期が続きます
+
+- 読み込むのは、先月の1日から12か月先の月末までの予定です。表示するカレンダーは「設定」で選べます
+- 許可は1時間ほどで切れます。そのあとに同期すると、もう一度 Google の画面が出ます
+- 連携をやめても Google カレンダーの予定は消えません。許可も取り消すときは、Google アカウントの「セキュリティ」→「サードパーティ製のアプリとサービス」から
+
 ---
 
 ## 更新するとき
@@ -171,6 +189,7 @@ npm run dev:emu
 - ブラウザの開発者ツールのコンソールで、次の動作確認用の関数が使えます
   - `__studyPlanDebug.goOffline()` / `__studyPlanDebug.goOnline()`：Firestore の通信を止める／戻す
   - `__studyPlanDebug.setToday('2026-10-04')`：「今日」の日付を差し替える（`setToday()` で元に戻す）
+  - `__studyPlanDebug.sampleGoogleCalendar()`：Google カレンダーの見本の予定を入れる（エミュレータでは本物の Google につながらないため）
 - エミュレータのデータは、止めると消えます
 
 | コマンド | 内容 |
@@ -191,11 +210,14 @@ npm run dev:emu
 | iPhone のホーム画面アプリでログインできない | `https://<プロジェクトID>.firebaseapp.com` から追加したか、`.env` の `AUTH_DOMAIN` と同じドメインか |
 | デプロイで Firestore のルールが失敗する | 手順 4 でデータベースを作ってあるか |
 | `npm run emulators` で Firestore が起動しない | Java 21 以降が入っているか（`java -version`） |
+| Google カレンダーの同期で「Google Calendar API が有効になっていません」 | 手順 10 の 2 で、Firebase と同じプロジェクトの Google Calendar API を有効にしたか（有効にしてから数分かかることがあります） |
+| Google の画面で「アクセスをブロック」「テスト中」と出る | 手順 10 の 3 で、自分の Google アカウントをテストユーザーに追加したか |
 
 ## 構成
 
 - TypeScript + React + Vite / Tailwind CSS v4 / vite-plugin-pwa
 - Firebase Authentication（Google）/ Cloud Firestore（オフライン用の永続キャッシュ）/ Firebase Hosting
+- Google Calendar API（v0.12〜、ブラウザから直接、読むだけ）
 - `src/domain/`：タスク生成ロジック（Firestore に依存しない純粋関数とテスト）
 - `src/data/`：Firestore の読み書き
 - `src/screens/`・`src/components/`：画面

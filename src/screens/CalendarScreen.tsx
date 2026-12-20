@@ -3,7 +3,9 @@ import { useData } from '../data/store.tsx'
 import { viewTask } from '../data/taskView.ts'
 import { calendarDays, type CalendarDay } from '../domain/calendar.ts'
 import { calendarWeeks, formatMonthDay, shiftMonth, weekdayOf } from '../domain/date.ts'
+import { formatSyncedAt } from '../domain/googleCalendar.ts'
 import type { Exam, ISODate, Task } from '../domain/types.ts'
+import { useGoogleCalendarSync, useGoogleEventsByDate } from '../hooks/useGoogleCalendar.ts'
 import { useIsPc } from '../hooks/useLayout.ts'
 import { useToday } from '../hooks/useToday.ts'
 import { Chevron, IconButton, ScreenTitle } from '../components/ui.tsx'
@@ -17,17 +19,18 @@ type YearMonth = { year: number; month: number }
 const ymOf = (date: ISODate): YearMonth => ({ year: Number(date.slice(0, 4)), month: Number(date.slice(5, 7)) })
 const firstOf = ({ year, month }: YearMonth): ISODate => `${year}-${String(month).padStart(2, '0')}-01`
 
-/** マスに出す1行（予定・タスク・暗記） */
+/** マスに出す1行（予定・Google カレンダーの予定・タスク・暗記） */
 interface Line {
   key: string
   text: string
-  tone: 'event' | 'task' | 'memorize'
+  tone: 'event' | 'google' | 'task' | 'memorize'
 }
 
 function linesOf(day: CalendarDay | undefined, heading: (task: Task) => string): Line[] {
   if (!day) return []
   return [
     ...day.exams.map((exam) => ({ key: `e-${exam.id}`, text: exam.name, tone: 'event' as const })),
+    ...day.google.map((event) => ({ key: `g-${event.calendarId}-${event.id}`, text: event.title, tone: 'google' as const })),
     ...day.tasks.map((task) => ({ key: `t-${task.id}`, text: heading(task), tone: 'task' as const })),
     ...(day.memorize.length ? [{ key: 'memorize', text: `暗記 ${day.memorize.length}`, tone: 'memorize' as const }] : []),
   ]
@@ -35,6 +38,7 @@ function linesOf(day: CalendarDay | undefined, heading: (task: Task) => string):
 
 const LINE_CLASS: Record<Line['tone'], string> = {
   event: 'text-navy-600 font-semibold',
+  google: 'text-stone-500',
   task: 'text-stone-700',
   memorize: 'num text-stone-500',
 }
@@ -86,11 +90,34 @@ function DayBox({
           className={`block truncate text-[9.5px] leading-[1.35] pc:text-xs pc:leading-snug ${LINE_CLASS[line.tone]} ${isPast ? 'opacity-60' : ''}`}
         >
           {line.tone === 'event' && <span aria-hidden>◆</span>}
+          {line.tone === 'google' && <span aria-hidden>◇</span>}
           {line.text}
         </span>
       ))}
       {rest > 0 && <span className="num block text-[9.5px] leading-[1.35] text-stone-500 pc:text-xs">+{rest}</span>}
     </button>
+  )
+}
+
+/** Google カレンダーとつないでいるとき、マス目の下に最後に同期した日時と「同期」（v0.12〜） */
+function GoogleSyncBar() {
+  const { cache, syncing, sync } = useGoogleCalendarSync()
+  if (!cache) return null
+  return (
+    <div className="flex items-center gap-2.5 border-t border-stone-200 px-4 py-2.5 text-xs text-stone-500">
+      <span className="h-1.5 w-1.5 shrink-0 rotate-45 border border-stone-500" aria-hidden />
+      <span className="min-w-0 flex-1 truncate">
+        Google カレンダー・<span className="num">{formatSyncedAt(cache.syncedAt)}</span> に同期
+      </span>
+      <button
+        type="button"
+        onClick={() => void sync()}
+        disabled={syncing}
+        className="shrink-0 rounded-full px-3 py-1 font-semibold text-stone-600 ring-1 ring-stone-300 transition active:scale-95 disabled:opacity-50 pc:hover:bg-stone-50"
+      >
+        {syncing ? '同期中…' : '同期'}
+      </button>
+    </div>
   )
 }
 
@@ -110,7 +137,8 @@ export function CalendarScreen() {
   const [editingExam, setEditingExam] = useState<{ exam?: Exam; date?: ISODate } | null>(null)
 
   const hidden = new Set(materials.filter((m) => m.archived).map((m) => m.id))
-  const days = calendarDays(openTasks, exams, hidden)
+  const google = useGoogleEventsByDate()
+  const days = calendarDays(openTasks, exams, hidden, google)
   const heading = (task: Task) => viewTask(task, data).heading
   const isCurrent = ym.year === Number(today.slice(0, 4)) && ym.month === Number(today.slice(5, 7))
 
@@ -168,6 +196,7 @@ export function CalendarScreen() {
             ),
           )}
       </div>
+      <GoogleSyncBar />
     </section>
   )
 

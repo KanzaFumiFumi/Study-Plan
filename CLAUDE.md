@@ -52,6 +52,14 @@
 - アーカイブ（v0.5〜、`ArchiveScreen`）：リストごとの完了済みタスク（`archivedTasksByList`）と、解き終えた教材（＝本棚でアーカイブした教材）、
   v0.8〜 アーカイブしたメモとメモのゴミ箱。
   v0.6〜：タスクの「未完了に戻す」（`uncompleteTask`、すべての完了済みと照らし合わせる）、教材の「本棚に戻す」。
+- **Google カレンダー（v0.12〜、読むだけ・表示だけ）**：設定の「Google カレンダー」でつなぐと、Google の予定をホームとカレンダーのタブのマス（◇・銀鼠）と、
+  その日の欄（`DaySheet.tsx` の `GoogleEvents`）に出す。アプリの予定・タスクは作らず、Google カレンダーも変えない。
+  - サーバーがないので**自動では同期しない**。「同期」（設定・カレンダーのタブのマス目の下）を押したときだけ、ブラウザから Calendar API を呼ぶ。
+    許可は `firebase.ts` の `requestCalendarAccess`（ログイン中のユーザーの再認証で `calendar.readonly` を足す。ログインと同じく Hosting のドメインではリダイレクト方式）。
+    アクセストークン（1時間ほど）はメモリにだけ置き、50分で捨てる。リダイレクトから戻ったら `GoogleCalendarRedirect`（Shell）が同期を続ける。
+  - 同期の手順とエラーの文言は `hooks/useGoogleCalendar.ts`、API は `data/googleCalendarApi.ts`、変換と日付わけは `domain/googleCalendar.ts`。
+  - 読む期間は先月の1日から12か月先の月末まで。表示するカレンダーは設定で選ぶ（初めは Google で表示しているもの）。
+  - エミュレータでは本物の Google につながらないので、`__studyPlanDebug.sampleGoogleCalendar()` で見本の予定を入れて画面を確かめる。
 
 ## 最重要の設計原則
 - **入力はToDoの「完了」操作1か所に集約する。** 完了すると単元・範囲の記録が更新され、周回系は次のタスクが自動で作られる
@@ -61,7 +69,7 @@
 
 ## 技術構成
 TypeScript + React + Vite / Tailwind CSS v4（`@tailwindcss/vite`、設定ファイルなし） / Firebase Auth（Googleのみ） /
-Cloud Firestore（永続キャッシュ） / Firebase Hosting / vite-plugin-pwa / Vitest。
+Cloud Firestore（永続キャッシュ） / Firebase Hosting / vite-plugin-pwa / Vitest / Google Calendar API（v0.12〜、ブラウザから読むだけ）。
 Sparkプランの範囲で動かす（Cloud Functions など有料機能は使わない）。
 
 ## コマンド
@@ -100,6 +108,7 @@ Windows で Node / Java を winget で入れた直後は、シェルの PATH を
   それより前の完了済みは、アーカイブの画面を開いているあいだ（`status == done`）と JSON 書き出しのときだけ読む。
   メモ（v0.8〜）とメモのラベルはすべて購読する（添付の本体は除く。本体はメモを開いているあいだだけ `useAttachmentBodies` で読む）。
   今日提出の課題は、ホームを開いているあいだ `dueDate == 今日` で読む（`data/queries.ts`。どちらも1フィールドなので複合インデックスは不要）。
+  Google カレンダーの写し（v0.12〜、`googleCalendar/main`）も購読する（ドキュメント1つ）。
 - Firestore の Timestamp（`createdAt`, `completedAt`）は domain 側ではミリ秒の数値で扱い、data 層で変換する。
 - Firebase の接続設定は `.env`（`VITE_FIREBASE_*`）から読む。コミットするのは `.env.example` だけ。
 - セキュリティルール：`users/{uid}` 以下は本人だけ読み書きでき、それ以外はすべて拒否（`firestore.rules`）。
@@ -129,7 +138,12 @@ Windows で Node / Java を winget で入れた直後は、シェルの PATH を
     1件 1MB の上限に収まるよう、画像・手書きは JPEG に縮め（`lib/media.ts`）、録音は2分まで、添付は1メモ10個まで。メモには一覧用の小さな縮小版（thumb）だけを持つ。
   - ゴミ箱に入れて7日たったメモは、アプリを開いたときに `store.tsx` が完全に削除する（添付も）。
 - `noteLabels/{id}` メモのラベル（v0.8〜）：`name, createdAt`。消すと、メモの `labelIds` からも外す。
-- リセット（v0.7〜、設定のいちばん下）：`data/commands.ts` の `resetAllData` が教材（単元・範囲も）・予定・タスク・メモ（添付も）・ラベル・設定をすべて消す。
+- `googleCalendar/main` Google カレンダーから最後に同期した予定の写し（v0.12〜）：`syncedAt, rangeStart, rangeEnd,
+  calendars{id,name,primary,shown}[], events{id,calendarId,title,startDate,endDate,startTime|null,endTime|null}[], truncated`
+  - 同期のたびに丸ごと置き換える。日付・時刻は日本時間（終日の予定の `endDate` はその日を含む）。ないときは「つないでいない」。
+  - 1件 1MB の上限に収まるよう、遠い先の予定から省く（`fitEvents`、省いたら `truncated`）。JSON の書き出しには入れない（同期で作り直せる）。
+- リセット（v0.7〜、設定のいちばん下）：`data/commands.ts` の `resetAllData` が教材（単元・範囲も）・予定・タスク・メモ（添付も）・ラベル・設定・
+  Google カレンダーの写しをすべて消す。
   消し残しがないよう `getDocsFromServer` で一覧を読むので、オンラインのときだけ。確認のシートで「リセット」と入力してから実行する。
 - `settings/main` 設定：`cycleIntervalDays(7), examLeadDays(3)`（v0.6 で `memorizeIntervals` をなくした。古い値は読まない）
 
@@ -161,7 +175,8 @@ Windows で Node / Java を winget で入れた直後は、シェルの PATH を
 
 ## MVPの範囲外（実装しない）
 共通テストからの逆算・週ノルマ・週次照合・予備日 / 周回タスクを混ぜて解く支援 / グラフ・統計 / 通知 /
-勉強時間・タイマー / SNS・共有 / 問題ごとの印の管理 / JSONの読み込み（復元） / バーコード登録
+勉強時間・タイマー / SNS・共有 / 問題ごとの印の管理 / JSONの読み込み（復元） / バーコード登録 /
+Google カレンダーへの書き込み・自動の同期（サーバーが要る）
 （完了の取り消しは v0.5 で「チェックを外す」として追加。完了した日のうちだけ）
 
 ## 進め方

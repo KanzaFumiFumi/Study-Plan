@@ -4,6 +4,8 @@ import {
   connectAuthEmulator,
   getAuth,
   getRedirectResult,
+  reauthenticateWithPopup,
+  reauthenticateWithRedirect,
   signInWithCredential,
   signInWithPopup,
   signInWithRedirect,
@@ -44,16 +46,62 @@ if (USE_EMULATOR) {
   })
 }
 
+/**
+ * アプリと認証ページが同じドメイン（Firebase Hosting で配信）ならリダイレクト方式にする。
+ * iOS のホーム画面アプリではポップアップが戻ってこないため。開発中などはポップアップ方式。
+ */
+function prefersRedirect(): boolean {
+  return !USE_EMULATOR && window.location.hostname === firebaseOptions.authDomain
+}
+
 export async function signInWithGoogle(): Promise<void> {
   const provider = new GoogleAuthProvider()
   provider.setCustomParameters({ prompt: 'select_account' })
-  // アプリと認証ページが同じドメイン（Firebase Hosting で配信）ならリダイレクト方式にする。
-  // iOS のホーム画面アプリではポップアップが戻ってこないため。開発中などはポップアップ方式。
-  if (!USE_EMULATOR && window.location.hostname === firebaseOptions.authDomain) {
+  if (prefersRedirect()) {
     await signInWithRedirect(auth, provider)
   } else {
     await signInWithPopup(auth, provider)
   }
+}
+
+// ---- Google カレンダーを読む許可（v0.12〜） ----
+
+/** カレンダーの一覧と予定を読むだけの許可 */
+const CALENDAR_SCOPE = 'https://www.googleapis.com/auth/calendar.readonly'
+/** リダイレクト方式で許可をもらいに行ったしるし（戻ってきたら getRedirectResult でアクセストークンを受け取る） */
+const CALENDAR_REDIRECT_KEY = 'googleCalendarRedirect'
+
+/**
+ * ログイン中のアカウントで、Google カレンダーを読む許可をもらい、アクセストークン（1時間ほど使える）を返す。
+ * サーバーがないので更新用のトークンは持たず、切れたらもう一度これを呼ぶ。
+ * リダイレクト方式では画面が Google に移るので戻らない（戻ってきたら takeCalendarRedirectToken）。
+ */
+export async function requestCalendarAccess(): Promise<string> {
+  const user = auth.currentUser
+  if (!user) throw new Error('ログインしていません')
+  const provider = new GoogleAuthProvider()
+  provider.addScope(CALENDAR_SCOPE)
+  if (user.email) provider.setCustomParameters({ login_hint: user.email })
+  if (prefersRedirect()) {
+    sessionStorage.setItem(CALENDAR_REDIRECT_KEY, '1')
+    await reauthenticateWithRedirect(user, provider)
+    return new Promise<string>(() => {})
+  }
+  const result = await reauthenticateWithPopup(user, provider)
+  const token = GoogleAuthProvider.credentialFromResult(result)?.accessToken
+  if (!token) throw new Error('アクセストークンを受け取れませんでした')
+  return token
+}
+
+/**
+ * リダイレクト方式で許可をもらって戻ってきたときのアクセストークン（それ以外のときは null）。
+ * 許可されなかった・別のアカウントを選んだときはエラーを投げる。
+ */
+export async function takeCalendarRedirectToken(): Promise<string | null> {
+  if (!sessionStorage.getItem(CALENDAR_REDIRECT_KEY)) return null
+  sessionStorage.removeItem(CALENDAR_REDIRECT_KEY)
+  const result = await getRedirectResult(auth)
+  return result ? (GoogleAuthProvider.credentialFromResult(result)?.accessToken ?? null) : null
 }
 
 /** エミュレータ接続時だけ使う、テスト用アカウントでのログイン（Auth エミュレータは署名なしのトークンを受け付ける） */

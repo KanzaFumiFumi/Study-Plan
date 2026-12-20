@@ -7,6 +7,7 @@ import {
   DEFAULT_SETTINGS,
   hasUnits,
   type Exam,
+  type GoogleCalendarCache,
   type Material,
   type Note,
   type NoteLabel,
@@ -17,9 +18,19 @@ import {
 } from '../domain/types.ts'
 import { useToday } from '../hooks/useToday.ts'
 import { deleteNotesForever } from './commands.ts'
-import { toExam, toMaterial, toNote, toNoteLabel, toRange, toSettings, toTask, toUnit } from './converters.ts'
+import { toExam, toGoogleCalendar, toMaterial, toNote, toNoteLabel, toRange, toSettings, toTask, toUnit } from './converters.ts'
 import { reportDataError } from './errors.ts'
-import { examsCol, materialsCol, noteLabelsCol, notesCol, rangesCol, settingsDoc, tasksCol, unitsCol } from './paths.ts'
+import {
+  examsCol,
+  googleCalendarDoc,
+  materialsCol,
+  noteLabelsCol,
+  notesCol,
+  rangesCol,
+  settingsDoc,
+  tasksCol,
+  unitsCol,
+} from './paths.ts'
 
 export interface DataValue {
   uid: string
@@ -38,6 +49,8 @@ export interface DataValue {
   notes: Note[]
   /** メモのラベル（名前の順） */
   noteLabels: NoteLabel[]
+  /** Google カレンダーから最後に同期した予定の写し（v0.12〜）。つないでいなければ null */
+  googleCalendar: GoogleCalendarCache | null
   /** サーバーに届いていない書き込みがある（オフラインなど） */
   hasPendingWrites: boolean
 }
@@ -66,6 +79,8 @@ export function DataProvider({ uid, children }: { uid: string; children: ReactNo
   const [settings, setSettings] = useState<Settings | null>(null)
   const [notes, setNotes] = useState<Note[] | null>(null)
   const [noteLabels, setNoteLabels] = useState<NoteLabel[] | null>(null)
+  // undefined は読み込み前、null はドキュメントがない（Google カレンダーとつないでいない）
+  const [googleCalendar, setGoogleCalendar] = useState<GoogleCalendarCache | null | undefined>(undefined)
   const today = useToday()
   const [pending, setPending] = useState<Record<string, boolean>>({})
 
@@ -126,6 +141,16 @@ export function DataProvider({ uid, children }: { uid: string; children: ReactNo
         (snap) => {
           setNoteLabels(sortLabels(snap.docs.map((d) => toNoteLabel(d.id, d.data()))))
           trackPending('noteLabels', snap.metadata)
+        },
+        reportDataError,
+      ),
+      onSnapshot(
+        googleCalendarDoc(uid),
+        opts,
+        (snap) => {
+          const data = snap.data()
+          setGoogleCalendar(data ? toGoogleCalendar(data) : null)
+          trackPending('googleCalendar', snap.metadata)
         },
         reportDataError,
       ),
@@ -194,6 +219,7 @@ export function DataProvider({ uid, children }: { uid: string; children: ReactNo
     !!settings &&
     !!notes &&
     !!noteLabels &&
+    googleCalendar !== undefined &&
     materials.every((m) =>
       m.kind === 'memorize' ? rangesByMaterial[m.id] !== undefined : unitsByMaterial[m.id] !== undefined,
     )
@@ -215,9 +241,24 @@ export function DataProvider({ uid, children }: { uid: string; children: ReactNo
       settings: settings ?? DEFAULT_SETTINGS,
       notes: notes ?? [],
       noteLabels: noteLabels ?? [],
+      googleCalendar: googleCalendar ?? null,
       hasPendingWrites: Object.values(pending).some(Boolean),
     }
-  }, [uid, initialLoaded, materials, unitsByMaterial, rangesByMaterial, exams, openTasks, doneToday, settings, notes, noteLabels, pending])
+  }, [
+    uid,
+    initialLoaded,
+    materials,
+    unitsByMaterial,
+    rangesByMaterial,
+    exams,
+    openTasks,
+    doneToday,
+    settings,
+    notes,
+    noteLabels,
+    googleCalendar,
+    pending,
+  ])
 
   return <DataContext.Provider value={value}>{children}</DataContext.Provider>
 }
