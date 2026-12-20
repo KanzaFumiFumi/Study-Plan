@@ -63,23 +63,19 @@ function TaskLine({
   )
 }
 
-/**
- * カレンダーで選んだ日（v0.4〜、v0.6 でホームに移した）。
- * その日の予定・タスク・暗記を見て、暗記の範囲をその日に割り当てる（1つの範囲に、残りの周回数まで先の日を入れられる）。
- */
-export function DaySheet({
-  date,
-  onClose,
-  onOpenTask,
-  onEditExam,
-  onAddExam,
-}: {
+interface DayProps {
   date: ISODate
-  onClose: () => void
   onOpenTask: (task: Task) => void
   onEditExam: (exam: Exam) => void
   onAddExam: (date: ISODate) => void
-}) {
+}
+
+/**
+ * 選んだ日の中身（v0.4〜。v0.11 でホームのシートとカレンダーの画面の両方で使うよう分けた）。
+ * その日の予定・タスク・暗記を見て、暗記の範囲をその日に割り当てる（1つの範囲に、残りの周回数まで先の日を入れられる）。
+ * body が中身、footer が「この日に割り当てる」ボタン（割り当てられないときは undefined）。
+ */
+function useDayDetail({ date, onOpenTask, onEditExam, onAddExam }: DayProps) {
   const data = useData()
   const { uid, exams, materials, ranges, openTasks } = data
   const today = useToday()
@@ -121,19 +117,14 @@ export function DaySheet({
   const listClass = 'divide-y divide-stone-200 overflow-hidden rounded-2xl bg-surface ring-1 ring-stone-200'
   const none = <p className="px-1 text-sm text-stone-400">なし</p>
 
-  return (
-    <Sheet
-      title={`${formatMonthDay(date)}(${weekdayOf(date)})`}
-      subtitle={relative}
-      onClose={onClose}
-      footer={
-        hasMemorizeMaterials && !isPast ? (
-          <Button className="w-full" disabled={selected.size === 0} onClick={handleAssign}>
-            {selected.size ? `この日に割り当てる（${selected.size}件）` : '割り当てる暗記の範囲を選んでください'}
-          </Button>
-        ) : undefined
-      }
-    >
+  const footer =
+    hasMemorizeMaterials && !isPast ? (
+      <Button className="w-full" disabled={selected.size === 0} onClick={handleAssign}>
+        {selected.size ? `この日に割り当てる（${selected.size}件）` : '割り当てる暗記の範囲を選んでください'}
+      </Button>
+    ) : undefined
+
+  const body = (
       <div className="space-y-6">
         <SheetSection title="予定">
           {dayExams.length > 0 && (
@@ -215,7 +206,33 @@ export function DaySheet({
           </p>
         )}
       </div>
+  )
+
+  return { title: `${formatMonthDay(date)}(${weekdayOf(date)})`, relative, body, footer }
+}
+
+/** カレンダーで選んだ日（ホーム、v0.6〜）。下から出るシート */
+export function DaySheet({ onClose, ...props }: DayProps & { onClose: () => void }) {
+  const { title, relative, body, footer } = useDayDetail(props)
+  return (
+    <Sheet title={title} subtitle={relative} onClose={onClose} footer={footer}>
+      {body}
     </Sheet>
+  )
+}
+
+/** カレンダーの画面（v0.11〜）の、選んだ日の欄。シートと同じ中身をその場に出す */
+export function DayPanel(props: DayProps) {
+  const { title, relative, body, footer } = useDayDetail(props)
+  return (
+    <section aria-label={`${title}の内容`} className="rounded-3xl bg-surface p-4 ring-1 ring-stone-200 pc:p-5">
+      <div className="mb-4 flex items-baseline gap-2 border-b-[3px] border-double border-stone-200 pb-3">
+        <h2 className="num text-lg font-semibold tracking-wide">{title}</h2>
+        <span className="text-xs text-stone-500">{relative}</span>
+      </div>
+      {body}
+      {footer && <div className="mt-5">{footer}</div>}
+    </section>
   )
 }
 
