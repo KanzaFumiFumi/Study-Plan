@@ -48,7 +48,7 @@ export async function collectAllData(uid: string): Promise<Record<string, unknow
   )
 
   return {
-    app: '学習ワークフロー',
+    app: '学習日誌',
     formatVersion: 1,
     exportedAt: new Date().toISOString(),
     settings: settingsSnap.exists() ? plain(settingsSnap.data()) : null,

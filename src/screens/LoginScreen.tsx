@@ -46,7 +46,7 @@ export function LoginScreen() {
     <div className="flex min-h-screen flex-col items-center justify-center gap-10 px-6 pb-[env(safe-area-inset-bottom)]">
       <div className="flex flex-col items-center text-center motion-safe:animate-rise">
         <img src="/icon.svg" alt="" className="h-20 w-20 rounded-3xl ring-1 ring-stone-200" />
-        <h1 className="mt-7 text-[28px] leading-tight font-semibold tracking-wide">学習ワークフロー</h1>
+        <h1 className="mt-7 text-[28px] leading-tight font-semibold tracking-wide">学習日誌</h1>
         <p className="mt-2 text-sm text-stone-500">問題集の周回と暗記のタスクを自動で作るToDo</p>
         <ul className="mt-7 flex flex-wrap justify-center gap-2 text-xs text-stone-600">
           {['完了するだけで次が決まる', '予定から逆算', 'スマホとPCで同期'].map((t) => (

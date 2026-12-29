@@ -18,8 +18,8 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       manifest: {
-        name: '学習ワークフロー',
-        short_name: '学習ToDo',
+        name: '学習日誌',
+        short_name: '学習日誌',
         description: '問題集の周回と暗記のタスクを自動で作る個人用ToDo',
         lang: 'ja',
         start_url: '/',

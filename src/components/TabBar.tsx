@@ -84,7 +84,7 @@ export function SideNav({ current, onChange }: { current: TabKey; onChange: (tab
       <div className="flex items-center gap-3 px-2 pb-8">
         <img src="/icon.svg" alt="" className="h-9 w-9 rounded-xl" />
         <div>
-          <p className="text-sm leading-tight font-semibold tracking-wide">学習ワークフロー</p>
+          <p className="text-sm leading-tight font-semibold tracking-wide">学習日誌</p>
           <p className="text-[11px] text-stone-400">周回と暗記のToDo</p>
         </div>
       </div>

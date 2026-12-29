@@ -262,7 +262,7 @@ export function SettingsScreen({ user }: { user: User }) {
 
         <ResetGroup />
 
-        <p className="num text-center text-xs tracking-wider text-stone-400">学習ワークフロー v{__APP_VERSION__}</p>
+        <p className="num text-center text-xs tracking-wider text-stone-400">学習日誌 v{__APP_VERSION__}</p>
       </div>
     </div>
   )
