@@ -1,11 +1,11 @@
+import { useEffect, useRef } from 'react'
 import type { Note } from '../../domain/types.ts'
-import { NoteIcon } from './icons.tsx'
 import { NoteCard } from './NoteCard.tsx'
 import { useDragSort } from './useDragSort.ts'
 
 /**
  * メモを石垣状に並べる（Keep のグリッド表示。v0.8〜）。列ごとに左から順に配る。view が 'list' なら1列。
- * reorder を渡すと、カードの右下につまみが出て、ドラッグで並べ替えられる。
+ * reorder を渡すと、カードを（指は長押ししてから）ドラッグして並べ替えられる。onSwipe は横に払ったとき（v0.16〜）。
  */
 export function NoteGrid({
   notes,
@@ -15,6 +15,7 @@ export function NoteGrid({
   selection,
   onTogglePin,
   reorder,
+  onSwipe,
 }: {
   notes: Note[]
   view: 'grid' | 'list'
@@ -23,9 +24,10 @@ export function NoteGrid({
   selection?: { ids: ReadonlySet<string>; toggle: (id: string) => void }
   onTogglePin?: (note: Note) => void
   reorder?: (ids: string[]) => void
+  onSwipe?: (note: Note) => void
 }) {
   const ids = notes.map((n) => n.id)
-  const { order, draggingId, handleProps } = useDragSort(ids, (next) => reorder?.(next), 'data-note-id')
+  const { order, draggingId, begin } = useDragSort(ids, (next) => reorder?.(next), 'data-note-id')
   const byId = new Map(notes.map((n) => [n.id, n]))
   const sequence = reorder ? order : ids
   const count = view === 'list' ? 1 : Math.max(1, columns)
@@ -36,8 +38,23 @@ export function NoteGrid({
   })
   const selecting = !!selection && selection.ids.size > 0
 
+  // 指で長押ししているあいだとドラッグ中は、画面が流れないようにする
+  const rootRef = useRef<HTMLDivElement>(null)
+  const armed = useRef(false)
+  const draggingRef = useRef(false)
+  draggingRef.current = draggingId !== null
+  useEffect(() => {
+    const root = rootRef.current
+    if (!root) return
+    const stop = (e: TouchEvent) => {
+      if (armed.current || draggingRef.current) e.preventDefault()
+    }
+    root.addEventListener('touchmove', stop, { passive: false })
+    return () => root.removeEventListener('touchmove', stop)
+  }, [])
+
   return (
-    <div className={`flex items-start gap-3 ${view === 'list' ? 'pc:mx-auto pc:max-w-2xl' : ''}`}>
+    <div ref={rootRef} className={`flex items-start gap-3 ${view === 'list' ? 'pc:mx-auto pc:max-w-2xl' : ''}`}>
       {cols.map((col, ci) => (
         <div key={ci} className="flex min-w-0 flex-1 flex-col gap-3">
           {col.map((note) => (
@@ -50,17 +67,9 @@ export function NoteGrid({
               onSelect={selection ? () => selection.toggle(note.id) : undefined}
               onTogglePin={onTogglePin && !selecting ? () => onTogglePin(note) : undefined}
               dragging={draggingId === note.id}
-              handle={
-                reorder ? (
-                  <button
-                    type="button"
-                    {...handleProps(note.id, 'ドラッグして並べ替え')}
-                    className="absolute right-1.5 bottom-1.5 flex h-8 w-8 items-center justify-center rounded-full is-circle bg-black/30 text-stone-600 ring-1 ring-stone-300/50"
-                  >
-                    <NoteIcon name="grip" className="h-4 w-4" />
-                  </button>
-                ) : undefined
-              }
+              armed={armed}
+              onDragStart={reorder ? () => begin(note.id) : undefined}
+              onSwipe={onSwipe ? () => onSwipe(note) : undefined}
             />
           ))}
         </div>

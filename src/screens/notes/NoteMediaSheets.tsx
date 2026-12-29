@@ -8,135 +8,205 @@ import { NoteIcon, ToolButton } from './icons.tsx'
 /** 手書きの背景（カードの面と同じ暗い色） */
 export const DRAWING_BACKGROUND = '#12151d'
 
-const PENS = [
+const COLORS = [
   { color: '#e8ebf1', label: '白' },
-  { color: '#7f97d6', label: '紺' },
+  { color: '#a5a29b', label: '灰' },
   { color: '#f08b7e', label: '赤' },
+  { color: '#e59a5c', label: '橙' },
   { color: '#ecc77a', label: '黄' },
   { color: '#86c9a4', label: '緑' },
+  { color: '#6db2c1', label: '水色' },
+  { color: '#7f97d6', label: '紺' },
+  { color: '#b08ac9', label: '紫' },
+  { color: '#d79a9c', label: '桃' },
 ]
 const SIZES = [
   { width: 2, label: '細い' },
   { width: 5, label: 'ふつう' },
   { width: 12, label: '太い' },
 ]
+/** 描く道具（v0.16〜、Keep と同じ ペン・マーカー・蛍光ペン・消しゴム） */
+type Tool = 'pen' | 'marker' | 'highlighter' | 'eraser'
+const TOOLS: { key: Tool; label: string; icon: Parameters<typeof ToolButton>[0]['icon']; scale: number; alpha: number }[] = [
+  { key: 'pen', label: 'ペン', icon: 'edit', scale: 1, alpha: 1 },
+  { key: 'marker', label: 'マーカー', icon: 'marker', scale: 2.2, alpha: 1 },
+  { key: 'highlighter', label: '蛍光ペン', icon: 'highlighter', scale: 4, alpha: 0.35 },
+  { key: 'eraser', label: '消しゴム', icon: 'eraser', scale: 4, alpha: 1 },
+]
+/** 紙の下じき */
+type Paper = 'plain' | 'ruled' | 'grid' | 'dots'
+const PAPERS: { key: Paper; label: string }[] = [
+  { key: 'plain', label: '無地' },
+  { key: 'ruled', label: '罫線' },
+  { key: 'grid', label: '方眼' },
+  { key: 'dots', label: '点' },
+]
+const PAPER_STEP = 26
+
+/** 下じきを canvas に描く（画面で見せるときと、保存するときの両方で使う） */
+function drawPaper(ctx: CanvasRenderingContext2D, w: number, h: number, paper: Paper, dpr: number) {
+  ctx.fillStyle = DRAWING_BACKGROUND
+  ctx.fillRect(0, 0, w, h)
+  if (paper === 'plain') return
+  const step = PAPER_STEP * dpr
+  ctx.strokeStyle = 'rgba(232,235,241,0.16)'
+  ctx.fillStyle = 'rgba(232,235,241,0.3)'
+  ctx.lineWidth = dpr
+  ctx.beginPath()
+  for (let y = step; y < h; y += step) {
+    if (paper === 'dots') for (let x = step; x < w; x += step) ctx.fillRect(x - dpr, y - dpr, dpr * 2, dpr * 2)
+    else {
+      ctx.moveTo(0, y)
+      ctx.lineTo(w, y)
+    }
+  }
+  if (paper === 'grid') {
+    for (let x = step; x < w; x += step) {
+      ctx.moveTo(x, 0)
+      ctx.lineTo(x, h)
+    }
+  }
+  ctx.stroke()
+}
 
 /**
- * 手書き（v0.8〜）。指・マウス・ペンで描いて保存する。base（前に描いたもの）を渡すと、その上に描き足せる。
+ * 手書き（v0.8〜。v0.16 で道具・色・下じき・やり直しを足した）。指・マウス・ペンで描いて保存する。
+ * base（前に描いたもの）を渡すと、その上に描き足せる。線は透明な紙に描き、下じきとは保存のときに重ねる（消しゴムで下じきは消えない）。
  * 保存すると画像（PNG の data URL）を onSave に渡す（保存前に JPEG へ縮める）。
  */
 export function DrawingSheet({ base, onSave, onClose }: { base?: string; onSave: (dataUrl: string) => void; onClose: () => void }) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
-  const history = useRef<ImageData[]>([])
-  const drawing = useRef<{ x: number; y: number } | null>(null)
-  const [pen, setPen] = useState(PENS[0].color)
+  const paperRef = useRef<HTMLCanvasElement>(null)
+  const undoStack = useRef<ImageData[]>([])
+  const redoStack = useRef<ImageData[]>([])
+  const stroke = useRef<{ points: { x: number; y: number }[]; before: ImageData } | null>(null)
+  const [tool, setTool] = useState<Tool>('pen')
+  const [color, setColor] = useState(COLORS[0].color)
   const [size, setSize] = useState(SIZES[1].width)
-  const [eraser, setEraser] = useState(false)
+  const [paper, setPaper] = useState<Paper>('plain')
   const [, setVersion] = useState(0)
+  const ctxOf = () => canvasRef.current!.getContext('2d', { willReadFrequently: true })!
+  const snapshot = () => ctxOf().getImageData(0, 0, canvasRef.current!.width, canvasRef.current!.height)
 
   useEffect(() => {
     const canvas = canvasRef.current!
     const dpr = window.devicePixelRatio || 1
     const rect = canvas.getBoundingClientRect()
-    canvas.width = Math.round(rect.width * dpr)
-    canvas.height = Math.round(rect.height * dpr)
-    const ctx = canvas.getContext('2d')!
-    ctx.fillStyle = DRAWING_BACKGROUND
-    ctx.fillRect(0, 0, canvas.width, canvas.height)
+    for (const c of [canvas, paperRef.current!]) {
+      c.width = Math.round(rect.width * dpr)
+      c.height = Math.round(rect.height * dpr)
+    }
     if (!base) return
     const img = new Image()
     img.onload = () => {
       const scale = Math.min(canvas.width / img.naturalWidth, canvas.height / img.naturalHeight)
       const w = img.naturalWidth * scale
       const h = img.naturalHeight * scale
-      ctx.drawImage(img, (canvas.width - w) / 2, (canvas.height - h) / 2, w, h)
+      ctxOf().drawImage(img, (canvas.width - w) / 2, (canvas.height - h) / 2, w, h)
     }
     img.src = base
   }, [base])
 
-  const point = (e: React.PointerEvent<HTMLCanvasElement>) => {
+  useEffect(() => {
+    const c = paperRef.current!
+    drawPaper(c.getContext('2d')!, c.width, c.height, paper, window.devicePixelRatio || 1)
+  }, [paper])
+
+  const point = (e: { clientX: number; clientY: number }) => {
     const canvas = canvasRef.current!
     const rect = canvas.getBoundingClientRect()
     return { x: ((e.clientX - rect.left) / rect.width) * canvas.width, y: ((e.clientY - rect.top) / rect.height) * canvas.height }
   }
 
-  function begin(e: React.PointerEvent<HTMLCanvasElement>) {
-    const canvas = canvasRef.current!
-    const ctx = canvas.getContext('2d')!
-    canvas.setPointerCapture(e.pointerId)
-    history.current.push(ctx.getImageData(0, 0, canvas.width, canvas.height))
-    if (history.current.length > 30) history.current.shift()
-    setVersion((v) => v + 1)
-    const p = point(e)
-    drawing.current = p
-    ctx.lineCap = 'round'
+  /** いまの1本を、描き始める前の状態から引き直す（重なっても蛍光ペンが濃くならないように） */
+  function redraw() {
+    const s = stroke.current
+    if (!s) return
+    const ctx = ctxOf()
+    const t = TOOLS.find((x) => x.key === tool)!
+    ctx.putImageData(s.before, 0, 0)
+    ctx.save()
+    ctx.globalCompositeOperation = tool === 'eraser' ? 'destination-out' : 'source-over'
+    ctx.globalAlpha = t.alpha
+    ctx.strokeStyle = color
+    ctx.lineWidth = size * t.scale * (window.devicePixelRatio || 1)
+    ctx.lineCap = tool === 'highlighter' ? 'butt' : 'round'
     ctx.lineJoin = 'round'
-    ctx.strokeStyle = eraser ? DRAWING_BACKGROUND : pen
-    ctx.lineWidth = (eraser ? size * 3 : size) * (window.devicePixelRatio || 1)
+    const [first, ...rest] = s.points
     ctx.beginPath()
-    ctx.moveTo(p.x, p.y)
-    ctx.lineTo(p.x + 0.01, p.y + 0.01)
+    ctx.moveTo(first.x, first.y)
+    if (rest.length === 0) ctx.lineTo(first.x + (tool === 'highlighter' ? ctx.lineWidth : 0.01), first.y)
+    let prev = first
+    for (const p of rest) {
+      ctx.quadraticCurveTo(prev.x, prev.y, (prev.x + p.x) / 2, (prev.y + p.y) / 2)
+      prev = p
+    }
+    if (rest.length) ctx.lineTo(prev.x, prev.y)
     ctx.stroke()
+    ctx.restore()
+  }
+
+  function begin(e: React.PointerEvent<HTMLCanvasElement>) {
+    canvasRef.current!.setPointerCapture(e.pointerId)
+    const before = snapshot()
+    undoStack.current = [...undoStack.current, before].slice(-30)
+    redoStack.current = []
+    stroke.current = { points: [point(e)], before }
+    redraw()
+    setVersion((v) => v + 1)
   }
 
   function move(e: React.PointerEvent<HTMLCanvasElement>) {
-    if (!drawing.current) return
-    const ctx = canvasRef.current!.getContext('2d')!
-    const p = point(e)
-    const prev = drawing.current
-    const mid = { x: (prev.x + p.x) / 2, y: (prev.y + p.y) / 2 }
-    ctx.quadraticCurveTo(prev.x, prev.y, mid.x, mid.y)
-    ctx.stroke()
-    drawing.current = p
+    if (!stroke.current) return
+    // 速く動かしたときの、あいだの点も使う（なめらかに描く）
+    const events = e.nativeEvent.getCoalescedEvents?.() ?? []
+    stroke.current.points.push(...(events.length ? events : [e]).map(point))
+    redraw()
   }
 
-  function end() {
-    drawing.current = null
-  }
-
-  function undo() {
-    const last = history.current.pop()
-    if (last) canvasRef.current!.getContext('2d')!.putImageData(last, 0, 0)
+  function swap(from: typeof undoStack, to: typeof undoStack) {
+    const last = from.current.pop()
+    if (!last) return
+    to.current.push(snapshot())
+    ctxOf().putImageData(last, 0, 0)
     setVersion((v) => v + 1)
   }
 
   function clear() {
-    const canvas = canvasRef.current!
-    const ctx = canvas.getContext('2d')!
-    history.current.push(ctx.getImageData(0, 0, canvas.width, canvas.height))
-    ctx.fillStyle = DRAWING_BACKGROUND
-    ctx.fillRect(0, 0, canvas.width, canvas.height)
+    undoStack.current = [...undoStack.current, snapshot()].slice(-30)
+    redoStack.current = []
+    ctxOf().clearRect(0, 0, canvasRef.current!.width, canvasRef.current!.height)
     setVersion((v) => v + 1)
   }
 
+  function save() {
+    const canvas = canvasRef.current!
+    const out = document.createElement('canvas')
+    out.width = canvas.width
+    out.height = canvas.height
+    const ctx = out.getContext('2d')!
+    drawPaper(ctx, out.width, out.height, paper, window.devicePixelRatio || 1)
+    ctx.drawImage(canvas, 0, 0)
+    onSave(out.toDataURL('image/png'))
+  }
+
+  const divider = <span className="mx-0.5 h-6 w-px shrink-0 bg-stone-300" aria-hidden />
   return (
     <Sheet
       title="手書き"
       wide
       onClose={onClose}
       footer={
-        <Button className="w-full" onClick={() => onSave(canvasRef.current!.toDataURL('image/png'))}>
+        <Button className="w-full" onClick={save}>
           保存
         </Button>
       }
     >
-      <div className="mb-3 flex flex-wrap items-center gap-1.5">
-        {PENS.map((p) => (
-          <button
-            key={p.color}
-            type="button"
-            onClick={() => {
-              setPen(p.color)
-              setEraser(false)
-            }}
-            aria-label={`${p.label}のペン`}
-            aria-pressed={!eraser && pen === p.color}
-            className={`h-8 w-8 rounded-full ring-2 transition active:scale-90 ${!eraser && pen === p.color ? 'ring-navy-600' : 'ring-transparent'}`}
-          >
-            <span className="mx-auto block h-5 w-5 rounded-full" style={{ backgroundColor: p.color }} />
-          </button>
+      <div className="mb-2 flex flex-wrap items-center gap-1" role="group" aria-label="道具">
+        {TOOLS.map((t) => (
+          <ToolButton key={t.key} icon={t.icon} label={t.label} active={tool === t.key} onClick={() => setTool(t.key)} />
         ))}
-        <span className="mx-1 h-6 w-px bg-stone-300" aria-hidden />
+        {divider}
         {SIZES.map((s) => (
           <button
             key={s.width}
@@ -144,26 +214,53 @@ export function DrawingSheet({ base, onSave, onClose }: { base?: string; onSave:
             onClick={() => setSize(s.width)}
             aria-label={`${s.label}線`}
             aria-pressed={size === s.width}
-            className={`flex h-8 w-8 items-center justify-center rounded-full is-circle transition ${size === s.width ? 'bg-navy-200' : 'pc:hover:bg-stone-200/60'}`}
+            className={`flex h-9 w-8 items-center justify-center rounded-full is-circle transition ${size === s.width ? 'bg-navy-200' : 'pc:hover:bg-stone-200/60'}`}
           >
-            <span className="rounded-full bg-stone-700" style={{ width: Math.max(3, s.width), height: Math.max(3, s.width) }} />
+            <span className="rounded-full is-circle bg-stone-700" style={{ width: Math.max(3, s.width), height: Math.max(3, s.width) }} />
           </button>
         ))}
-        <span className="mx-1 h-6 w-px bg-stone-300" aria-hidden />
-        <ToolButton icon="eraser" label="消しゴム" active={eraser} onClick={() => setEraser(!eraser)} />
-        <ToolButton icon="undo" label="元に戻す" onClick={undo} disabled={history.current.length === 0} />
+        {divider}
+        <ToolButton icon="undo" label="元に戻す" onClick={() => swap(undoStack, redoStack)} disabled={undoStack.current.length === 0} />
+        <ToolButton icon="redo" label="やり直す" onClick={() => swap(redoStack, undoStack)} disabled={redoStack.current.length === 0} />
         <ToolButton icon="trash" label="全部消す" onClick={clear} />
       </div>
-      <canvas
-        ref={canvasRef}
-        onPointerDown={begin}
-        onPointerMove={move}
-        onPointerUp={end}
-        onPointerCancel={end}
-        aria-label="手書きの紙"
-        className="h-[55dvh] w-full cursor-crosshair rounded-2xl ring-1 ring-stone-200"
-        style={{ touchAction: 'none', backgroundColor: DRAWING_BACKGROUND }}
-      />
+      <div className="mb-2.5 flex flex-wrap items-center gap-1.5" role="radiogroup" aria-label="線の色">
+        {COLORS.map((c) => (
+          <button
+            key={c.color}
+            type="button"
+            role="radio"
+            onClick={() => {
+              setColor(c.color)
+              if (tool === 'eraser') setTool('pen')
+            }}
+            aria-label={c.label}
+            aria-checked={tool !== 'eraser' && color === c.color}
+            className={`h-7 w-7 rounded-full is-circle ring-2 ring-offset-2 ring-offset-raised transition active:scale-90 ${tool !== 'eraser' && color === c.color ? 'ring-navy-600' : 'ring-transparent'}`}
+            style={{ backgroundColor: c.color }}
+          />
+        ))}
+        <select aria-label="下じき" value={paper} onChange={(e) => setPaper(e.target.value as Paper)} className="ml-auto bg-stone-100 px-2 py-1 text-stone-700 ring-1 ring-stone-300">
+          {PAPERS.map((p) => (
+            <option key={p.key} value={p.key}>
+              {p.label}
+            </option>
+          ))}
+        </select>
+      </div>
+      <div className="relative h-[52dvh] ring-1 ring-stone-200" style={{ backgroundColor: DRAWING_BACKGROUND }}>
+        <canvas ref={paperRef} className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden />
+        <canvas
+          ref={canvasRef}
+          onPointerDown={begin}
+          onPointerMove={move}
+          onPointerUp={() => (stroke.current = null)}
+          onPointerCancel={() => (stroke.current = null)}
+          aria-label="手書きの紙"
+          className="absolute inset-0 h-full w-full cursor-crosshair"
+          style={{ touchAction: 'none' }}
+        />
+      </div>
     </Sheet>
   )
 }

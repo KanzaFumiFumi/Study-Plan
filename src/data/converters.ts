@@ -3,6 +3,7 @@ import { isISODate } from '../domain/date.ts'
 import {
   DEFAULT_SETTINGS,
   DEFAULT_TARGET_LAPS,
+  NOTE_BACKGROUNDS,
   NOTE_COLORS,
   EVENT_COLORS,
   type AttachmentSummary,
@@ -10,6 +11,7 @@ import {
   type CalendarInfo,
   type ChecklistItem,
   type Note,
+  type NoteBackground,
   type NoteColor,
   type NoteLabel,
   type CompletionBefore,
@@ -201,6 +203,7 @@ export function taskPatchData(patch: Partial<Omit<Task, 'id'>>): DocumentData {
 // ---- メモ（v0.8〜） ----
 
 const NOTE_COLOR_VALUES = new Set<NoteColor>(NOTE_COLORS.map((c) => c.value))
+const NOTE_BACKGROUND_VALUES = new Set<NoteBackground>(NOTE_BACKGROUNDS.map((b) => b.value))
 const strings = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : [])
 
 function checklistItems(v: unknown): ChecklistItem[] {
@@ -234,6 +237,7 @@ export function toNote(id: string, d: DocumentData): Note {
     text: str(d.text),
     items: checklistItems(d.items),
     color: NOTE_COLOR_VALUES.has(d.color) ? d.color : 'default',
+    background: NOTE_BACKGROUND_VALUES.has(d.background) ? d.background : 'none',
     pinned: d.pinned === true,
     archived: d.archived === true,
     trashedAt: millis(d.trashedAt),
@@ -313,6 +317,7 @@ export function toTodo(id: string, d: DocumentData): Todo {
     done: d.done === true,
     completedAt: millis(d.completedAt),
     createdFrom: typeof d.createdFrom === 'string' ? d.createdFrom : null,
+    noteId: typeof d.noteId === 'string' ? d.noteId : null,
     order: num(d.order, 0),
     createdAt,
     updatedAt: millis(d.updatedAt) ?? createdAt,

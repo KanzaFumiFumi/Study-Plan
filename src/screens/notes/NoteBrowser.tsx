@@ -15,7 +15,7 @@ import { NOTE_COLOR_HEX } from './noteStyle.ts'
  * メモの一覧（v0.8〜。メモの画面と、アーカイブの画面のアーカイブ・ゴミ箱で共通）。
  * - タップで開く。長押し（PC はカードの左上の丸）で選び、まとめて固定・色・ラベル・アーカイブ・削除
  * - ふだんの場所では、ピン留めを「固定済み」として上にまとめる
- * - reorderable なら、カードのつまみをドラッグして並べ替える（検索中は並べ替えない）
+ * - reorderable なら、カードをドラッグして並べ替える（検索中は並べ替えない）。指で横に払うとアーカイブ（v0.16〜）
  */
 export function NoteBrowser({
   notes,
@@ -52,12 +52,18 @@ export function NoteBrowser({
     setPalette(false)
   }
 
-  const patchAll = (patch: Partial<Note>, message: string) => {
+  /** いくつかのメモをまとめて変え、お知らせに「元に戻す」を出す */
+  const patchList = (list: Note[], patch: Partial<Note>, message: string) => {
+    const keys = Object.keys(patch) as (keyof Note)[]
     patchNotes(
       uid,
-      chosen.map((n) => ({ id: n.id, patch })),
+      list.map((n) => ({ id: n.id, patch })),
     )
-    toast(message)
+    const before = list.map((n) => ({ id: n.id, patch: Object.fromEntries(keys.map((k) => [k, n[k]])) as Partial<Note> }))
+    toast(message, 'info', { label: '元に戻す', onClick: () => patchNotes(uid, before) })
+  }
+  const patchAll = (patch: Partial<Note>, message: string) => {
+    patchList(chosen, patch, message)
     clear()
   }
 
@@ -75,7 +81,8 @@ export function NoteBrowser({
       onOpen={(n) => editor.open(n.id)}
       selection={selection}
       onTogglePin={view === 'trash' ? undefined : (n) => patchNotes(uid, [{ id: n.id, patch: { pinned: !n.pinned, ...(n.archived ? { archived: false } : {}) } }])}
-      reorder={reorderable && selected.size === 0 ? (ids) => reorder(list, ids) : undefined}
+      reorder={reorderable ? (ids) => reorder(list, ids) : undefined}
+      onSwipe={view === 'active' ? (n) => patchList([n], { archived: true, pinned: false }, 'メモをアーカイブしました') : undefined}
     />
   )
   const { pinned, others } = view === 'active' ? splitPinned(notes) : { pinned: [], others: notes }

@@ -53,21 +53,23 @@
     四角で完了、タップはホームと同じ `CompleteSheet`、「今日やる」でホームのチェックリストに入れる。今日の完了済みは「完了」に残る（`doneTasksByList`）。
   - ホームの「今日の ToDo」（`TodayTodos`）：やる日か期限が今日までのもの。ない日は欄ごと出さない。進み具合の輪は学習だけを数える。
   - お知らせ（`ReminderCenter`、Shell）：時刻（終日は朝9時）が来た ToDo と、通知の時刻が来た予定（v0.15〜）を、開いているあいだはその場で、閉じていた分は次に開いたときにまとめて出す。端末ごと。
-- **Google のアプリに寄せる方針（v0.14〜、利用者と決めたこと）**：リスト → カレンダー → メモの順に1つずつ出す。配置と操作は Google に合わせ、
+- **Google のアプリに寄せる方針（v0.14〜、利用者と決めたこと）**：リスト（v0.14）→ カレンダー（v0.15）→ メモ（v0.16）の順に出した。配置と操作は Google に合わせ、
   色・明朝・直角の枠は今のまま。アイコンは自分で描く。予定はまずアプリに保存し、Google への書き込みは後で決める。
-  範囲つきの exams は「試験・目標」、カレンダーの普通の予定は events（v0.15〜）。本物の通知は3つの画面ができてから決める。
+  範囲つきの exams は「試験・目標」、カレンダーの普通の予定は events（v0.15〜）。本物の通知（外から送る仕組みが要る）は、まだ決めていない。
   日時（`DateTimeSheet`）・繰り返し（`RepeatSheet`、計算は `domain/repeat.ts`）・選ぶメニュー（`MenuSheet`）は ToDo と予定で共通に使う。
 - 本棚（v0.4〜）：周回系・暗記系（v0.10 で復習系を周回系にまとめた）。「並べ替え」で ↑↓、「教科別にまとめる」（端末ごとの好みとして localStorage）。
   暗記の範囲は周回を点で表示（`LapDots`）、タップで名前とやる日の追加・取り消し（`ItemEditSheet`）。アーカイブした教材はアーカイブの画面で見る。
-- **メモ（v0.8〜、Google Keep と同じ使い方、`NotesScreen`・部品は `screens/notes/`）**：テキスト（書式：見出し1・見出し2・太字・斜体・下線）と
-  チェックリスト（下げ・並べ替え・チェック済みは下へ）、ピン留め、色、ラベル、アーカイブ・ゴミ箱（7日で完全に削除）、検索、グリッド／リスト表示、
-  コピー、ドラッグで並べ替え、まとめて選ぶ（長押し／PC は左上の丸）、画像・手書き・録音の添付、元に戻す・やり直す。保存ボタンはなく自動で保存する。
+- **メモ（v0.8〜、Google Keep と同じ使い方。v0.16 で配置もそろえた、`NotesScreen`・部品は `screens/notes/`）**：テキスト（書式：見出し1・見出し2・太字・斜体・下線）と
+  チェックリスト（下げ・並べ替え・チェック済みは下へ）、ピン留め、色、背景の模様（`noteStyle.ts`）、ラベル、リマインダー、アーカイブ・ゴミ箱（7日で完全に削除）、
+  検索（種類・ラベル・色）、グリッド／リスト表示、コピー、送信、メモ内の検索（`FindInNote`）、画像・手書き（ペン・マーカー・蛍光ペン・消しゴム・下じき）・録音、元に戻す・やり直す。保存ボタンはなく自動で保存する。
+  - 配置：スマホ版は上に検索の欄（左の ≡ でメニュー）・チップ・右下の「＋」、PC版は左にメニュー・上に検索と「メモを入力…」。
+    メニューは メモ／リマインダー／ラベル／アーカイブ／ゴミ箱（v0.15 まではアーカイブとゴミ箱がアプリの「アーカイブ」の画面にあった）。
+  - カードの操作（`NoteCard` の `useCardGesture`）：長押しで選び、そのまま動かすと並べ替え、横に払うとアーカイブ。マウスはそのままドラッグ。
+  - リマインダーは今の Keep と同じく ToDo として入れる（`todos` の `noteId`、`reminderOfNote`）。ToDo の詳細から元のメモを開ける。
   - 編集画面は1つ（`NoteEditorContext`、Shell に置く）。どの画面からも `useNoteEditor().open(id)`／`create(init)` で開く。
   - 書式つき本文は HTML で保存する。表示・保存の前に必ず `lib/richText.ts` の `sanitizeHtml` を通す（許したタグだけ、属性はすべて消す）。
   - 教材・予定とひも付け（教材の画面・予定の編集に `LinkedNotes`）、ホームにピン留めを4件まで（`PinnedNotes`）。
-  - メモのアーカイブとゴミ箱は、アプリの「アーカイブ」の画面に置く。リマインダー（通知）は入れていない（MVP の範囲外）。
-- アーカイブ（v0.5〜、`ArchiveScreen`）：リストごとの完了済みタスク（`archivedTasksByList`）と、解き終えた教材（＝本棚でアーカイブした教材）、
-  v0.8〜 アーカイブしたメモとメモのゴミ箱。
+- アーカイブ（v0.5〜、`ArchiveScreen`）：リストごとの完了済みタスク（`archivedTasksByList`）と、解き終えた教材（＝本棚でアーカイブした教材）。
   v0.6〜：タスクの「未完了に戻す」（`uncompleteTask`、すべての完了済みと照らし合わせる）、教材の「本棚に戻す」。
 - **Google カレンダー（v0.12〜、読むだけ・表示だけ）**：設定の「Google カレンダー」でつなぐと、Google の予定をホームとカレンダーのタブのマス（◇・銀鼠）と、
   その日の欄に出す。アプリの予定・タスクは作らず、Google カレンダーも変えない。
@@ -150,7 +152,7 @@ Windows で Node / Java を winget で入れた直後は、シェルの PATH を
   - v0.5〜：`lap|null`（完了したのが何周目か）、`before|null`（完了する前の単元・範囲の記録。チェックを外すときに戻す）、
     `createdBy|null`（そのタスクを自動で作った完了のタスクID）、`archived`（アーカイブへ送った）。
     v0.4 までのタスクにはないので、読み込み時に null / false で補う。lap のない古い完了は、同じ単元の完了した順に数えて補う（`withLaps`）。
-- `notes/{id}` メモ（v0.8〜）：`kind('text'|'checklist'), title, html, text, items{id,text,checked,indent}[], color, pinned, archived,
+- `notes/{id}` メモ（v0.8〜）：`kind('text'|'checklist'), title, html, text, items{id,text,checked,indent}[], color, background（v0.16〜）, pinned, archived,
   trashedAt|null, labelIds[], materialIds[], examIds[], attachments{id,kind,thumb,width,height,durationSec}[], order, createdAt, updatedAt`
   - `text` は本文の書式なしの文字（検索とチェックリストへの切り替え用）。`order` は小さいほど上（新しいメモは −作った時刻）。
   - 添付の本体は `notes/{id}/attachments/{attId}`（`kind, data（data URL）, mime`）。無料プランでは Cloud Storage が使えないため Firestore に置く。
@@ -160,7 +162,7 @@ Windows で Node / Java を winget で入れた直後は、シェルの PATH を
 - `todoLists/{id}` ToDo のリスト（v0.14〜）：`name, order, sort('manual'|'date'|'deadline'|'starred'|'title'), createdAt`
   - 「マイタスク」は id が `default`。保存されていなくても先頭にあるものとして扱う（`visibleTodoLists`）。消したリストの ToDo はマイタスクに出す。
 - `todos/{id}` ToDo（v0.14〜）：`listId, parentId|null, title, details, date|null, time|null(HH:mm), deadline|null, repeat|null, repeatStart|null,
-  starred, starredAt|null, done, completedAt|null, createdFrom|null, order, createdAt, updatedAt`
+  starred, starredAt|null, done, completedAt|null, createdFrom|null, noteId|null（v0.16〜、メモのリマインダー）, order, createdAt, updatedAt`
   - `repeat`：`freq('day'|'week'|'month'|'year'), interval, weekdays[](0=日), monthly('day'|'nth'|'last'), end{type:'never'|'until'|'count'}`。`repeatStart` から数える。
   - 繰り返しは未完了を1つだけ持つ。完了すると、今日以降の次の回を作る（`createdFrom` が前の回）。未完了に戻すと、作った次の回を消す。
   - 親を完了するとサブタスクも完了。変更は `TodoChanges` で返し、`invertTodoChanges` で「元に戻す」を作る。

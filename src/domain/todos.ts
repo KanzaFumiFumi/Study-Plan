@@ -75,6 +75,7 @@ export function makeTodo(init: Partial<Todo> & Pick<Todo, 'id' | 'listId' | 'ord
     done: false,
     completedAt: null,
     createdFrom: null,
+    noteId: null,
     createdAt: now,
     updatedAt: now,
     ...init,
@@ -274,6 +275,12 @@ export function moveTodoList(lists: TodoList[], id: string, delta: -1 | 1): Todo
   if (i < 0 || j < 0 || j >= next.length) return []
   ;[next[i], next[j]] = [next[j], next[i]]
   return next.map((l, order) => ({ ...l, order })).filter((l) => lists.find((x) => x.id === l.id)!.order !== l.order)
+}
+
+/** メモのリマインダー（v0.16〜）：未完了のもの。なければ最後に完了したもの */
+export function reminderOfNote(todos: Todo[], noteId: string): Todo | null {
+  const list = todos.filter((t) => t.noteId === noteId && t.date)
+  return list.find((t) => !t.done) ?? list.sort((a, b) => (b.completedAt ?? 0) - (a.completedAt ?? 0))[0] ?? null
 }
 
 // ---- 表示 ----

@@ -50,5 +50,8 @@ export function useDragSort(ids: string[], onCommit: (ids: string[]) => void, at
     }
   }
 
-  return { order: drag?.order ?? ids, draggingId, handleProps }
+  /** つまみを使わず、長押しやマウスの動きから始める（v0.16〜、メモのカード） */
+  const begin = (id: string) => setDrag({ id, order: ids })
+
+  return { order: drag?.order ?? ids, draggingId, handleProps, begin }
 }

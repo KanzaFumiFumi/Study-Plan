@@ -32,7 +32,7 @@ export function CircleCheck({ done, label, onClick }: { done: boolean; label: st
 export function TodoChips({ todo, listName }: { todo: Todo; listName?: string }) {
   const today = useToday()
   const now = useNow()
-  if (!todo.date && !todo.deadline && !listName) return null
+  if (!todo.date && !todo.deadline && !listName && !todo.noteId) return null
   const overdue = isTodoOverdue(todo, now)
   const chip = 'num inline-flex items-center gap-1 px-1.5 py-0.5 text-[11.5px] leading-4 ring-1 ring-inset'
   return (
@@ -52,6 +52,12 @@ export function TodoChips({ todo, listName }: { todo: Todo; listName?: string })
         <span className={`${chip} ${!todo.done && todo.deadline < today ? 'text-red-700 ring-red-200' : 'text-stone-700 ring-stone-300'}`}>
           <NoteIcon name="target" className="h-3 w-3" />
           期限 {relativeDay(todo.deadline, today)}
+        </span>
+      )}
+      {todo.noteId && (
+        <span className={`${chip} text-stone-500 ring-stone-200`}>
+          <NoteIcon name="bulb" className="h-3 w-3" />
+          メモ
         </span>
       )}
       {listName && <span className={`${chip} text-stone-500 ring-stone-200`}>{listName}</span>}

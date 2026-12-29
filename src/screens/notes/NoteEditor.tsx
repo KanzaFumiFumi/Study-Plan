@@ -1,24 +1,40 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { addAttachment, copyNote, deleteNotesForever, newNoteDocId, removeAttachment, saveNote } from '../../data/commands.ts'
+import {
+  addAttachment,
+  copyNote,
+  deleteNotesForever,
+  newNoteDocId,
+  newTodoId,
+  patchNotes,
+  removeAttachment,
+  saveNote,
+  saveTodo,
+  saveTodoChanges,
+} from '../../data/commands.ts'
 import { useAttachmentBodies } from '../../data/queries.ts'
 import { useData } from '../../data/store.tsx'
-import { daysUntilPurge, isNoteEmpty, itemsToText, textToItems } from '../../domain/notes.ts'
-import { NOTE_COLORS, type AttachmentKind, type AttachmentSummary, type Note } from '../../domain/types.ts'
+import { daysUntilPurge, isNoteEmpty, itemsToText, textToItems, urlsOf } from '../../domain/notes.ts'
+import { describeRepeat } from '../../domain/repeat.ts'
+import { makeTodo, relativeDay, reminderOfNote, topOrder } from '../../domain/todos.ts'
+import { NOTE_BACKGROUNDS, NOTE_COLORS, type AttachmentKind, type AttachmentSummary, type Note } from '../../domain/types.ts'
 import { MAX_ATTACHMENTS, compressImage, formatDuration, readFileAsDataUrl } from '../../lib/media.ts'
 import { textToHtml } from '../../lib/richText.ts'
+import { useToday } from '../../hooks/useToday.ts'
+import { DateTimeSheet, type DateTimeValue } from '../../components/DateTimeSheet.tsx'
 import { Sheet } from '../../components/Sheet.tsx'
 import { useToast } from '../../components/Toast.tsx'
 import { Button } from '../../components/ui.tsx'
 import { ChecklistEditor } from './ChecklistEditor.tsx'
+import { FindInNote } from './FindInNote.tsx'
 import { NoteIcon, ToolButton, type NoteIconName } from './icons.tsx'
 import { AttachmentViewer, AudioRecorderSheet, DRAWING_BACKGROUND, DrawingSheet } from './NoteMediaSheets.tsx'
 import { LabelPickerSheet, LinkPickerSheet } from './NotePickers.tsx'
-import { NOTE_COLOR_HEX, formatEditedAt, noteSurfaceStyle } from './noteStyle.ts'
+import { NOTE_COLOR_HEX, formatEditedAt, noteBackgroundStyle, noteSurfaceStyle } from './noteStyle.ts'
 import { RichTextEditor } from './RichTextEditor.tsx'
 
 type Snapshot = Pick<Note, 'kind' | 'title' | 'html' | 'text' | 'items'>
 type Popup = null | 'color' | 'add' | 'more'
-type SubSheet = null | 'labels' | 'links' | 'audio' | { drawing: string | null } | { view: string }
+type SubSheet = null | 'labels' | 'links' | 'audio' | 'reminder' | { drawing: string | null } | { view: string }
 
 const snapshotOf = (n: Note): Snapshot => ({ kind: n.kind, title: n.title, html: n.html, text: n.text, items: n.items })
 const sameSnapshot = (a: Snapshot, b: Snapshot) => JSON.stringify(a) === JSON.stringify(b)
@@ -58,8 +74,11 @@ export function NoteEditor({
   startFiles?: File[]
   onClose: () => void
 }) {
-  const { uid, noteLabels, materials, exams } = useData()
+  const { uid, noteLabels, materials, exams, todos, todoLists } = useData()
+  const today = useToday()
   const toast = useToast()
+  const [finding, setFinding] = useState(false)
+  const bodyRef = useRef<HTMLDivElement>(null)
   const [note, setNote] = useState(initial)
   const latest = useRef(note)
   latest.current = note
@@ -244,16 +263,61 @@ export function NoteEditor({
     setPopup(null)
   }
 
+  // ---- リマインダー（v0.16〜、今の Keep と同じく ToDo として入れる） ----
+  const reminder = reminderOfNote(todos, note.id)
+  const openReminder = reminder && !reminder.done ? reminder : null
+  function saveReminder(value: DateTimeValue) {
+    const now = Date.now()
+    const patch = { date: value.date, time: value.time, repeat: value.repeat, repeatStart: value.repeat ? value.date : null, updatedAt: now }
+    if (!value.date) {
+      if (openReminder) saveTodoChanges(uid, { create: [], update: [], remove: [openReminder.id] })
+      toast('リマインダーを消しました')
+      return
+    }
+    // まだ書いていないメモでも、リマインダーを付けたら保存する
+    if (!persisted.current) {
+      saveNote(uid, latest.current)
+      persisted.current = true
+    }
+    if (openReminder) saveTodo(uid, { ...openReminder, ...patch })
+    else {
+      const n = latest.current
+      const title = n.title.trim() || (n.text || n.items.map((i) => i.text).join('\n')).trim().split('\n')[0].slice(0, 60) || 'メモのリマインダー'
+      const listId = todoLists[0].id
+      saveTodo(uid, { ...makeTodo({ id: newTodoId(uid), listId, order: topOrder(todos, listId), title, noteId: n.id }, now), ...patch })
+    }
+    toast('リマインダーを付けました（ToDo にも入ります）')
+  }
+
+  // ---- 送信（ほかのアプリへ渡す。使えないブラウザではコピー） ----
+  async function share() {
+    setPopup(null)
+    const n = latest.current
+    const text = n.kind === 'checklist' ? n.items.map((i) => `${i.indent ? '　' : ''}${i.checked ? '☑' : '☐'} ${i.text}`).join('\n') : n.text
+    try {
+      if (navigator.share) await navigator.share({ title: n.title || undefined, text: text || n.title })
+      else {
+        await navigator.clipboard.writeText([n.title, text].filter(Boolean).join('\n'))
+        toast('メモの内容をコピーしました')
+      }
+    } catch (e) {
+      // 送るのをやめたときは何も出さない
+      if (!(e instanceof DOMException && e.name === 'AbortError')) toast('送れませんでした', 'error')
+    }
+  }
+
   // ---- ピン留め・アーカイブ・ゴミ箱・コピー ----
   function togglePin() {
     // Keep と同じく、アーカイブ中のメモを固定するとアーカイブから戻す
     change({ pinned: !latest.current.pinned, ...(latest.current.archived && !latest.current.pinned ? { archived: false } : {}) })
   }
   function toggleArchive() {
-    const archived = !latest.current.archived
+    const { id, pinned, archived: was } = latest.current
+    const archived = !was
     change({ archived, ...(archived ? { pinned: false } : {}) })
+    const saved = persisted.current || !isNoteEmpty(latest.current)
     persist()
-    toast(archived ? 'メモをアーカイブしました' : 'メモをアーカイブから戻しました')
+    if (saved) toast(archived ? 'メモをアーカイブしました' : 'メモをアーカイブから戻しました', 'info', { label: '元に戻す', onClick: () => patchNotes(uid, [{ id, patch: { archived: was, pinned } }]) })
     onClose()
   }
   function moveToTrash() {
@@ -261,9 +325,10 @@ export function NoteEditor({
       onClose()
       return
     }
+    const { id, pinned } = latest.current
     change({ trashedAt: Date.now(), pinned: false })
     persist()
-    toast('メモをゴミ箱に移動しました')
+    toast('メモをゴミ箱に移動しました', 'info', { label: '元に戻す', onClick: () => patchNotes(uid, [{ id, patch: { trashedAt: null, pinned } }]) })
     onClose()
   }
   async function makeCopy() {
@@ -295,12 +360,14 @@ export function NoteEditor({
   const linkedMaterials = materials.filter((m) => note.materialIds.includes(m.id))
   const linkedExams = exams.filter((e) => note.examIds.includes(e.id))
   const viewing = sub && typeof sub === 'object' && 'view' in sub ? note.attachments.find((a) => a.id === sub.view) : undefined
-  const surface = noteSurfaceStyle(note.color)
+  const urls = urlsOf(note)
+  const surface = noteSurfaceStyle(note.color, note.background)
   const h = history.current
 
   const header = readOnly ? undefined : (
     <>
       <ToolButton icon="pin" label={note.pinned ? '固定を解除' : '固定する'} active={note.pinned} filled={note.pinned} onClick={togglePin} />
+      <ToolButton icon="bell" label={openReminder ? 'リマインダーを変える' : 'リマインダーを付ける'} active={!!openReminder} onClick={() => setSub('reminder')} />
       <ToolButton icon={note.archived ? 'unarchive' : 'archive'} label={note.archived ? 'アーカイブから戻す' : 'アーカイブ'} onClick={toggleArchive} />
     </>
   )
@@ -324,6 +391,8 @@ export function NoteEditor({
   ) : (
     <div>
       {popup === 'color' && (
+        <div className="mb-3">
+        <p className="mb-1.5 text-xs text-stone-600">色</p>
         <div className="mb-3 flex flex-wrap gap-2" role="radiogroup" aria-label="メモの色">
           {NOTE_COLORS.map((c) => (
             <button
@@ -342,6 +411,25 @@ export function NoteEditor({
               {c.value === 'default' && <span className="h-4 w-px rotate-45 bg-stone-500" aria-hidden />}
             </button>
           ))}
+        </div>
+        <p className="mb-1.5 text-xs text-stone-600">背景</p>
+        <div className="-mx-5 flex gap-2 overflow-x-auto px-5 py-1 [scrollbar-width:none]" role="radiogroup" aria-label="メモの背景">
+          {NOTE_BACKGROUNDS.map((b) => (
+            <button
+              key={b.value}
+              type="button"
+              role="radio"
+              aria-checked={note.background === b.value}
+              aria-label={b.label}
+              title={b.label}
+              onClick={() => change({ background: b.value })}
+              className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full is-circle bg-stone-100 ring-2 transition active:scale-90 ${note.background === b.value ? 'ring-navy-600' : 'ring-stone-300/60'}`}
+              style={noteBackgroundStyle(b.value)}
+            >
+              {b.value === 'none' && <span className="h-6 w-px rotate-45 bg-stone-500" aria-hidden />}
+            </button>
+          ))}
+        </div>
         </div>
       )}
       {popup === 'add' && (
@@ -382,6 +470,8 @@ export function NoteEditor({
           <MenuItem icon="tag" label="ラベルを付ける" onClick={() => (setPopup(null), setSub('labels'))} />
           <MenuItem icon="link" label="教材・試験とひも付け" onClick={() => (setPopup(null), setSub('links'))} />
           <MenuItem icon="copy" label="コピーを作成" onClick={() => void makeCopy()} />
+          <MenuItem icon="send" label="送信" onClick={() => void share()} />
+          <MenuItem icon="search" label="メモ内を検索" onClick={() => (setPopup(null), setFinding(true))} />
           {note.kind === 'checklist' && (
             <>
               <MenuItem icon="checkbox" label="すべてのチェックを外す" onClick={() => (setPopup(null), change({ items: note.items.map((i) => ({ ...i, checked: false })) }))} />
@@ -429,6 +519,8 @@ export function NoteEditor({
         onClose={close}
         footer={footer}
       >
+        <div ref={bodyRef}>
+        {finding && <FindInNote root={bodyRef} onClose={() => setFinding(false)} />}
         <input
           ref={fileRef}
           type="file"
@@ -506,8 +598,35 @@ export function NoteEditor({
           </ul>
         )}
 
-        {labels.length + linkedMaterials.length + linkedExams.length > 0 && (
+        {urls.length > 0 && (
+          <ul className="mt-4 space-y-1.5">
+            {urls.map((u) => (
+              <li key={u}>
+                <a href={u} target="_blank" rel="noreferrer" className="flex items-center gap-2.5 bg-black/20 px-3 py-2 text-sm text-stone-800 ring-1 ring-stone-300/40 pc:hover:bg-black/30">
+                  <NoteIcon name="link" className="h-4 w-4 shrink-0 text-stone-500" />
+                  <span className="min-w-0 truncate">{u.replace(/^https?:\/\//, '')}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        {(reminder !== null || labels.length + linkedMaterials.length + linkedExams.length > 0) && (
           <div className="mt-5 flex flex-wrap gap-1.5">
+            {reminder && (
+              <button
+                type="button"
+                disabled={readOnly}
+                onClick={() => setSub('reminder')}
+                title={reminder.repeat ? describeRepeat(reminder.repeat, reminder.repeatStart ?? reminder.date!) : undefined}
+                className={`num inline-flex items-center gap-1 bg-black/20 px-2.5 py-1 text-xs text-stone-700 ${reminder.done ? 'line-through opacity-60' : ''}`}
+              >
+                <NoteIcon name="clock" className="h-3.5 w-3.5" />
+                {relativeDay(reminder.date!, today)}
+                {reminder.time && ` ${reminder.time}`}
+                {reminder.repeat && <NoteIcon name="repeat" className="h-3 w-3" />}
+              </button>
+            )}
             {linkedMaterials.map((m) => (
               <button
                 key={m.id}
@@ -545,7 +664,17 @@ export function NoteEditor({
             ))}
           </div>
         )}
+        </div>
       </Sheet>
+
+      {sub === 'reminder' && (
+        <DateTimeSheet
+          title="リマインダー"
+          value={openReminder ?? { date: null, time: null, repeat: null }}
+          onSave={saveReminder}
+          onClose={() => setSub(null)}
+        />
+      )}
 
       {sub === 'labels' && (
         <LabelPickerSheet

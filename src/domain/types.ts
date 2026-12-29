@@ -206,6 +206,21 @@ export const NOTE_COLORS: { value: NoteColor; label: string }[] = [
 ]
 
 /** チェックリストのメモの1項目。indent は1段下げ（Keep の子項目） */
+/** メモの背景の模様（v0.16〜）。色とは別に選べる */
+export type NoteBackground = 'none' | 'ruled' | 'grid' | 'dots' | 'genko' | 'waves' | 'mountains' | 'plum' | 'stars'
+
+export const NOTE_BACKGROUNDS: { value: NoteBackground; label: string }[] = [
+  { value: 'none', label: '背景なし' },
+  { value: 'ruled', label: '罫線' },
+  { value: 'grid', label: '方眼' },
+  { value: 'dots', label: '点' },
+  { value: 'genko', label: '原稿用紙' },
+  { value: 'waves', label: '波' },
+  { value: 'mountains', label: '山' },
+  { value: 'plum', label: '梅' },
+  { value: 'stars', label: '星' },
+]
+
 export interface ChecklistItem {
   id: string
   text: string
@@ -241,6 +256,8 @@ export interface Note {
   text: string
   items: ChecklistItem[]
   color: NoteColor
+  /** 背景の模様（v0.16〜） */
+  background: NoteBackground
   pinned: boolean
   archived: boolean
   /** ゴミ箱に入れた時刻（ミリ秒）。7日たつと完全に削除する。ゴミ箱でなければ null */
@@ -356,6 +373,8 @@ export interface Todo {
   completedAt: number | null
   /** 繰り返しで自動に作ったとき、その前の回の ToDo */
   createdFrom: string | null
+  /** メモのリマインダーとして作ったとき、そのメモ（v0.16〜） */
+  noteId: string | null
   /** 小さいほど上 */
   order: number
   createdAt: number

@@ -48,6 +48,7 @@ export function NoteEditorProvider({ children }: { children: ReactNode }) {
         text: '',
         items: [],
         color: 'default',
+        background: 'none',
         pinned: false,
         archived: false,
         trashedAt: null,

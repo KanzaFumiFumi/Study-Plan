@@ -11,6 +11,7 @@ import { MenuSheet, type MenuOption } from '../../components/MenuSheet.tsx'
 import { Sheet } from '../../components/Sheet.tsx'
 import { Button, inputClass } from '../../components/ui.tsx'
 import { NoteIcon, ToolButton } from '../notes/icons.tsx'
+import { useNoteEditor } from '../notes/NoteEditorContext.tsx'
 import { CircleCheck, TodoChips } from './TodoItem.tsx'
 
 // ToDo の追加と詳細（v0.14〜、Google ToDo リストと同じく、詳細は保存ボタンなしで自動で保存する）
@@ -175,7 +176,8 @@ function SubtaskLine({ todo, onToggle, onOpen, onRemove, onNext }: { todo: Todo;
 
 /** ToDo の詳細。書いたそばから保存する */
 export function TodoSheet({ todoId, onClose }: { todoId: string; onClose: () => void }) {
-  const { uid, todos, todoLists } = useData()
+  const { uid, todos, todoLists, notes } = useData()
+  const noteEditor = useNoteEditor()
   const today = useToday()
   const actions = useTodoActions()
   const [currentId, setCurrentId] = useState(todoId)
@@ -218,6 +220,8 @@ export function TodoSheet({ todoId, onClose }: { todoId: string; onClose: () => 
   const children = childrenOf(todos, todo.id)
   const parent = todos.find((t) => t.id === todo.parentId)
   const listId = listIdOf(todo, todoLists)
+  // メモのリマインダーなら、元のメモ（ゴミ箱に入っていなければ）
+  const note = notes.find((n) => n.id === todo.noteId && n.trashedAt === null)
   function patch(p: Partial<Todo>) {
     committed.current = text
     saveTodo(uid, { ...todo, ...p, updatedAt: Date.now() })
@@ -340,6 +344,17 @@ export function TodoSheet({ todoId, onClose }: { todoId: string; onClose: () => 
             onClick={() => setPicking('deadline')}
             onClear={() => patch({ deadline: null })}
           />
+          {note && (
+            <PickRow
+              icon="bulb"
+              label={`メモを開く：${note.title || note.text.split('\n')[0].slice(0, 30) || '（タイトルなし）'}`}
+              empty="メモ"
+              onClick={() => {
+                onClose()
+                noteEditor.open(note.id)
+              }}
+            />
+          )}
           {!parent && (
             <div className="py-1">
               {children.length > 0 && (

@@ -198,3 +198,12 @@ body {
   scrollbar-width: thin;
   scrollbar-color: var(--color-stone-300) transparent;
 }
+
+/* メモ内を検索（v0.16〜）で見つかった言葉と、いま見ている場所 */
+::highlight(note-find) {
+  background-color: var(--color-navy-300);
+}
+::highlight(note-find-current) {
+  background-color: var(--color-navy-400);
+  color: var(--color-paper);
+}

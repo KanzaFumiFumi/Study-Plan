@@ -29,6 +29,7 @@ function note(id: string, extra: Partial<Note> = {}): Note {
     text: '',
     items: [],
     color: 'default',
+    background: 'none',
     pinned: false,
     archived: false,
     trashedAt: null,

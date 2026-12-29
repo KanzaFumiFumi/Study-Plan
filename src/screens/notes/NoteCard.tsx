@@ -1,40 +1,88 @@
-import { useRef, type ReactNode } from 'react'
+import { useRef } from 'react'
 import { useData } from '../../data/store.tsx'
 import { sortChecklist } from '../../domain/notes.ts'
+import { relativeDay, reminderOfNote } from '../../domain/todos.ts'
 import type { Note } from '../../domain/types.ts'
 import { sanitizeHtml } from '../../lib/richText.ts'
 import { formatDuration } from '../../lib/media.ts'
+import { useToday } from '../../hooks/useToday.ts'
 import { NoteIcon } from './icons.tsx'
 import { noteSurfaceStyle } from './noteStyle.ts'
 
-/** 長押し（指）で選ぶ。長押しのあとのタップは開かない */
-function useLongPress(onLongPress: (() => void) | undefined) {
-  const timer = useRef<number | undefined>(undefined)
-  const start = useRef<{ x: number; y: number } | null>(null)
-  const fired = useRef(false)
-  const clear = () => {
-    window.clearTimeout(timer.current)
-    start.current = null
+const LONG_PRESS_MS = 420
+const SWIPE_PX = 90
+
+/**
+ * カードの操作（v0.16〜、Keep と同じ）：長押しで選び、そのまま動かすと並べ替え、横に払うとアーカイブ。マウスはそのままドラッグで並べ替え。
+ * 指のドラッグ中に画面が流れないよう、armed を NoteGrid が見てスクロールを止める。
+ */
+function useCardGesture(card: React.RefObject<HTMLDivElement | null>, armed: React.RefObject<boolean> | undefined, on: { select?: () => void; drag?: () => void; swipe?: () => void }) {
+  const state = useRef<{ x: number; y: number; mouse: boolean; mode: 'wait' | 'held' | 'swipe' | 'done'; timer?: number } | null>(null)
+  const suppress = useRef(false)
+
+  function end(e: React.PointerEvent) {
+    const s = state.current
+    state.current = null
+    if (!s) return
+    window.clearTimeout(s.timer)
+    if (armed) armed.current = false
+    const el = card.current
+    if (s.mode === 'swipe' && el) {
+      const dx = e.clientX - s.x
+      el.style.transform = ''
+      el.style.opacity = ''
+      if (Math.abs(dx) >= SWIPE_PX && e.type === 'pointerup') on.swipe?.()
+    }
   }
+
   return {
     onPointerDown: (e: React.PointerEvent) => {
-      if (!onLongPress || e.pointerType === 'mouse') return
-      fired.current = false
-      start.current = { x: e.clientX, y: e.clientY }
-      timer.current = window.setTimeout(() => {
-        fired.current = true
-        onLongPress()
-      }, 480)
+      if (e.button !== 0) return
+      suppress.current = false
+      const s: NonNullable<typeof state.current> = { x: e.clientX, y: e.clientY, mouse: e.pointerType === 'mouse', mode: 'wait' }
+      state.current = s
+      if (s.mouse || !on.select) return
+      s.timer = window.setTimeout(() => {
+        if (state.current !== s || s.mode !== 'wait') return
+        s.mode = 'held'
+        suppress.current = true
+        if (armed) armed.current = true
+        navigator.vibrate?.(10)
+        on.select?.()
+      }, LONG_PRESS_MS)
     },
     onPointerMove: (e: React.PointerEvent) => {
-      if (start.current && Math.hypot(e.clientX - start.current.x, e.clientY - start.current.y) > 8) clear()
+      const s = state.current
+      if (!s) return
+      const dx = e.clientX - s.x
+      const dy = e.clientY - s.y
+      if (s.mode === 'swipe') {
+        suppress.current = true
+        if (card.current) {
+          card.current.style.transform = `translateX(${dx}px)`
+          card.current.style.opacity = String(Math.max(0.3, 1 - Math.abs(dx) / 260))
+        }
+        return
+      }
+      if (Math.hypot(dx, dy) < 8) return
+      if (s.mode === 'held' || (s.mode === 'wait' && s.mouse)) {
+        if (!on.drag) return
+        // 長押しで選んだ印を外して、並べ替えに切り替える
+        if (s.mode === 'held') on.select?.()
+        s.mode = 'done'
+        suppress.current = true
+        on.drag()
+      } else if (s.mode === 'wait') {
+        window.clearTimeout(s.timer)
+        s.mode = on.swipe && Math.abs(dx) > Math.abs(dy) * 1.5 ? 'swipe' : 'done'
+      }
     },
-    onPointerUp: clear,
-    onPointerCancel: clear,
-    /** 長押しのあとに続くタップを止めたら true */
+    onPointerUp: end,
+    onPointerCancel: end,
+    /** 長押し・ドラッグ・払ったあとに続くタップを止めたら true */
     consumeClick: () => {
-      const was = fired.current
-      fired.current = false
+      const was = suppress.current
+      suppress.current = false
       return was
     },
   }
@@ -42,7 +90,7 @@ function useLongPress(onLongPress: (() => void) | undefined) {
 
 /**
  * メモのカード（v0.8〜）。上に画像・手書き、続けてタイトル・本文（またはチェックリスト）・録音・ラベル・ひも付け。
- * selection があるときは、選ぶ丸（PC はマウスを乗せると出る）と長押しで選ぶ。handle は並べ替えのつまみ。
+ * selection があるときは、選ぶ丸（PC はマウスを乗せると出る）と長押しで選ぶ。onDragStart で並べ替え、onSwipe で払ってアーカイブ（v0.16〜）。
  */
 export function NoteCard({
   note,
@@ -51,7 +99,9 @@ export function NoteCard({
   selecting = false,
   onSelect,
   onTogglePin,
-  handle,
+  onDragStart,
+  onSwipe,
+  armed,
   dragging = false,
 }: {
   note: Note
@@ -60,11 +110,16 @@ export function NoteCard({
   selecting?: boolean
   onSelect?: () => void
   onTogglePin?: () => void
-  handle?: ReactNode
+  onDragStart?: () => void
+  onSwipe?: () => void
+  armed?: React.RefObject<boolean>
   dragging?: boolean
 }) {
-  const { noteLabels, materials, exams } = useData()
-  const longPress = useLongPress(onSelect)
+  const { noteLabels, materials, exams, todos } = useData()
+  const today = useToday()
+  const cardRef = useRef<HTMLDivElement>(null)
+  const longPress = useCardGesture(cardRef, armed, { select: onSelect, drag: selecting && !selected ? undefined : onDragStart, swipe: selecting ? undefined : onSwipe })
+  const reminder = reminderOfNote(todos, note.id)
   const pictures = note.attachments.filter((a) => a.kind !== 'audio' && a.thumb)
   const audios = note.attachments.filter((a) => a.kind === 'audio')
   const labels = noteLabels.filter((l) => note.labelIds.includes(l.id))
@@ -83,8 +138,9 @@ export function NoteCard({
 
   return (
     <div
+      ref={cardRef}
       data-note-id={note.id}
-      style={noteSurfaceStyle(note.color)}
+      style={{ touchAction: 'pan-y', WebkitTouchCallout: 'none', ...noteSurfaceStyle(note.color, note.background) }}
       className={`group relative overflow-hidden rounded-2xl ring-1 transition ${colored ? 'ring-white/[0.06]' : 'bg-surface ring-stone-200'} ${
         selected ? 'ring-2 ring-navy-600' : 'pc:hover:ring-stone-300'
       } ${dragging ? 'opacity-60 ring-2 ring-navy-500' : ''}`}
@@ -125,7 +181,7 @@ export function NoteCard({
           {note.title && <p className="pr-6 leading-snug font-semibold break-words">{note.title}</p>}
           {html && (
             <div
-              className={`rich max-h-64 overflow-hidden text-sm leading-relaxed text-stone-700 ${note.title ? 'mt-1.5' : 'pr-6'}`}
+              className={`rich max-h-64 overflow-hidden text-sm [overflow-wrap:anywhere] leading-relaxed text-stone-700 ${note.title ? 'mt-1.5' : 'pr-6'}`}
               dangerouslySetInnerHTML={{ __html: html }}
             />
           )}
@@ -148,8 +204,16 @@ export function NoteCard({
             </p>
           )}
           {empty && <p className="text-sm text-stone-400">空のメモ</p>}
-          {labels.length + linkedMaterials.length + linkedExams.length > 0 && (
+          {(reminder !== null || labels.length + linkedMaterials.length + linkedExams.length > 0) && (
             <div className="mt-3 flex flex-wrap gap-1.5">
+              {reminder && (
+                <span className={`num inline-flex max-w-full items-center gap-1 bg-black/20 px-2 py-0.5 text-[11px] text-stone-700 ${reminder.done ? 'line-through opacity-60' : ''}`}>
+                  <NoteIcon name="clock" className="h-3 w-3 shrink-0" />
+                  {relativeDay(reminder.date!, today)}
+                  {reminder.time && ` ${reminder.time}`}
+                  {reminder.repeat && <NoteIcon name="repeat" className="h-3 w-3" />}
+                </span>
+              )}
               {linkedMaterials.map((m) => (
                 <span key={m.id} className="inline-flex max-w-full items-center gap-1 rounded-full bg-black/20 px-2 py-0.5 text-[11px] text-stone-700">
                   <NoteIcon name="book" className="h-3 w-3 shrink-0" />
@@ -204,7 +268,6 @@ export function NoteCard({
           </svg>
         </button>
       )}
-      {handle}
     </div>
   )
 }

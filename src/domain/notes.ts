@@ -1,4 +1,4 @@
-import type { ChecklistItem, Note, NoteLabel } from './types.ts'
+import type { ChecklistItem, Note, NoteColor, NoteLabel } from './types.ts'
 
 // メモ（v0.8〜、Google Keep のようなメモ）の並べ方・絞り込み・変換。画面と保存処理は入れない。
 
@@ -44,10 +44,46 @@ export function matchesQuery(note: Note, query: string, labels: NoteLabel[]): bo
   return words.every((w) => haystack.includes(w))
 }
 
-/** ラベル・検索の言葉で絞り込む */
-export function filterNotes(notes: Note[], options: { labelId?: string | null; query?: string; labels: NoteLabel[] }): Note[] {
-  const { labelId, query = '', labels } = options
-  return notes.filter((n) => (!labelId || n.labelIds.includes(labelId)) && matchesQuery(n, query, labels))
+/** 絞り込める種類（v0.16〜、Keep の検索の「種類」と、上のチップ） */
+export type NoteType = 'checklist' | 'image' | 'drawing' | 'audio' | 'url' | 'reminder'
+
+export const NOTE_TYPE_LABEL: Record<NoteType, string> = {
+  checklist: 'リスト',
+  image: '画像',
+  drawing: '手書き',
+  audio: '録音',
+  url: 'URL',
+  reminder: 'リマインダー',
+}
+
+/** 本文・項目に書かれた URL（重なりは除く） */
+export function urlsOf(note: Pick<Note, 'title' | 'text' | 'items'>): string[] {
+  const text = [note.title, note.text, ...note.items.map((i) => i.text)].join('\n')
+  const found = text.match(/https?:\/\/[^\s<>"'「」（）、。]+/g) ?? []
+  return [...new Set(found.map((u) => u.replace(/[).,;:!?]+$/, '')))]
+}
+
+export function isNoteOfType(note: Note, type: NoteType, reminderNoteIds: ReadonlySet<string>): boolean {
+  if (type === 'checklist') return note.kind === 'checklist'
+  if (type === 'url') return urlsOf(note).length > 0
+  if (type === 'reminder') return reminderNoteIds.has(note.id)
+  return note.attachments.some((a) => a.kind === type)
+}
+
+/** ラベル・検索の言葉・種類・色・直した時期で絞り込む */
+export function filterNotes(
+  notes: Note[],
+  options: { labelId?: string | null; query?: string; labels: NoteLabel[]; type?: NoteType | null; color?: NoteColor | null; since?: number | null; reminderNoteIds?: ReadonlySet<string> },
+): Note[] {
+  const { labelId, query = '', labels, type, color, since, reminderNoteIds = new Set<string>() } = options
+  return notes.filter(
+    (n) =>
+      (!labelId || n.labelIds.includes(labelId)) &&
+      (!type || isNoteOfType(n, type, reminderNoteIds)) &&
+      (!color || n.color === color) &&
+      (!since || n.updatedAt >= since) &&
+      matchesQuery(n, query, labels),
+  )
 }
 
 /** ピン留めとそれ以外に分ける（Keep と同じく、ピン留めを上にまとめる） */
