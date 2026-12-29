@@ -7,6 +7,7 @@ import {
   NOTE_COLORS,
   EVENT_COLORS,
   type AttachmentSummary,
+  type CalendarColors,
   type CalendarEvent,
   type CalendarInfo,
   type ChecklistItem,
@@ -337,6 +338,16 @@ export function todoData(patch: Partial<Todo>): DocumentData {
 
 const COLOR_VALUES = new Set<EventColor>(EVENT_COLORS.map((c) => c.value))
 const eventColor = (v: unknown): EventColor | null => (COLOR_VALUES.has(v as EventColor) ? (v as EventColor) : null)
+
+/** 知らない色や壊れた値は捨てる */
+function colorMap(v: unknown): Record<string, EventColor> {
+  if (!v || typeof v !== 'object') return {}
+  return Object.fromEntries(Object.entries(v).flatMap(([k, c]) => (eventColor(c) ? [[k, eventColor(c)!]] : [])))
+}
+
+export function toCalendarColors(d: DocumentData | undefined): CalendarColors {
+  return { layers: colorMap(d?.layers), google: colorMap(d?.google), lists: colorMap(d?.lists) }
+}
 
 export function toCalendar(id: string, d: DocumentData): CalendarInfo {
   const createdAt = millis(d.createdAt) ?? 0

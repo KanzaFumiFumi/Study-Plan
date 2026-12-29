@@ -13,6 +13,7 @@ import type { ChangeSet } from '../domain/changeset.ts'
 import {
   hasUnits,
   type AttachmentKind,
+  type CalendarColors,
   type CalendarInfo,
   type Exam,
   type GoogleCalendarCache,
@@ -35,6 +36,7 @@ import {
   noteLabelDoc,
   noteLabelsCol,
   notesCol,
+  calendarColorsDoc,
   calendarDoc,
   calendarsCol,
   eventDoc,
@@ -302,6 +304,13 @@ export function saveCalendar(uid: string, calendar: CalendarInfo): void {
   w.commit()
 }
 
+/** 種類・Google のカレンダー・ToDo のリストの色を保存する（v0.17〜。カレンダーIDに「.」が入るので、一部の更新ではなく丸ごと） */
+export function saveCalendarColors(uid: string, colors: CalendarColors): void {
+  const w = new Writer()
+  w.set(calendarColorsDoc(uid), { ...colors })
+  w.commit()
+}
+
 /** カレンダーを、中の予定ごと消す */
 export function deleteCalendar(uid: string, calendarId: string, eventIds: string[]): void {
   const w = new Writer()
@@ -369,8 +378,8 @@ export async function resetAllData(uid: string): Promise<number> {
     ...events.docs.map((d) => d.ref),
     ...calendars.docs.map((d) => d.ref),
   ]
-  // 設定と Google カレンダーの写しは1つずつのドキュメント（なくても消してよい）。件数には数えない
-  const singles = [settingsDoc(uid), googleCalendarDoc(uid)]
+  // 設定・カレンダーの色・Google カレンダーの写しは1つずつのドキュメント（なくても消してよい）。件数には数えない
+  const singles = [settingsDoc(uid), calendarColorsDoc(uid), googleCalendarDoc(uid)]
   refs.push(...singles)
   for (let i = 0; i < refs.length; i += 450) {
     const batch = writeBatch(db)

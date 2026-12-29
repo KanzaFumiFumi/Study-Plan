@@ -20,6 +20,7 @@ export function useCalendarItems(from: ISODate, to: ISODate, hidden: readonly st
         todos: data.todos,
         tasks: data.openTasks.filter((t) => !(t.materialId && archived.has(t.materialId))),
         taskTitle: (t) => viewTask(t, data).heading,
+        colors: data.calendarColors,
       },
       from,
       to,

@@ -413,6 +413,21 @@ export const EVENT_COLORS: { value: EventColor; label: string }[] = [
   { value: 'graphite', label: 'グラファイト' },
 ]
 
+/** 自分のカレンダーのほかに、カレンダーで色を付けられる種類（v0.17〜） */
+export type CalendarLayerKey = 'exam' | 'todo' | 'assignment' | 'cycle' | 'memorize'
+
+/**
+ * カレンダーでの色（users/{uid}/settings/calendar、v0.17〜）。選んでいないものは入れない（元の見た目のまま）。
+ * google は Google のカレンダーID、lists は ToDo のリストID ごと（リストの色がなければ layers.todo）。
+ */
+export interface CalendarColors {
+  layers: Partial<Record<CalendarLayerKey, EventColor>>
+  google: Record<string, EventColor>
+  lists: Record<string, EventColor>
+}
+
+export const NO_CALENDAR_COLORS: CalendarColors = { layers: {}, google: {}, lists: {} }
+
 /** 自分のカレンダー（users/{uid}/calendars/{id}）。「マイカレンダー」（default）と「誕生日」（birthday）は、なくてもあるものとして扱う */
 export interface CalendarInfo {
   id: string

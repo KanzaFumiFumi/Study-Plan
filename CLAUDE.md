@@ -43,6 +43,8 @@
   - 作成（`CreateSheet`）：上で「予定／タスク／試験・目標／暗記／誕生日」を選ぶ。書いたタイトルは引き継ぐ。
   - 時間割（`TimeGrid`）：ドラッグで移動（指は長押し）、PC版は下の端で長さ。繰り返しの予定は「この予定／これ以降／すべて」を選ぶ（`editEvent`・`deleteEvent`）。
   - 予定の色は Google と同じ11色＋金茶を、漆黒になじむ色合いで（`eventStyle.ts`。利用者が選ぶ中身の色）。
+  - 色の割り当て（v0.17〜、`CalendarMenu.tsx` の `ColorSheet`）：試験・目標／ToDo（リストごとにも）／課題／周回／暗記／Google のカレンダーごとに、同じ色から選べる。
+    選んでいなければ元の見た目（`CalItem.color` が null）。印（◆◇○□）は色を付けても残す。
 - リスト（v0.3〜、`ListsScreen`）：v0.14 で Google ToDo リストの配置にし、上で「ToDo」と「学習」を切り替える（部品は `screens/lists/`、骨組みは `board.tsx`）。
   スマホ版は上のタブ＋右下の「＋」、PC版は左の欄で並べるリストを選び、右に列で並べる。
   - **ToDo（v0.14〜、`TodoBoard`）**：自分で書くやること。学習のタスク（tasks）とは別のデータ（`todos`・`todoLists`）。Google ToDo リストと同じ機能：
@@ -167,6 +169,8 @@ Windows で Node / Java を winget で入れた直後は、シェルの PATH を
   - 繰り返しは未完了を1つだけ持つ。完了すると、今日以降の次の回を作る（`createdFrom` が前の回）。未完了に戻すと、作った次の回を消す。
   - 親を完了するとサブタスクも完了。変更は `TodoChanges` で返し、`invertTodoChanges` で「元に戻す」を作る。
 - `calendars/{id}` 自分のカレンダー（v0.15〜）：`name, color, order, createdAt`。「マイカレンダー」（`default`）と「誕生日」（`birthday`）は保存されていなくてもある（`visibleCalendars`）。
+- `settings/calendar` カレンダーで選んだ色（v0.17〜）：`layers{exam|todo|assignment|cycle|memorize}, google{カレンダーID}, lists{ToDo のリストID}`。
+  選んだものだけ入れる。Google のカレンダーIDに「.」が入るので丸ごと保存する。`googleCalendar/main` と別なので、同期しても色は残る。
 - `events/{id}` カレンダーの予定（v0.15〜）：`calendarId, title, startDate, endDate, startTime|null, endTime|null, location, description, color|null,
   reminders[]（何分前。終日は 0:00 から数え、当日の朝9時は −540）, busy, repeat|null, exdates[], seriesId|null, originalDate|null, createdAt, updatedAt`
   - 終わりの `00:00` はその日の 24:00（`endToSaved`・`endToForm`）。繰り返しは1つの予定のまま持ち、表示のときに展開する（`expandEvents`）。

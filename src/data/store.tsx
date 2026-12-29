@@ -7,7 +7,9 @@ import { sortMaterials } from '../domain/shelf.ts'
 import { visibleTodoLists } from '../domain/todos.ts'
 import {
   DEFAULT_SETTINGS,
+  NO_CALENDAR_COLORS,
   hasUnits,
+  type CalendarColors,
   type CalendarEvent,
   type CalendarInfo,
   type Exam,
@@ -26,6 +28,7 @@ import { useToday } from '../hooks/useToday.ts'
 import { deleteNotesForever } from './commands.ts'
 import {
   toCalendar,
+  toCalendarColors,
   toEvent,
   toExam,
   toGoogleCalendar,
@@ -41,6 +44,7 @@ import {
 } from './converters.ts'
 import { reportDataError } from './errors.ts'
 import {
+  calendarColorsDoc,
   calendarsCol,
   eventsCol,
   examsCol,
@@ -81,6 +85,8 @@ export interface DataValue {
   events: CalendarEvent[]
   /** 自分のカレンダー（並び順。「マイカレンダー」と「誕生日」は必ずある） */
   calendars: CalendarInfo[]
+  /** カレンダーの種類・Google のカレンダー・ToDo のリストに選んだ色（v0.17〜） */
+  calendarColors: CalendarColors
   /** Google カレンダーから最後に同期した予定の写し（v0.12〜）。つないでいなければ null */
   googleCalendar: GoogleCalendarCache | null
   /** サーバーに届いていない書き込みがある（オフラインなど） */
@@ -115,6 +121,7 @@ export function DataProvider({ uid, children }: { uid: string; children: ReactNo
   const [todoLists, setTodoLists] = useState<TodoList[] | null>(null)
   const [events, setEvents] = useState<CalendarEvent[] | null>(null)
   const [calendars, setCalendars] = useState<CalendarInfo[] | null>(null)
+  const [calendarColors, setCalendarColors] = useState<CalendarColors | null>(null)
   // undefined は読み込み前、null はドキュメントがない（Google カレンダーとつないでいない）
   const [googleCalendar, setGoogleCalendar] = useState<GoogleCalendarCache | null | undefined>(undefined)
   const today = useToday()
@@ -217,6 +224,15 @@ export function DataProvider({ uid, children }: { uid: string; children: ReactNo
         reportDataError,
       ),
       onSnapshot(
+        calendarColorsDoc(uid),
+        opts,
+        (snap) => {
+          setCalendarColors(toCalendarColors(snap.data()))
+          trackPending('calendarColors', snap.metadata)
+        },
+        reportDataError,
+      ),
+      onSnapshot(
         googleCalendarDoc(uid),
         opts,
         (snap) => {
@@ -295,6 +311,7 @@ export function DataProvider({ uid, children }: { uid: string; children: ReactNo
     !!todoLists &&
     !!events &&
     !!calendars &&
+    !!calendarColors &&
     googleCalendar !== undefined &&
     materials.every((m) =>
       m.kind === 'memorize' ? rangesByMaterial[m.id] !== undefined : unitsByMaterial[m.id] !== undefined,
@@ -321,6 +338,7 @@ export function DataProvider({ uid, children }: { uid: string; children: ReactNo
       todoLists: visibleTodoLists(todoLists ?? []),
       events: events ?? [],
       calendars: visibleCalendars(calendars ?? []),
+      calendarColors: calendarColors ?? NO_CALENDAR_COLORS,
       googleCalendar: googleCalendar ?? null,
       hasPendingWrites: Object.values(pending).some(Boolean),
     }
@@ -340,6 +358,7 @@ export function DataProvider({ uid, children }: { uid: string; children: ReactNo
     todoLists,
     events,
     calendars,
+    calendarColors,
     googleCalendar,
     pending,
   ])

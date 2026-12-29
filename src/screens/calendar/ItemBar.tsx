@@ -5,6 +5,7 @@ import { EVENT_COLOR_HEX } from './eventStyle.ts'
 
 // カレンダーに出す帯・行（v0.15〜）。種類は形で見分ける：
 // 試験・目標＝金の帯に ◆、予定＝選んだ色の帯（PC版の時刻つきは点）、Google＝枠だけに ◇、ToDo＝丸、学習・暗記＝四角。
+// 予定のほかも、メニューで色を選ぶとその色の帯になる（v0.17〜）。印（◆◇○□）はそのままなので、同じ色にしても見分けられる。
 
 /** 帯の前につける印 */
 export function Mark({ item }: { item: CalItem }) {
@@ -17,8 +18,13 @@ export function Mark({ item }: { item: CalItem }) {
 
 /** 帯の色（面と文字） */
 export function barStyle(item: CalItem): { className: string; style?: { backgroundColor: string } } {
-  if (item.kind === 'exam') return { className: 'bg-navy-400 font-semibold text-paper' }
-  if (item.kind === 'event') return { className: 'text-ink', style: { backgroundColor: EVENT_COLOR_HEX[item.color].bg } }
+  if (item.kind === 'exam' && (item.color === null || item.color === 'gold')) return { className: 'bg-navy-400 font-semibold text-paper' }
+  if (item.color) {
+    return {
+      className: `text-ink ${item.kind === 'exam' ? 'font-semibold' : ''} ${item.done ? 'line-through opacity-60' : ''}`,
+      style: { backgroundColor: EVENT_COLOR_HEX[item.color].bg },
+    }
+  }
   if (item.kind === 'google') return { className: 'text-stone-700 ring-1 ring-inset ring-stone-300' }
   return { className: `bg-stone-100 text-stone-700 ${item.done ? 'line-through opacity-60' : ''}` }
 }
@@ -29,7 +35,13 @@ export function ItemBar({ item, dotted = false, before = false, after = false, p
   if (dotted && item.startTime !== null && item.startDate === item.endDate && item.kind !== 'exam') {
     return (
       <span className={`num flex h-full items-center gap-1 truncate px-1 text-[11.5px] leading-none text-stone-700 ${item.done ? 'line-through' : ''} ${fade}`}>
-        {item.kind === 'event' ? <span className="h-2 w-2 shrink-0 rounded-full is-circle" style={{ backgroundColor: EVENT_COLOR_HEX[item.color].dot }} aria-hidden /> : <Mark item={item} />}
+        {item.kind === 'event' && item.color ? (
+          <span className="h-2 w-2 shrink-0 rounded-full is-circle" style={{ backgroundColor: EVENT_COLOR_HEX[item.color].dot }} aria-hidden />
+        ) : (
+          <span className="shrink-0" style={{ color: item.color ? EVENT_COLOR_HEX[item.color].dot : undefined }}>
+            <Mark item={item} />
+          </span>
+        )}
         <span className="shrink-0 text-stone-500">{item.startTime}</span>
         <span className="truncate">{item.title}</span>
       </span>

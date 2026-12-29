@@ -1,6 +1,7 @@
 import { Timestamp, getDoc, getDocs, type DocumentData } from 'firebase/firestore'
 import {
   attachmentsCol,
+  calendarColorsDoc,
   calendarsCol,
   eventsCol,
   examsCol,
@@ -30,7 +31,7 @@ function plain(value: unknown): unknown {
  * オフラインのときはキャッシュにある分を書き出す。
  */
 export async function collectAllData(uid: string): Promise<Record<string, unknown>> {
-  const [materialsSnap, examsSnap, tasksSnap, settingsSnap, notesSnap, labelsSnap, todosSnap, todoListsSnap, eventsSnap, calendarsSnap] = await Promise.all([
+  const [materialsSnap, examsSnap, tasksSnap, settingsSnap, notesSnap, labelsSnap, todosSnap, todoListsSnap, eventsSnap, calendarsSnap, colorsSnap] = await Promise.all([
     getDocs(materialsCol(uid)),
     getDocs(examsCol(uid)),
     getDocs(tasksCol(uid)),
@@ -41,6 +42,7 @@ export async function collectAllData(uid: string): Promise<Record<string, unknow
     getDocs(todoListsCol(uid)),
     getDocs(eventsCol(uid)),
     getDocs(calendarsCol(uid)),
+    getDoc(calendarColorsDoc(uid)),
   ])
   const notes = await Promise.all(
     notesSnap.docs.map(async (n) => {
@@ -78,6 +80,7 @@ export async function collectAllData(uid: string): Promise<Record<string, unknow
     todos: todosSnap.docs.map((d) => ({ id: d.id, ...(plain(d.data()) as object) })),
     todoLists: todoListsSnap.docs.map((d) => ({ id: d.id, ...(plain(d.data()) as object) })),
     events: eventsSnap.docs.map((d) => ({ id: d.id, ...(plain(d.data()) as object) })),
+    calendarColors: colorsSnap.exists() ? plain(colorsSnap.data()) : null,
     calendars: calendarsSnap.docs.map((d) => ({ id: d.id, ...(plain(d.data()) as object) })),
   }
 }

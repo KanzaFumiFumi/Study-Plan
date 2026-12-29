@@ -183,7 +183,7 @@ export function EventDetailSheet({ event, item, onEdit, onClose }: { event: Cale
         }
       >
         <div className="flex items-start gap-4 pb-2">
-          <span className="mt-2 h-4 w-4 shrink-0" style={{ backgroundColor: EVENT_COLOR_HEX[item.color].dot }} aria-hidden />
+          <span className="mt-2 h-4 w-4 shrink-0" style={{ backgroundColor: EVENT_COLOR_HEX[item.color ?? 'gold'].dot }} aria-hidden />
           <div className="min-w-0">
             <h3 className="text-xl leading-snug font-semibold break-words">{item.title}</h3>
             <p className="num mt-1 text-sm text-stone-600">{dateRangeText(item)}</p>

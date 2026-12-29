@@ -175,7 +175,7 @@ export function TimeGrid({
   const movable = (box: TimeBox) => (box.item.kind === 'event' && box.item.startDate === box.item.endDate) || (box.item.kind === 'todo' && !box.item.done)
 
   const boxClass = (item: CalItem) =>
-    item.kind === 'event' ? 'text-ink' : item.kind === 'google' ? 'bg-surface text-stone-700 ring-1 ring-inset ring-stone-300' : `bg-stone-100 text-stone-800 ring-1 ring-inset ring-stone-300 ${item.done ? 'line-through opacity-60' : ''}`
+    item.color ? `text-ink ${item.done ? 'line-through opacity-60' : ''}` : item.kind === 'google' ? 'bg-surface text-stone-700 ring-1 ring-inset ring-stone-300' : `bg-stone-100 text-stone-800 ring-1 ring-inset ring-stone-300 ${item.done ? 'line-through opacity-60' : ''}`
 
   return (
     <section aria-label={single ? `${formatMonthDay(dates[0])}の時間割` : `${formatMonthDay(dates[0])}〜${formatMonthDay(dates[dates.length - 1])}の時間割`} className="flex h-full flex-col bg-surface ring-1 ring-stone-200">
@@ -264,7 +264,7 @@ export function TimeGrid({
                         height: ((box.end - box.start) / 60) * hourH - 2,
                         left: `calc(${(box.col / box.cols) * 100}% + 1px)`,
                         width: `calc(${100 / box.cols}% - ${box.col === box.cols - 1 ? 4 : 2}px)`,
-                        backgroundColor: box.item.kind === 'event' ? EVENT_COLOR_HEX[box.item.color].bg : undefined,
+                        backgroundColor: box.item.color ? EVENT_COLOR_HEX[box.item.color].bg : undefined,
                         WebkitTouchCallout: 'none',
                       }}
                       onClick={(e) => e.stopPropagation()}
@@ -284,7 +284,7 @@ export function TimeGrid({
                 {drag && drag.moved !== false && drag.col === col && (
                   <div
                     className="pointer-events-none absolute inset-x-0.5 z-10 overflow-hidden px-1.5 py-0.5 text-xs text-ink ring-1 ring-navy-600"
-                    style={{ top: (drag.start / 60) * hourH, height: ((drag.end - drag.start) / 60) * hourH, backgroundColor: drag.box?.item.kind === 'event' ? EVENT_COLOR_HEX[drag.box.item.color].bg : '#2b2416' }}
+                    style={{ top: (drag.start / 60) * hourH, height: ((drag.end - drag.start) / 60) * hourH, backgroundColor: drag.box?.item.color ? EVENT_COLOR_HEX[drag.box.item.color].bg : '#2b2416' }}
                   >
                     <span className="block truncate font-medium">{drag.box?.item.title ?? '（タイトルなし）'}</span>
                     <span className="num block text-[10.5px]">

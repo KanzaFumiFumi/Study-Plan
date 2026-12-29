@@ -64,8 +64,20 @@ export function Switch({ checked, label, onChange }: { checked: boolean; label: 
   )
 }
 
-/** 色を選ぶ丸の列。allowDefault なら「カレンダーの色」も選べる */
-export function ColorDots({ value, fallback, allowDefault = false, onChange }: { value: EventColor | null; fallback?: EventColor; allowDefault?: boolean; onChange: (color: EventColor | null) => void }) {
+/** 色を選ぶ丸の列。allowDefault なら「カレンダーの色」など、選ばないとき（null）も選べる。fallback はそのときの色 */
+export function ColorDots({
+  value,
+  fallback,
+  allowDefault = false,
+  defaultLabel = 'カレンダーの色',
+  onChange,
+}: {
+  value: EventColor | null
+  fallback?: EventColor
+  allowDefault?: boolean
+  defaultLabel?: string
+  onChange: (color: EventColor | null) => void
+}) {
   return (
     <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="色">
       {allowDefault && fallback && (
@@ -77,7 +89,7 @@ export function ColorDots({ value, fallback, allowDefault = false, onChange }: {
           className={`flex h-8 items-center gap-2 px-2.5 text-xs ring-1 ${value === null ? 'text-ink ring-navy-600' : 'text-stone-600 ring-stone-300'}`}
         >
           <span className="h-3 w-3 rounded-full is-circle" style={{ backgroundColor: EVENT_COLOR_HEX[fallback].dot }} />
-          カレンダーの色
+          {defaultLabel}
         </button>
       )}
       {EVENT_COLORS.map((c) => (

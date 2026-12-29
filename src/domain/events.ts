@@ -1,6 +1,18 @@
 import { addDays, daysBetween, jstMs, maxDate, minDate } from './date.ts'
 import { occurrencesBetween, sameRepeat } from './repeat.ts'
-import type { CalendarEvent, CalendarInfo, EventColor, Exam, GoogleEvent, ISODate, Task, Todo } from './types.ts'
+import {
+  NO_CALENDAR_COLORS,
+  type CalendarColors,
+  type CalendarEvent,
+  type CalendarInfo,
+  type CalendarLayerKey,
+  type EventColor,
+  type Exam,
+  type GoogleEvent,
+  type ISODate,
+  type Task,
+  type Todo,
+} from './types.ts'
 
 // カレンダーの予定（v0.15〜）：繰り返しの展開、1回だけ・これ以降・すべての編集、月・週・日のマス目に並べる計算。
 
@@ -168,7 +180,8 @@ export interface CalItem {
   /** 終日なら null */
   startTime: string | null
   endTime: string | null
-  color: EventColor
+  /** 選んだ色。null なら種類ごとの元の見た目（予定はいつも色がある） */
+  color: EventColor | null
   done: boolean
   /** 元のデータのID。予定の回は startDate とあわせて決まる */
   refId: string
@@ -177,9 +190,9 @@ export interface CalItem {
 }
 
 /** 左のメニューで出し分ける種類（自分のカレンダーは `cal:ID`） */
-export type CalLayer = 'exam' | 'todo' | 'assignment' | 'cycle' | 'memorize' | `cal:${string}`
+export type CalLayer = CalendarLayerKey | `cal:${string}`
 
-export const layerOfTask = (task: Task): CalLayer => (task.type === 'memorize' ? 'memorize' : task.type === 'assignment' ? 'assignment' : 'cycle')
+export const layerOfTask = (task: Task): CalendarLayerKey => (task.type === 'memorize' ? 'memorize' : task.type === 'assignment' ? 'assignment' : 'cycle')
 
 export interface CalSources {
   exams: Exam[]
@@ -192,17 +205,20 @@ export interface CalSources {
   tasks: Task[]
   /** 学習タスクの名前 */
   taskTitle: (task: Task) => string
+  /** 種類・Google のカレンダー・ToDo のリストごとに選んだ色（v0.17〜） */
+  colors?: CalendarColors
 }
 
 /** from〜to にかかるものを集める。hidden は左のメニューで外した種類 */
 export function calendarItems(src: CalSources, from: ISODate, to: ISODate, hidden: ReadonlySet<string> = new Set()): CalItem[] {
   const items: CalItem[] = []
   const within = (start: ISODate, end: ISODate) => start <= to && end >= from
-  const base = { startTime: null, endTime: null, color: 'gold' as EventColor, done: false, text: '' }
+  const picked = src.colors ?? NO_CALENDAR_COLORS
+  const base = { startTime: null, endTime: null, color: null as EventColor | null, done: false, text: '' }
 
   if (!hidden.has('exam')) {
     for (const e of src.exams) {
-      if (within(e.date, e.date)) items.push({ ...base, key: `exam-${e.id}`, kind: 'exam', title: e.name, startDate: e.date, endDate: e.date, refId: e.id, text: e.category })
+      if (within(e.date, e.date)) items.push({ ...base, key: `exam-${e.id}`, kind: 'exam', title: e.name, startDate: e.date, endDate: e.date, color: picked.layers.exam ?? null, refId: e.id, text: e.category })
     }
   }
   const colors = new Map(src.calendars.map((c) => [c.id, c.color]))
@@ -224,14 +240,15 @@ export function calendarItems(src: CalSources, from: ISODate, to: ISODate, hidde
   }
   for (const g of src.google) {
     if (within(g.startDate, g.endDate)) {
-      items.push({ ...base, key: `google-${g.calendarId}-${g.id}`, kind: 'google', title: g.title, startDate: g.startDate, endDate: g.endDate, startTime: g.startTime, endTime: g.endTime, color: 'graphite', refId: g.id })
+      items.push({ ...base, key: `google-${g.calendarId}-${g.id}`, kind: 'google', title: g.title, startDate: g.startDate, endDate: g.endDate, startTime: g.startTime, endTime: g.endTime, color: picked.google[g.calendarId] ?? null, refId: g.id })
     }
   }
   if (!hidden.has('todo')) {
     for (const t of src.todos) {
       if (!t.date) continue
+      const color = picked.lists[t.listId] ?? picked.layers.todo ?? null
       const push = (date: ISODate) =>
-        items.push({ ...base, key: `todo-${t.id}-${date}`, kind: 'todo', title: t.title || '（タイトルなし）', startDate: date, endDate: date, startTime: t.time, color: 'peacock', done: t.done, refId: t.id, text: t.details })
+        items.push({ ...base, key: `todo-${t.id}-${date}`, kind: 'todo', title: t.title || '（タイトルなし）', startDate: date, endDate: date, startTime: t.time, color, done: t.done, refId: t.id, text: t.details })
       if (within(t.date, t.date)) push(t.date)
       // 繰り返す ToDo は、これからの回も出す（まだ作られていない回なので、押すと今の回が開く）
       if (t.repeat && !t.done && t.date < to) for (const d of occurrencesBetween(t.repeatStart ?? t.date, t.repeat, maxDate(from, addDays(t.date, 1)), to)) push(d)
@@ -239,9 +256,15 @@ export function calendarItems(src: CalSources, from: ISODate, to: ISODate, hidde
   }
   for (const t of src.tasks) {
     if (hidden.has(layerOfTask(t)) || !within(t.dueDate, t.dueDate)) continue
-    items.push({ ...base, key: `task-${t.id}`, kind: t.type === 'memorize' ? 'memorize' : 'task', title: src.taskTitle(t), startDate: t.dueDate, endDate: t.dueDate, color: 'graphite', refId: t.id })
+    items.push({ ...base, key: `task-${t.id}`, kind: t.type === 'memorize' ? 'memorize' : 'task', title: src.taskTitle(t), startDate: t.dueDate, endDate: t.dueDate, color: picked.layers[layerOfTask(t)] ?? null, refId: t.id })
   }
   return items
+}
+
+/** 色を選び直した形（null なら元の見た目に戻す） */
+export function setCalendarColor(colors: CalendarColors, group: keyof CalendarColors, key: string, color: EventColor | null): CalendarColors {
+  const { [key]: _old, ...rest } = colors[group] as Record<string, EventColor>
+  return { ...colors, [group]: color ? { ...rest, [key]: color } : rest }
 }
 
 const KIND_RANK: Record<CalKind, number> = { exam: 0, event: 1, google: 2, todo: 3, task: 4, memorize: 5 }

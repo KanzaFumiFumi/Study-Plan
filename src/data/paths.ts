@@ -20,6 +20,8 @@ export const tasksCol = (uid: string) => collection(db, 'users', uid, 'tasks')
 export const taskDoc = (uid: string, taskId: string) => doc(db, 'users', uid, 'tasks', taskId)
 
 export const settingsDoc = (uid: string) => doc(db, 'users', uid, 'settings', 'main')
+/** カレンダーで選んだ色（v0.17〜） */
+export const calendarColorsDoc = (uid: string) => doc(db, 'users', uid, 'settings', 'calendar')
 
 // メモ（v0.8〜）
 export const notesCol = (uid: string) => collection(db, 'users', uid, 'notes')
