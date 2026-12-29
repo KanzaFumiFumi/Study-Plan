@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Sheet } from '../../components/Sheet.tsx'
 import { PlusIcon } from '../../components/ui.tsx'
 
-export type AddAction = 'first' | 'assignment' | 'redo' | 'event' | 'memorize'
+export type AddAction = 'first' | 'assignment' | 'redo' | 'event' | 'memorize' | 'todo'
 
 const ITEMS: { key: AddAction; label: string; hint: string; icon: string }[] = [
   // 開いた本
@@ -15,6 +15,8 @@ const ITEMS: { key: AddAction; label: string; hint: string; icon: string }[] = [
   { key: 'event', label: '予定', hint: '試験・大会・旅行', icon: 'M6 21V4m0 0h11l-2 4 2 4H6' },
   // カード
   { key: 'memorize', label: '暗記の割り当て', hint: '日付を選んで範囲を入れる', icon: 'M4 7.5h12.5v11H4zM7.5 7.5V5h12.5v11h-3.5' },
+  // 丸にチェック（v0.14〜）
+  { key: 'todo', label: 'ToDo', hint: '勉強以外のやること', icon: 'M12 20.5a8.5 8.5 0 1 0 0-17 8.5 8.5 0 0 0 0 17ZM8 12.5l2.8 2.8L16 9.5' },
 ]
 
 /**
@@ -37,7 +39,7 @@ export function AddMenu({ onPick }: { onPick: (action: AddAction) => void }) {
         <Sheet title="追加" onClose={() => setOpen(false)}>
           <ul className="grid grid-cols-2 gap-2.5">
             {ITEMS.map((item, i) => (
-              <li key={item.key} className={i === ITEMS.length - 1 ? 'col-span-2' : ''}>
+              <li key={item.key} className={i === ITEMS.length - 1 && i % 2 === 0 ? 'col-span-2' : ''}>
                 <button
                   type="button"
                   onClick={() => {

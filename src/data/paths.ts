@@ -30,5 +30,11 @@ export const attachmentDoc = (uid: string, noteId: string, attachmentId: string)
 export const noteLabelsCol = (uid: string) => collection(db, 'users', uid, 'noteLabels')
 export const noteLabelDoc = (uid: string, labelId: string) => doc(db, 'users', uid, 'noteLabels', labelId)
 
+// ToDo（v0.14〜）
+export const todosCol = (uid: string) => collection(db, 'users', uid, 'todos')
+export const todoDoc = (uid: string, todoId: string) => doc(db, 'users', uid, 'todos', todoId)
+export const todoListsCol = (uid: string) => collection(db, 'users', uid, 'todoLists')
+export const todoListDoc = (uid: string, listId: string) => doc(db, 'users', uid, 'todoLists', listId)
+
 // Google カレンダーから読み込んだ予定の写し（v0.12〜）
 export const googleCalendarDoc = (uid: string) => doc(db, 'users', uid, 'googleCalendar', 'main')

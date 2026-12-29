@@ -212,7 +212,7 @@ function ExportRow() {
       <span className="min-w-0 flex-1">
         <span className="block text-sm font-semibold">{busy ? '書き出し中…' : '全データを JSON で書き出す'}</span>
         <span className="mt-0.5 block text-xs leading-relaxed text-stone-500">
-          教材・単元・範囲・予定・タスク（完了済みを含む）・設定をすべて1つのファイルに
+          教材・単元・範囲・予定・タスク（完了済みを含む）・ToDo・メモ・設定をすべて1つのファイルに
         </span>
       </span>
       <Chevron direction="right" className="h-4 w-4 text-stone-400" />
@@ -275,7 +275,7 @@ const RESET_WORD = 'リセット'
 function ResetGroup() {
   const [open, setOpen] = useState(false)
   return (
-    <Group title="リセット" note="教材・予定・タスク・メモ・設定をすべて消して、使い始めの状態に戻します。元に戻せません。">
+    <Group title="リセット" note="教材・予定・タスク・ToDo・メモ・設定をすべて消して、使い始めの状態に戻します。元に戻せません。">
       <button
         type="button"
         onClick={() => setOpen(true)}
@@ -294,7 +294,7 @@ function ResetGroup() {
  * 消し残しがないようサーバーの一覧を読んで消すので、インターネットにつながっているときだけ実行できる。
  */
 function ResetSheet({ onClose }: { onClose: () => void }) {
-  const { uid, materials, exams, openTasks, notes, googleCalendar } = useData()
+  const { uid, materials, exams, openTasks, notes, todos, googleCalendar } = useData()
   const toast = useToast()
   const exporter = useExportJson()
   const [word, setWord] = useState('')
@@ -337,6 +337,7 @@ function ResetSheet({ onClose }: { onClose: () => void }) {
             <li>予定 {exams.length}件</li>
             <li>タスク すべて（未完了 {openTasks.length}件と、完了済み・アーカイブ）</li>
             <li>メモ {notes.length}件（ラベル・画像・手書き・録音を含む）</li>
+            <li>ToDo {todos.length}件（完了済みと、リストを含む）</li>
             <li>設定（初期値に戻ります）</li>
             {googleCalendar && <li>Google カレンダーから読み込んだ予定（Google カレンダーの予定は消えません）</li>}
           </ul>

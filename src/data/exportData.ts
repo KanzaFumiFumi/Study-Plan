@@ -1,5 +1,17 @@
 import { Timestamp, getDoc, getDocs, type DocumentData } from 'firebase/firestore'
-import { attachmentsCol, examsCol, materialsCol, noteLabelsCol, notesCol, rangesCol, settingsDoc, tasksCol, unitsCol } from './paths.ts'
+import {
+  attachmentsCol,
+  examsCol,
+  materialsCol,
+  noteLabelsCol,
+  notesCol,
+  rangesCol,
+  settingsDoc,
+  tasksCol,
+  todoListsCol,
+  todosCol,
+  unitsCol,
+} from './paths.ts'
 
 /** Timestamp を ISO 文字列に変換しながら、ドキュメントを JSON にできる形にする */
 function plain(value: unknown): unknown {
@@ -12,17 +24,19 @@ function plain(value: unknown): unknown {
 }
 
 /**
- * 全データ（教材・単元・範囲・予定・完了済みを含む全タスク・メモ〈添付も〉・メモのラベル・設定）を1つのオブジェクトにまとめる（バックアップ用）。
+ * 全データ（教材・単元・範囲・予定・完了済みを含む全タスク・メモ〈添付も〉・メモのラベル・ToDo とそのリスト・設定）を1つのオブジェクトにまとめる（バックアップ用）。
  * オフラインのときはキャッシュにある分を書き出す。
  */
 export async function collectAllData(uid: string): Promise<Record<string, unknown>> {
-  const [materialsSnap, examsSnap, tasksSnap, settingsSnap, notesSnap, labelsSnap] = await Promise.all([
+  const [materialsSnap, examsSnap, tasksSnap, settingsSnap, notesSnap, labelsSnap, todosSnap, todoListsSnap] = await Promise.all([
     getDocs(materialsCol(uid)),
     getDocs(examsCol(uid)),
     getDocs(tasksCol(uid)),
     getDoc(settingsDoc(uid)),
     getDocs(notesCol(uid)),
     getDocs(noteLabelsCol(uid)),
+    getDocs(todosCol(uid)),
+    getDocs(todoListsCol(uid)),
   ])
   const notes = await Promise.all(
     notesSnap.docs.map(async (n) => {
@@ -57,6 +71,8 @@ export async function collectAllData(uid: string): Promise<Record<string, unknow
     tasks: tasksSnap.docs.map((d) => ({ id: d.id, ...(plain(d.data()) as object) })),
     notes,
     noteLabels: labelsSnap.docs.map((d) => ({ id: d.id, ...(plain(d.data()) as object) })),
+    todos: todosSnap.docs.map((d) => ({ id: d.id, ...(plain(d.data()) as object) })),
+    todoLists: todoListsSnap.docs.map((d) => ({ id: d.id, ...(plain(d.data()) as object) })),
   }
 }
 

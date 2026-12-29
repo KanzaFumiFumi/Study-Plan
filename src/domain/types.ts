@@ -301,3 +301,63 @@ export interface GoogleCalendarCache {
   /** 保存の上限に収まらず、遠い先の予定を省いた */
   truncated: boolean
 }
+
+// ---- 繰り返し（v0.14〜、ToDo と予定で共通。Google カレンダーの「カスタムの繰り返し」と同じ項目） ----
+
+export type RepeatFreq = 'day' | 'week' | 'month' | 'year'
+
+export type RepeatEnd = { type: 'never' } | { type: 'until'; date: ISODate } | { type: 'count'; count: number }
+
+export interface RepeatRule {
+  freq: RepeatFreq
+  /** 何日・週・か月・年ごとか（1以上） */
+  interval: number
+  /** 週ごとのときの曜日（0=日 〜 6=土）。それ以外では空 */
+  weekdays: number[]
+  /** 月ごとのとき：day は同じ日にち、nth は第N曜日、last は最後の曜日（始まりの日から決める） */
+  monthly: 'day' | 'nth' | 'last'
+  end: RepeatEnd
+}
+
+// ---- ToDo（v0.14〜、Google ToDo リストと同じ使い方。学習のタスク Task とは別） ----
+
+/** リストの中の並べ方 */
+export type TodoSort = 'manual' | 'date' | 'deadline' | 'starred' | 'title'
+
+/** ToDo のリスト（users/{uid}/todoLists/{id}）。「マイタスク」（id は default）は、なくてもあるものとして扱う */
+export interface TodoList {
+  id: string
+  name: string
+  order: number
+  sort: TodoSort
+  createdAt: number
+}
+
+/** ToDo（users/{uid}/todos/{id}） */
+export interface Todo {
+  id: string
+  listId: string
+  /** サブタスクなら親の ToDo（入れ子は1段だけ） */
+  parentId: string | null
+  title: string
+  details: string
+  /** やる日。時刻は date があるときだけ */
+  date: ISODate | null
+  /** `HH:mm`。終日なら null */
+  time: string | null
+  /** 期限（締切）。やる日とは別に決められる */
+  deadline: ISODate | null
+  repeat: RepeatRule | null
+  /** 繰り返しの始まりの日（間隔や「第N曜日」を数える元） */
+  repeatStart: ISODate | null
+  starred: boolean
+  starredAt: number | null
+  done: boolean
+  completedAt: number | null
+  /** 繰り返しで自動に作ったとき、その前の回の ToDo */
+  createdFrom: string | null
+  /** 小さいほど上 */
+  order: number
+  createdAt: number
+  updatedAt: number
+}

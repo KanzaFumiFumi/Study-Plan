@@ -3,6 +3,7 @@ import { Timestamp, onSnapshot, query, where, type SnapshotMetadata } from 'fire
 import { jstStartOfDayMs } from '../domain/date.ts'
 import { expiredTrash, sortLabels } from '../domain/notes.ts'
 import { sortMaterials } from '../domain/shelf.ts'
+import { visibleTodoLists } from '../domain/todos.ts'
 import {
   DEFAULT_SETTINGS,
   hasUnits,
@@ -14,11 +15,25 @@ import {
   type Range,
   type Settings,
   type Task,
+  type Todo,
+  type TodoList,
   type Unit,
 } from '../domain/types.ts'
 import { useToday } from '../hooks/useToday.ts'
 import { deleteNotesForever } from './commands.ts'
-import { toExam, toGoogleCalendar, toMaterial, toNote, toNoteLabel, toRange, toSettings, toTask, toUnit } from './converters.ts'
+import {
+  toExam,
+  toGoogleCalendar,
+  toMaterial,
+  toNote,
+  toNoteLabel,
+  toRange,
+  toSettings,
+  toTask,
+  toTodo,
+  toTodoList,
+  toUnit,
+} from './converters.ts'
 import { reportDataError } from './errors.ts'
 import {
   examsCol,
@@ -29,6 +44,8 @@ import {
   rangesCol,
   settingsDoc,
   tasksCol,
+  todoListsCol,
+  todosCol,
   unitsCol,
 } from './paths.ts'
 
@@ -49,6 +66,10 @@ export interface DataValue {
   notes: Note[]
   /** メモのラベル（名前の順） */
   noteLabels: NoteLabel[]
+  /** ToDo（v0.14〜。完了したものも、消すまで含む） */
+  todos: Todo[]
+  /** ToDo のリスト（並び順。「マイタスク」は必ずある） */
+  todoLists: TodoList[]
   /** Google カレンダーから最後に同期した予定の写し（v0.12〜）。つないでいなければ null */
   googleCalendar: GoogleCalendarCache | null
   /** サーバーに届いていない書き込みがある（オフラインなど） */
@@ -79,6 +100,8 @@ export function DataProvider({ uid, children }: { uid: string; children: ReactNo
   const [settings, setSettings] = useState<Settings | null>(null)
   const [notes, setNotes] = useState<Note[] | null>(null)
   const [noteLabels, setNoteLabels] = useState<NoteLabel[] | null>(null)
+  const [todos, setTodos] = useState<Todo[] | null>(null)
+  const [todoLists, setTodoLists] = useState<TodoList[] | null>(null)
   // undefined は読み込み前、null はドキュメントがない（Google カレンダーとつないでいない）
   const [googleCalendar, setGoogleCalendar] = useState<GoogleCalendarCache | null | undefined>(undefined)
   const today = useToday()
@@ -141,6 +164,24 @@ export function DataProvider({ uid, children }: { uid: string; children: ReactNo
         (snap) => {
           setNoteLabels(sortLabels(snap.docs.map((d) => toNoteLabel(d.id, d.data()))))
           trackPending('noteLabels', snap.metadata)
+        },
+        reportDataError,
+      ),
+      onSnapshot(
+        todosCol(uid),
+        opts,
+        (snap) => {
+          setTodos(snap.docs.map((d) => toTodo(d.id, d.data())))
+          trackPending('todos', snap.metadata)
+        },
+        reportDataError,
+      ),
+      onSnapshot(
+        todoListsCol(uid),
+        opts,
+        (snap) => {
+          setTodoLists(snap.docs.map((d) => toTodoList(d.id, d.data())))
+          trackPending('todoLists', snap.metadata)
         },
         reportDataError,
       ),
@@ -219,6 +260,8 @@ export function DataProvider({ uid, children }: { uid: string; children: ReactNo
     !!settings &&
     !!notes &&
     !!noteLabels &&
+    !!todos &&
+    !!todoLists &&
     googleCalendar !== undefined &&
     materials.every((m) =>
       m.kind === 'memorize' ? rangesByMaterial[m.id] !== undefined : unitsByMaterial[m.id] !== undefined,
@@ -241,6 +284,8 @@ export function DataProvider({ uid, children }: { uid: string; children: ReactNo
       settings: settings ?? DEFAULT_SETTINGS,
       notes: notes ?? [],
       noteLabels: noteLabels ?? [],
+      todos: todos ?? [],
+      todoLists: visibleTodoLists(todoLists ?? []),
       googleCalendar: googleCalendar ?? null,
       hasPendingWrites: Object.values(pending).some(Boolean),
     }
@@ -256,6 +301,8 @@ export function DataProvider({ uid, children }: { uid: string; children: ReactNo
     settings,
     notes,
     noteLabels,
+    todos,
+    todoLists,
     googleCalendar,
     pending,
   ])

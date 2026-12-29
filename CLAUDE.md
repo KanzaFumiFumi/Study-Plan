@@ -38,10 +38,20 @@
 - カレンダー（v0.11〜、`CalendarScreen`）：ホームのカレンダーはそのまま残し、月全体を大きく見るタブを別に置いた。
   マスに予定（◆金茶）・タスクの名前・「暗記 N」を出す（`calendar.ts` の `calendarDays`。数え方はホームの `calendarMarks` と同じ）。
   日付を選ぶと、下（PC版で窓が広いときは右）に `DayPanel` を出す。中身はホームの `DaySheet` と同じ（`DaySheet.tsx` の `useDayDetail` を共有）。
-- リスト（v0.3〜、`ListsScreen`）：上の欄（縦スクロール）でリストを選び、下にカードを出す（`lists.ts` の `tasksByList`）。
-  リストは 提出物（課題）／周回系（一周目・二周目・三周目・四周目以降・解き直し）／暗記系（暗記）。
-  カードの四角で完了、タップはホームと同じ `CompleteSheet`、「今日やる」でホームのチェックリストに入れる。
-  完了済みはホームと同じく、チェック済みで残る（`doneTasksByList`）。
+- リスト（v0.3〜、`ListsScreen`）：v0.14 で Google ToDo リストの配置にし、上で「ToDo」と「学習」を切り替える（部品は `screens/lists/`、骨組みは `board.tsx`）。
+  スマホ版は上のタブ＋右下の「＋」、PC版は左の欄で並べるリストを選び、右に列で並べる。
+  - **ToDo（v0.14〜、`TodoBoard`）**：自分で書くやること。学習のタスク（tasks）とは別のデータ（`todos`・`todoLists`）。Google ToDo リストと同じ機能：
+    リストの追加・名前・順番・削除（「マイタスク」は消せない）、詳細、日時、繰り返し、期限、スター、サブタスク（1段）、並べ替え（指定した順序・日付・期限・スター・タイトル）、
+    完了（消すまで「完了（N 件）」に残る）、「元に戻す」。詳細（`TodoSheet`）は保存ボタンなしで自動保存。
+    ドラッグ（`useTodoDrag`）は、マウスはそのまま・指は長押し。右へずらすとサブタスク、指で右へ払うと完了。チェックは丸（`CircleCheck`）、学習は四角。
+  - **学習（`StudyBoard`）**：提出物（課題）／周回系（一周目〜四周目以降・解き直し）／暗記系（暗記）（`lists.ts` の `tasksByList`）。
+    四角で完了、タップはホームと同じ `CompleteSheet`、「今日やる」でホームのチェックリストに入れる。今日の完了済みは「完了」に残る（`doneTasksByList`）。
+  - ホームの「今日の ToDo」（`TodayTodos`）：やる日か期限が今日までのもの。ない日は欄ごと出さない。進み具合の輪は学習だけを数える。
+  - お知らせ（`ReminderCenter`、Shell）：時刻（終日は朝9時）が来た ToDo を、開いているあいだはその場で、閉じていた分は次に開いたときにまとめて出す。端末ごと。
+- **Google のアプリに寄せる方針（v0.14〜、利用者と決めたこと）**：リスト → カレンダー → メモの順に1つずつ出す。配置と操作は Google に合わせ、
+  色・明朝・直角の枠は今のまま。アイコンは自分で描く。予定はまずアプリに保存し、Google への書き込みは後で決める。
+  カレンダーの作成画面で「予定／タスク／試験・目標」を選ぶ（今の「予定」＝exams は「試験・目標」）。本物の通知は3つの画面ができてから決める。
+  日時（`DateTimeSheet`）・繰り返し（`RepeatSheet`、計算は `domain/repeat.ts`）・選ぶメニュー（`MenuSheet`）は ToDo と予定で共通に使う。
 - 本棚（v0.4〜）：周回系・暗記系（v0.10 で復習系を周回系にまとめた）。「並べ替え」で ↑↓、「教科別にまとめる」（端末ごとの好みとして localStorage）。
   暗記の範囲は周回を点で表示（`LapDots`）、タップで名前とやる日の追加・取り消し（`ItemEditSheet`）。アーカイブした教材はアーカイブの画面で見る。
 - **メモ（v0.8〜、Google Keep と同じ使い方、`NotesScreen`・部品は `screens/notes/`）**：テキスト（書式：見出し1・見出し2・太字・斜体・下線）と
@@ -110,6 +120,7 @@ Windows で Node / Java を winget で入れた直後は、シェルの PATH を
   それより前の完了済みは、アーカイブの画面を開いているあいだ（`status == done`）と JSON 書き出しのときだけ読む。
   メモ（v0.8〜）とメモのラベルはすべて購読する（添付の本体は除く。本体はメモを開いているあいだだけ `useAttachmentBodies` で読む）。
   今日提出の課題は、ホームを開いているあいだ `dueDate == 今日` で読む（`data/queries.ts`。どちらも1フィールドなので複合インデックスは不要）。
+  ToDo とそのリスト（v0.14〜）も、完了したものを含めてすべて購読する。
   Google カレンダーの写し（v0.12〜、`googleCalendar/main`）も購読する（ドキュメント1つ）。
 - Firestore の Timestamp（`createdAt`, `completedAt`）は domain 側ではミリ秒の数値で扱い、data 層で変換する。
 - Firebase の接続設定は `.env`（`VITE_FIREBASE_*`）から読む。コミットするのは `.env.example` だけ。
@@ -140,11 +151,18 @@ Windows で Node / Java を winget で入れた直後は、シェルの PATH を
     1件 1MB の上限に収まるよう、画像・手書きは JPEG に縮め（`lib/media.ts`）、録音は2分まで、添付は1メモ10個まで。メモには一覧用の小さな縮小版（thumb）だけを持つ。
   - ゴミ箱に入れて7日たったメモは、アプリを開いたときに `store.tsx` が完全に削除する（添付も）。
 - `noteLabels/{id}` メモのラベル（v0.8〜）：`name, createdAt`。消すと、メモの `labelIds` からも外す。
+- `todoLists/{id}` ToDo のリスト（v0.14〜）：`name, order, sort('manual'|'date'|'deadline'|'starred'|'title'), createdAt`
+  - 「マイタスク」は id が `default`。保存されていなくても先頭にあるものとして扱う（`visibleTodoLists`）。消したリストの ToDo はマイタスクに出す。
+- `todos/{id}` ToDo（v0.14〜）：`listId, parentId|null, title, details, date|null, time|null(HH:mm), deadline|null, repeat|null, repeatStart|null,
+  starred, starredAt|null, done, completedAt|null, createdFrom|null, order, createdAt, updatedAt`
+  - `repeat`：`freq('day'|'week'|'month'|'year'), interval, weekdays[](0=日), monthly('day'|'nth'|'last'), end{type:'never'|'until'|'count'}`。`repeatStart` から数える。
+  - 繰り返しは未完了を1つだけ持つ。完了すると、今日以降の次の回を作る（`createdFrom` が前の回）。未完了に戻すと、作った次の回を消す。
+  - 親を完了するとサブタスクも完了。変更は `TodoChanges` で返し、`invertTodoChanges` で「元に戻す」を作る。
 - `googleCalendar/main` Google カレンダーから最後に同期した予定の写し（v0.12〜）：`syncedAt, rangeStart, rangeEnd,
   calendars{id,name,primary,shown}[], events{id,calendarId,title,startDate,endDate,startTime|null,endTime|null}[], truncated`
   - 同期のたびに丸ごと置き換える。日付・時刻は日本時間（終日の予定の `endDate` はその日を含む）。ないときは「つないでいない」。
   - 1件 1MB の上限に収まるよう、遠い先の予定から省く（`fitEvents`、省いたら `truncated`）。JSON の書き出しには入れない（同期で作り直せる）。
-- リセット（v0.7〜、設定のいちばん下）：`data/commands.ts` の `resetAllData` が教材（単元・範囲も）・予定・タスク・メモ（添付も）・ラベル・設定・
+- リセット（v0.7〜、設定のいちばん下）：`data/commands.ts` の `resetAllData` が教材（単元・範囲も）・予定・タスク・メモ（添付も）・ラベル・ToDo とリスト・設定・
   Google カレンダーの写しをすべて消す。
   消し残しがないよう `getDocsFromServer` で一覧を読むので、オンラインのときだけ。確認のシートで「リセット」と入力してから実行する。
 - `settings/main` 設定：`cycleIntervalDays(7), examLeadDays(3)`（v0.6 で `memorizeIntervals` をなくした。古い値は読まない）
@@ -176,7 +194,7 @@ Windows で Node / Java を winget で入れた直後は、シェルの PATH を
   先の日のタスクは、ホームのカレンダーで日付をタップして見る（`tasksDueOn`）。タップすれば前倒しで完了できる。
 
 ## MVPの範囲外（実装しない）
-共通テストからの逆算・週ノルマ・週次照合・予備日 / 周回タスクを混ぜて解く支援 / グラフ・統計 / 通知 /
+共通テストからの逆算・週ノルマ・週次照合・予備日 / 周回タスクを混ぜて解く支援 / グラフ・統計 / 閉じているあいだの通知（v0.14〜、開いているときのお知らせだけ） /
 勉強時間・タイマー / SNS・共有 / 問題ごとの印の管理 / JSONの読み込み（復元） / バーコード登録 /
 Google カレンダーへの書き込み・自動の同期（サーバーが要る）
 （完了の取り消しは v0.5 で「チェックを外す」として追加。完了した日のうちだけ）

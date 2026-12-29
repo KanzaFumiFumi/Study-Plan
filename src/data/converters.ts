@@ -19,10 +19,14 @@ import {
   type NewTask,
   type Range,
   type RangeRef,
+  type RepeatRule,
   type Settings,
   type Task,
   type TaskResult,
   type TaskType,
+  type Todo,
+  type TodoList,
+  type TodoSort,
   type Unit,
   type UnitRef,
 } from '../domain/types.ts'
@@ -252,6 +256,72 @@ export function noteData(note: Note): DocumentData {
 
 export function toNoteLabel(id: string, d: DocumentData): NoteLabel {
   return { id, name: str(d.name), createdAt: millis(d.createdAt) ?? 0 }
+}
+
+// ---- 繰り返し・ToDo（v0.14〜） ----
+
+export function toRepeat(v: unknown): RepeatRule | null {
+  if (!v || typeof v !== 'object') return null
+  const o = v as Record<string, unknown>
+  if (o.freq !== 'day' && o.freq !== 'week' && o.freq !== 'month' && o.freq !== 'year') return null
+  const end = (o.end && typeof o.end === 'object' ? o.end : {}) as Record<string, unknown>
+  return {
+    freq: o.freq,
+    interval: Math.max(1, Math.floor(num(o.interval, 1))),
+    weekdays: Array.isArray(o.weekdays) ? o.weekdays.filter((w): w is number => Number.isInteger(w) && w >= 0 && w <= 6) : [],
+    monthly: o.monthly === 'nth' || o.monthly === 'last' ? o.monthly : 'day',
+    end:
+      end.type === 'until' && isISODate(end.date)
+        ? { type: 'until', date: end.date }
+        : end.type === 'count' && typeof end.count === 'number' && end.count >= 1
+          ? { type: 'count', count: Math.floor(end.count) }
+          : { type: 'never' },
+  }
+}
+
+const TODO_SORTS: TodoSort[] = ['manual', 'date', 'deadline', 'starred', 'title']
+
+export function toTodoList(id: string, d: DocumentData): TodoList {
+  const createdAt = millis(d.createdAt) ?? 0
+  return { id, name: str(d.name, 'リスト'), order: num(d.order, createdAt), sort: TODO_SORTS.includes(d.sort) ? d.sort : 'manual', createdAt }
+}
+
+export function todoListData({ id: _id, ...list }: TodoList): DocumentData {
+  return { ...list, createdAt: Timestamp.fromMillis(list.createdAt) }
+}
+
+export function toTodo(id: string, d: DocumentData): Todo {
+  const createdAt = millis(d.createdAt) ?? 0
+  const date = dateOrNull(d.date)
+  return {
+    id,
+    listId: str(d.listId, 'default'),
+    parentId: typeof d.parentId === 'string' ? d.parentId : null,
+    title: str(d.title),
+    details: str(d.details),
+    date,
+    time: date ? timeOrNull(d.time) : null,
+    deadline: dateOrNull(d.deadline),
+    repeat: date ? toRepeat(d.repeat) : null,
+    repeatStart: dateOrNull(d.repeatStart),
+    starred: d.starred === true,
+    starredAt: millis(d.starredAt),
+    done: d.done === true,
+    completedAt: millis(d.completedAt),
+    createdFrom: typeof d.createdFrom === 'string' ? d.createdFrom : null,
+    order: num(d.order, 0),
+    createdAt,
+    updatedAt: millis(d.updatedAt) ?? createdAt,
+  }
+}
+
+/** ToDo（一部でもよい）を保存する形にする（ミリ秒 → Timestamp、id は含めない） */
+export function todoData(patch: Partial<Todo>): DocumentData {
+  const { id: _id, ...data } = patch as DocumentData
+  for (const key of ['starredAt', 'completedAt', 'createdAt', 'updatedAt'] as const) {
+    if (typeof patch[key] === 'number') data[key] = Timestamp.fromMillis(patch[key])
+  }
+  return data
 }
 
 // ---- Google カレンダー（v0.12〜） ----

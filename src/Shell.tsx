@@ -4,6 +4,7 @@ import { DataProvider, useData } from './data/store.tsx'
 import { LayoutContext, useLayoutState } from './hooks/useLayout.ts'
 import { NavContext } from './hooks/useNav.ts'
 import { SideNav, TAB_KEYS, TabBar, type TabKey } from './components/TabBar.tsx'
+import { ReminderCenter } from './components/ReminderCenter.tsx'
 import { ToastProvider } from './components/Toast.tsx'
 import { ArchiveScreen } from './screens/ArchiveScreen.tsx'
 import { GuideScreen } from './screens/GuideScreen.tsx'
@@ -98,6 +99,8 @@ export function Shell({ user }: { user: User }) {
                 <TabBar current={tab} onChange={navigate} />
               </div>
             )}
+            {/* 時刻になった ToDo のお知らせ（v0.14〜） */}
+            <ReminderCenter />
             </NoteEditorProvider>
           </LayoutContext.Provider>
         </NavContext.Provider>

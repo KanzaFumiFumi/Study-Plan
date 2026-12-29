@@ -90,6 +90,28 @@ export function weekdayOf(date: ISODate): string {
   return WEEKDAYS[new Date(toUTCms(date)).getUTCDay()]
 }
 
+/** 曜日の番号（0=日 〜 6=土） */
+export function weekdayIndex(date: ISODate): number {
+  return new Date(toUTCms(date)).getUTCDay()
+}
+
+/** year 年 month 月（1〜12）の日数 */
+export function daysInMonth(year: number, month: number): number {
+  return new Date(Date.UTC(year, month, 0)).getUTCDate()
+}
+
+/** 年・月・日から日付を作る（その月にない日なら null） */
+export function makeDate(year: number, month: number, day: number): ISODate | null {
+  if (day < 1 || day > daysInMonth(year, month)) return null
+  return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`
+}
+
+/** 日本時間の日付と時刻（`HH:mm`）→ ミリ秒 */
+export function jstMs(date: ISODate, time: string): number {
+  const [h, m] = time.split(':').map(Number)
+  return jstStartOfDayMs(date) + (h * 60 + m) * 60_000
+}
+
 /** 表示用：`10月9日` */
 export function formatMonthDay(date: ISODate): string {
   const [, m, d] = date.split('-').map(Number)

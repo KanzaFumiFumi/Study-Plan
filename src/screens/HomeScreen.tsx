@@ -18,7 +18,9 @@ import { ExamFormSheet } from './exams/ExamFormSheet.tsx'
 import { AddMenu, type AddAction } from './home/AddMenu.tsx'
 import { DaySheet } from './home/DaySheet.tsx'
 import { EventsSheet } from './home/EventsSheet.tsx'
+import { TodayTodos } from './home/TodayTodos.tsx'
 import { WeekCalendar } from './home/WeekCalendar.tsx'
+import { AddTodoSheet } from './lists/TodoSheets.tsx'
 import { PinnedNotes } from './notes/LinkedNotes.tsx'
 import { AddAssignmentSheet, AddFirstLapSheet, AddRedoSheet } from './today/AddTaskSheets.tsx'
 import { CompleteSheet } from './today/CompleteSheet.tsx'
@@ -242,7 +244,7 @@ export function HomeScreen() {
   const nav = useNav()
   const pc = useIsPc()
   const [completing, setCompleting] = useState<Task | null>(null)
-  const [adding, setAdding] = useState<'first' | 'assignment' | 'redo' | null>(null)
+  const [adding, setAdding] = useState<'first' | 'assignment' | 'redo' | 'todo' | null>(null)
   const [day, setDay] = useState<ISODate | null>(null)
   const [eventsOpen, setEventsOpen] = useState(false)
   // 予定の編集：既存の予定、新規（日付の初期値つき）
@@ -345,6 +347,7 @@ export function HomeScreen() {
       {adding === 'first' && <AddFirstLapSheet onClose={() => setAdding(null)} />}
       {adding === 'assignment' && <AddAssignmentSheet onClose={() => setAdding(null)} />}
       {adding === 'redo' && <AddRedoSheet onClose={() => setAdding(null)} />}
+      {adding === 'todo' && <AddTodoSheet init={{ date: today }} onClose={() => setAdding(null)} />}
     </>
   )
 
@@ -358,6 +361,7 @@ export function HomeScreen() {
             {materials.length === 0 && <StartGuide />}
             <DueTodayAssignments />
             {checklist}
+            <TodayTodos />
             <PinnedNotes />
           </div>
           <div className="space-y-5">
@@ -379,6 +383,7 @@ export function HomeScreen() {
         {materials.length === 0 && <StartGuide />}
         <DueTodayAssignments />
         {checklist}
+        <TodayTodos />
         <PinnedNotes />
       </div>
       {sheets}
