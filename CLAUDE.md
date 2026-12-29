@@ -15,7 +15,8 @@
   - 角はすべて直角（`--radius-*` を 0 にし、`.rounded-full` も直角にしている）。正円のままにするもの（今日の丸印・丸いアイコンのボタン・＋）にだけ `is-circle` をつける。
   - 書体は明朝（Google Fonts の Shippori Mincho を `index.html` で読み込み、Service Worker がとっておく）。数字は `num` クラスで桁をそろえる。
   - 全体の決まり（キーボードの輪郭 `:focus-visible`、入力欄の 16px）は `@layer base` に入れる（部品の `outline-none` や文字の大きさが勝つように）。
-- PWA の色（`vite.config.ts`・`index.html` の theme-color）は背景と同じ #0A0A0A。アイコン（`public/icon.svg`）は #1c1b19 の面に白い印のまま。
+- PWA の色（`vite.config.ts`・`index.html` の theme-color）は背景と同じ #0A0A0A。アイコン（`public/icon.svg`、v0.13〜）は「綴り紐」：
+  #161513 の黒い表紙を朱の紐で綴じ、穴に金茶の鳩目。変えたら `npm run icons` で各サイズを作り直す（余白の色は `pwa-assets.config.ts`）。
 - 部品と動き（v0.6〜）：見出し・カード・ボタンは `components/ui.tsx`（`ScreenTitle`・`SectionHeader`・`Button`・`IconButton` など）にそろえる。
   カードは `bg-surface` に細い線（`ring-stone-200/70`）、角は `rounded-2xl`〜`rounded-3xl`。動きは `index.css` の `--animate-*`（rise・sheet-up・fade-in・pop）を
   必ず `motion-safe:` つきで使う。数字は `num` クラス（桁そろえ）。線の矢印・＋は `Chevron`・`PlusIcon`（文字の矢印は端末で色がつく）。

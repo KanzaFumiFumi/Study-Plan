@@ -1,6 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="112" fill="#1c1b19"/>
-  <path d="M331 126 A150 150 0 1 1 181 126" fill="none" stroke="#fff" stroke-width="34" stroke-linecap="round"/>
-  <path d="M216 106 L191 164 L153 98 Z" fill="#fff" stroke="#fff" stroke-width="10" stroke-linejoin="round"/>
-  <path d="M194 262 L238 306 L320 214" fill="none" stroke="#fff" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- 綴り紐（v0.13〜）：黒い表紙を朱の紐で綴じ、穴に金の鳩目 -->
+  <rect width="512" height="512" rx="112" fill="#161513"/>
+  <g fill="#000" stroke="#C5A059" stroke-width="14">
+    <circle cx="122" cy="176" r="28"/>
+    <circle cx="390" cy="176" r="28"/>
+  </g>
+  <g fill="none" stroke="#C83E2B" stroke-width="24">
+    <path d="M122 176H390"/>
+    <path d="M256 176C214 92 122 66 114 112C106 158 190 176 256 176C322 176 406 158 398 112C390 66 298 92 256 176" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M256 176C250 262 214 318 196 428M256 176C262 262 292 306 324 398" stroke-linecap="round"/>
+  </g>
+  <rect x="226" y="146" width="60" height="60" rx="10" fill="#C83E2B"/>
 </svg>
