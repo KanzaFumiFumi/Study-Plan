@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useData } from '../../data/store.tsx'
 import { calendarMarks } from '../../domain/calendar.ts'
+import { countEventsByDate } from '../../domain/events.ts'
 import { addDays, shiftMonth, weekDates } from '../../domain/date.ts'
 import type { ISODate } from '../../domain/types.ts'
 import { useGoogleEventsByDate } from '../../hooks/useGoogleCalendar.ts'
@@ -13,7 +14,7 @@ import { CalendarLegend, DayCell, MonthGrid, WeekdayRow } from './MonthCalendar.
  * 日付をタップすると onSelect（その日の予定・タスク・暗記の割り当て）。
  */
 export function WeekCalendar({ onSelect, monthFirst = false }: { onSelect: (date: ISODate) => void; monthFirst?: boolean }) {
-  const { openTasks, exams, materials, googleCalendar } = useData()
+  const { openTasks, exams, materials, events, googleCalendar } = useData()
   const google = useGoogleEventsByDate()
   const today = useToday()
   const [month, setMonth] = useState(monthFirst)
@@ -22,8 +23,10 @@ export function WeekCalendar({ onSelect, monthFirst = false }: { onSelect: (date
   const [ym, setYm] = useState(() => ({ year: Number(today.slice(0, 4)), month: Number(today.slice(5, 7)) }))
 
   const hidden = new Set(materials.filter((m) => m.archived).map((m) => m.id))
-  const marks = calendarMarks(openTasks, exams, hidden, google)
   const week = weekDates(weekStart)
+  const monthStart = `${ym.year}-${String(ym.month).padStart(2, '0')}-01`
+  const own = countEventsByDate(events, month ? monthStart : week[0], month ? addDays(monthStart, 31) : week[6])
+  const marks = calendarMarks(openTasks, exams, hidden, google, own)
   const shown = month ? ym : { year: Number(week[3].slice(0, 4)), month: Number(week[3].slice(5, 7)) }
   const isCurrent = month
     ? ym.year === Number(today.slice(0, 4)) && ym.month === Number(today.slice(5, 7))

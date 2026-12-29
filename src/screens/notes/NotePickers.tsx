@@ -218,9 +218,9 @@ export function LinkPickerSheet({
   const shownExams = [...exams.filter((e) => e.date >= today), ...exams.filter((e) => e.date < today && examIds.includes(e.id))]
 
   return (
-    <Sheet title="教材・予定とひも付け" subtitle="メモを開く場所を増やす" onClose={onClose}>
+    <Sheet title="教材・試験とひも付け" subtitle="メモを開く場所を増やす" onClose={onClose}>
       <p className="mb-4 text-xs leading-relaxed text-stone-500">
-        ひも付けたメモは、本棚の教材の画面や、予定の編集の画面からも開けます。
+        ひも付けたメモは、本棚の教材の画面や、試験・目標の編集の画面からも開けます。
       </p>
       <h3 className="mb-2 px-1 text-[13px] font-bold tracking-[0.12em] text-stone-500">教材</h3>
       {shownMaterials.length === 0 ? (
@@ -238,9 +238,9 @@ export function LinkPickerSheet({
           ))}
         </ul>
       )}
-      <h3 className="mb-2 px-1 text-[13px] font-bold tracking-[0.12em] text-stone-500">予定</h3>
+      <h3 className="mb-2 px-1 text-[13px] font-bold tracking-[0.12em] text-stone-500">試験・目標</h3>
       {shownExams.length === 0 ? (
-        <p className="px-1 text-sm text-stone-400">これからの予定がありません</p>
+        <p className="px-1 text-sm text-stone-400">これからの試験・目標がありません</p>
       ) : (
         <ul className="divide-y divide-stone-200 overflow-hidden rounded-2xl bg-surface ring-1 ring-stone-200">
           {shownExams.map((e) => (

@@ -5,7 +5,7 @@ import { useToday } from '../../hooks/useToday.ts'
 import { Sheet } from '../../components/Sheet.tsx'
 import { Button, EmptyState, PlusIcon } from '../../components/ui.tsx'
 
-/** 予定の1行：左に日付、右に名前と残り日数 */
+/** 試験・目標の1行：左に日付、右に名前と残り日数 */
 function EventRow({ exam, onOpen }: { exam: Exam; onOpen: () => void }) {
   const { openTasks } = useData()
   const today = useToday()
@@ -59,19 +59,19 @@ export function EventsSheet({ onClose, onEdit, onAdd }: { onClose: () => void; o
 
   return (
     <Sheet
-      title="予定"
+      title="試験・目標"
       subtitle="試験・大会・旅行・趣味など"
       onClose={onClose}
       footer={
         <Button className="flex w-full items-center justify-center gap-1.5" onClick={onAdd}>
           <PlusIcon />
-          予定を追加
+          試験・目標を追加
         </Button>
       }
     >
       {upcoming.length === 0 ? (
         <EmptyState>
-          これからの予定はありません。
+          これからの試験・目標はありません。
           <br />
           目標の日を登録すると、範囲の単元・暗記のタスクが自動で作られます。
         </EmptyState>
@@ -84,7 +84,7 @@ export function EventsSheet({ onClose, onEdit, onAdd }: { onClose: () => void; o
       )}
       {past.length > 0 && (
         <details className="mt-6">
-          <summary className="cursor-pointer px-1 text-sm text-stone-500">終わった予定（{past.length}）</summary>
+          <summary className="cursor-pointer px-1 text-sm text-stone-500">終わったもの（{past.length}）</summary>
           <ul className="mt-3 space-y-2.5 opacity-70">
             {past.map((exam) => (
               <EventRow key={exam.id} exam={exam} onOpen={() => onEdit(exam)} />

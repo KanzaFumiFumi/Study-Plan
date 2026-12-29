@@ -98,7 +98,7 @@ export function ItemEditSheet({
   }
 
   function handleDelete() {
-    if (!window.confirm(`「${original}」を削除しますか？\n未完了のタスクも削除され、予定の範囲からも外れます。`)) return
+    if (!window.confirm(`「${original}」を削除しますか？\n未完了のタスクも削除され、試験・目標の範囲からも外れます。`)) return
     if (item.kind === 'unit') {
       deleteUnit(uid, item.unit.materialId, item.unit.id, deleteUnitChanges(item.unit, openTasks, exams))
     } else {

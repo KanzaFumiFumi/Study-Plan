@@ -14,6 +14,8 @@ import { LayoutSwitch } from '../components/LayoutSwitch.tsx'
 import { ArchiveButton, CheckBox, DoneMark, useTaskActions } from '../components/TaskCheck.tsx'
 import { TaskBadge } from '../components/TaskBadge.tsx'
 import { Badge, EmptyState, IconButton, PlusIcon, SectionHeader } from '../components/ui.tsx'
+import { CreateSheet, type CreateType } from './calendar/CalendarSheets.tsx'
+import { useItemSheets } from './calendar/useItemSheets.tsx'
 import { ExamFormSheet } from './exams/ExamFormSheet.tsx'
 import { AddMenu, type AddAction } from './home/AddMenu.tsx'
 import { DaySheet } from './home/DaySheet.tsx'
@@ -82,7 +84,7 @@ function NextEvent({ onOpenList, onAdd }: { onOpenList: () => void; onAdd: () =>
     <button
       type="button"
       onClick={onOpenList}
-      aria-label={`予定の一覧（次は${next.exam.name}）`}
+      aria-label={`試験・目標の一覧（次は${next.exam.name}）`}
       className="relative w-full overflow-hidden rounded-3xl bg-surface p-5 text-left ring-1 ring-stone-200 transition active:scale-[0.99] pc:hover:ring-navy-500"
     >
       <div className="relative flex items-end justify-between gap-3">
@@ -127,7 +129,7 @@ function StartGuide() {
   const steps: { text: string; action?: { label: string; onClick: () => void } }[] = [
     { text: '本棚に、問題集や単語帳を登録する（単元は目次を貼り付けてまとめて登録）', action: { label: '本棚へ', onClick: () => nav('shelf') } },
     { text: '授業で解いたら、右下の「＋」→「授業の一周目」でチェックリストに入れて、完了する' },
-    { text: '試験・大会などの日は「＋」→「予定」、単語帳はカレンダーの日付をタップして割り当てる' },
+    { text: '試験・大会などの日は「＋」→「試験・目標」、単語帳はカレンダーの日付をタップして割り当てる' },
   ]
   return (
     <section className="rounded-3xl bg-surface p-5 ring-1 ring-stone-200">
@@ -201,7 +203,7 @@ function ChecklistRow({ item, onOpen, onCheck }: { item: TodayItem; onOpen: () =
   const view = viewTask(task, data)
   const notes = [
     view.sub,
-    view.exams.length ? `予定：${view.exams.map((e) => e.name).join('・')}` : '',
+    view.exams.length ? `目標：${view.exams.map((e) => e.name).join('・')}` : '',
     planned ? `期限 ${formatShortDate(task.dueDate)}` : '',
   ].filter(Boolean)
 
@@ -249,6 +251,9 @@ export function HomeScreen() {
   const [eventsOpen, setEventsOpen] = useState(false)
   // 予定の編集：既存の予定、新規（日付の初期値つき）
   const [editingExam, setEditingExam] = useState<{ exam?: Exam; date?: ISODate } | null>(null)
+  // カレンダーの作成画面（v0.15〜）と、その日の予定の詳細
+  const [creating, setCreating] = useState<{ type: CreateType; date: ISODate } | null>(null)
+  const itemSheets = useItemSheets()
   const actions = useTaskActions(setCompleting)
 
   const hidden = new Set(materials.filter((m) => m.archived).map((m) => m.id))
@@ -258,7 +263,8 @@ export function HomeScreen() {
   const total = items.length + done.length
 
   function handleAdd(action: AddAction) {
-    if (action === 'event') setEditingExam({})
+    if (action === 'event') setCreating({ type: 'event', date: today })
+    else if (action === 'exam') setEditingExam({})
     else if (action === 'memorize') setDay(today)
     else setAdding(action)
   }
@@ -317,13 +323,11 @@ export function HomeScreen() {
           date={day}
           onClose={() => setDay(null)}
           onOpenTask={setCompleting}
-          onEditExam={(exam) => {
+          onOpenItem={itemSheets.open}
+          onCheckItem={itemSheets.check}
+          onAddEvent={(date) => {
             setDay(null)
-            setEditingExam({ exam })
-          }}
-          onAddExam={(date) => {
-            setDay(null)
-            setEditingExam({ date })
+            setCreating({ type: 'event', date })
           }}
         />
       )}
@@ -340,6 +344,8 @@ export function HomeScreen() {
           }}
         />
       )}
+      {creating && <CreateSheet type={creating.type} date={creating.date} onClose={() => setCreating(null)} />}
+      {itemSheets.sheets}
       {editingExam && (
         <ExamFormSheet exam={editingExam.exam} defaultDate={editingExam.date} onClose={() => setEditingExam(null)} />
       )}

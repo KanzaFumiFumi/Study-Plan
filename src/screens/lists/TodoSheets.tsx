@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { newTodoId, newTodoListId, saveTodo, saveTodoLists } from '../../data/commands.ts'
 import { useData } from '../../data/store.tsx'
 import { bottomChildOrder, childrenOf, indentPlace, listIdOf, makeTodo, outdentPlace, relativeDay, topOrder } from '../../domain/todos.ts'
@@ -25,7 +25,18 @@ function scheduleLabel(todo: Pick<Todo, 'date' | 'time'>, today: string): string
 }
 
 /** 「＋」で出る、すぐ書ける追加の欄：タイトル、その下に 詳細・日時・期限・スターのボタンと「保存」 */
-export function AddTodoSheet({ init = {}, onClose }: { init?: Partial<Pick<Todo, 'listId' | 'starred' | 'date' | 'time'>>; onClose: () => void }) {
+export function AddTodoSheet({
+  init = {},
+  top,
+  onTitleChange,
+  onClose,
+}: {
+  init?: Partial<Pick<Todo, 'title' | 'listId' | 'starred' | 'date' | 'time'>>
+  /** カレンダーの作成画面で、種類を切り替えるボタン（v0.15〜） */
+  top?: ReactNode
+  onTitleChange?: (title: string) => void
+  onClose: () => void
+}) {
   const { uid, todos, todoLists } = useData()
   const now = Date.now()
   const [draft, setDraft] = useState<Todo>(() =>
@@ -65,10 +76,14 @@ export function AddTodoSheet({ init = {}, onClose }: { init?: Partial<Pick<Todo,
           </div>
         }
       >
+        {top}
         <input
           autoFocus
           value={draft.title}
-          onChange={(e) => patch({ title: e.target.value })}
+          onChange={(e) => {
+            patch({ title: e.target.value })
+            onTitleChange?.(e.target.value)
+          }}
           onKeyDown={(e) => {
             // 日本語の変換を決める Enter では保存しない
             if (e.key === 'Enter' && !e.nativeEvent.isComposing) save()

@@ -1,12 +1,15 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Timestamp, onSnapshot, query, where, type SnapshotMetadata } from 'firebase/firestore'
 import { jstStartOfDayMs } from '../domain/date.ts'
+import { visibleCalendars } from '../domain/events.ts'
 import { expiredTrash, sortLabels } from '../domain/notes.ts'
 import { sortMaterials } from '../domain/shelf.ts'
 import { visibleTodoLists } from '../domain/todos.ts'
 import {
   DEFAULT_SETTINGS,
   hasUnits,
+  type CalendarEvent,
+  type CalendarInfo,
   type Exam,
   type GoogleCalendarCache,
   type Material,
@@ -22,6 +25,8 @@ import {
 import { useToday } from '../hooks/useToday.ts'
 import { deleteNotesForever } from './commands.ts'
 import {
+  toCalendar,
+  toEvent,
   toExam,
   toGoogleCalendar,
   toMaterial,
@@ -36,6 +41,8 @@ import {
 } from './converters.ts'
 import { reportDataError } from './errors.ts'
 import {
+  calendarsCol,
+  eventsCol,
   examsCol,
   googleCalendarDoc,
   materialsCol,
@@ -70,6 +77,10 @@ export interface DataValue {
   todos: Todo[]
   /** ToDo のリスト（並び順。「マイタスク」は必ずある） */
   todoLists: TodoList[]
+  /** カレンダーの予定（v0.15〜。繰り返しは1つの予定のまま。展開は domain/events.ts） */
+  events: CalendarEvent[]
+  /** 自分のカレンダー（並び順。「マイカレンダー」と「誕生日」は必ずある） */
+  calendars: CalendarInfo[]
   /** Google カレンダーから最後に同期した予定の写し（v0.12〜）。つないでいなければ null */
   googleCalendar: GoogleCalendarCache | null
   /** サーバーに届いていない書き込みがある（オフラインなど） */
@@ -102,6 +113,8 @@ export function DataProvider({ uid, children }: { uid: string; children: ReactNo
   const [noteLabels, setNoteLabels] = useState<NoteLabel[] | null>(null)
   const [todos, setTodos] = useState<Todo[] | null>(null)
   const [todoLists, setTodoLists] = useState<TodoList[] | null>(null)
+  const [events, setEvents] = useState<CalendarEvent[] | null>(null)
+  const [calendars, setCalendars] = useState<CalendarInfo[] | null>(null)
   // undefined は読み込み前、null はドキュメントがない（Google カレンダーとつないでいない）
   const [googleCalendar, setGoogleCalendar] = useState<GoogleCalendarCache | null | undefined>(undefined)
   const today = useToday()
@@ -186,6 +199,24 @@ export function DataProvider({ uid, children }: { uid: string; children: ReactNo
         reportDataError,
       ),
       onSnapshot(
+        eventsCol(uid),
+        opts,
+        (snap) => {
+          setEvents(snap.docs.map((d) => toEvent(d.id, d.data())))
+          trackPending('events', snap.metadata)
+        },
+        reportDataError,
+      ),
+      onSnapshot(
+        calendarsCol(uid),
+        opts,
+        (snap) => {
+          setCalendars(snap.docs.map((d) => toCalendar(d.id, d.data())))
+          trackPending('calendars', snap.metadata)
+        },
+        reportDataError,
+      ),
+      onSnapshot(
         googleCalendarDoc(uid),
         opts,
         (snap) => {
@@ -262,6 +293,8 @@ export function DataProvider({ uid, children }: { uid: string; children: ReactNo
     !!noteLabels &&
     !!todos &&
     !!todoLists &&
+    !!events &&
+    !!calendars &&
     googleCalendar !== undefined &&
     materials.every((m) =>
       m.kind === 'memorize' ? rangesByMaterial[m.id] !== undefined : unitsByMaterial[m.id] !== undefined,
@@ -286,6 +319,8 @@ export function DataProvider({ uid, children }: { uid: string; children: ReactNo
       noteLabels: noteLabels ?? [],
       todos: todos ?? [],
       todoLists: visibleTodoLists(todoLists ?? []),
+      events: events ?? [],
+      calendars: visibleCalendars(calendars ?? []),
       googleCalendar: googleCalendar ?? null,
       hasPendingWrites: Object.values(pending).some(Boolean),
     }
@@ -303,6 +338,8 @@ export function DataProvider({ uid, children }: { uid: string; children: ReactNo
     noteLabels,
     todos,
     todoLists,
+    events,
+    calendars,
     googleCalendar,
     pending,
   ])

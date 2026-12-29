@@ -13,6 +13,7 @@ import type { ChangeSet } from '../domain/changeset.ts'
 import {
   hasUnits,
   type AttachmentKind,
+  type CalendarInfo,
   type Exam,
   type GoogleCalendarCache,
   type GoogleCalendarInfo,
@@ -23,8 +24,9 @@ import {
   type Todo,
   type TodoList,
 } from '../domain/types.ts'
+import type { EventChanges } from '../domain/events.ts'
 import type { TodoChanges } from '../domain/todos.ts'
-import { googleCalendarData, newTaskData, noteData, taskPatchData, todoData, todoListData } from './converters.ts'
+import { calendarData, eventData, googleCalendarData, newTaskData, noteData, taskPatchData, todoData, todoListData } from './converters.ts'
 import { reportDataError } from './errors.ts'
 import {
   attachmentDoc,
@@ -33,6 +35,10 @@ import {
   noteLabelDoc,
   noteLabelsCol,
   notesCol,
+  calendarDoc,
+  calendarsCol,
+  eventDoc,
+  eventsCol,
   examDoc,
   examsCol,
   googleCalendarDoc,
@@ -271,6 +277,39 @@ export function deleteTodoList(uid: string, listId: string, todoIds: string[]): 
   w.commit()
 }
 
+// ---- カレンダーの予定（v0.15〜） ----
+
+export function newEventId(uid: string): string {
+  return doc(eventsCol(uid)).id
+}
+
+/** 予定の追加・編集・削除（繰り返しでは、いくつかの予定が一緒に変わる） */
+export function saveEventChanges(uid: string, changes: EventChanges): void {
+  const w = new Writer()
+  for (const event of changes.set) w.set(eventDoc(uid, event.id), eventData(event))
+  for (const id of changes.remove) w.delete(eventDoc(uid, id))
+  w.commit()
+}
+
+export function newCalendarId(uid: string): string {
+  return doc(calendarsCol(uid)).id
+}
+
+/** 自分のカレンダーを保存する（新しいカレンダー・名前・色） */
+export function saveCalendar(uid: string, calendar: CalendarInfo): void {
+  const w = new Writer()
+  w.set(calendarDoc(uid, calendar.id), calendarData(calendar))
+  w.commit()
+}
+
+/** カレンダーを、中の予定ごと消す */
+export function deleteCalendar(uid: string, calendarId: string, eventIds: string[]): void {
+  const w = new Writer()
+  w.delete(calendarDoc(uid, calendarId))
+  for (const id of eventIds) w.delete(eventDoc(uid, id))
+  w.commit()
+}
+
 // ---- Google カレンダー（v0.12〜、読み込んだ予定の写し） ----
 
 /** 同期した結果を保存する（前の写しを置き換える） */
@@ -298,12 +337,12 @@ export function clearGoogleCalendar(uid: string): void {
 
 /**
  * 全データを消す（設定の「リセット」）：教材（単元・範囲も）・予定・タスク（完了済みも）・メモ（添付も）・メモのラベル・設定・
- * ToDo とそのリスト（v0.14〜）・Google カレンダーから読み込んだ予定の写し（v0.12〜）。
+ * ToDo とそのリスト（v0.14〜）・カレンダーの予定（v0.15〜）・Google カレンダーから読み込んだ予定の写し（v0.12〜）。
  * 消し残しがないよう、サーバーから一覧を読んでから消す。オフラインでは読めないので失敗する（エラーを投げる）。
  * ほかの書き込みと違い、すべて消し終わるまで待つ（画面で「消しています…」を出すため）。消した件数を返す。
  */
 export async function resetAllData(uid: string): Promise<number> {
-  const [materials, exams, tasks, notes, labels, todos, todoLists] = await Promise.all([
+  const [materials, exams, tasks, notes, labels, todos, todoLists, events, calendars] = await Promise.all([
     getDocsFromServer(materialsCol(uid)),
     getDocsFromServer(examsCol(uid)),
     getDocsFromServer(tasksCol(uid)),
@@ -311,6 +350,8 @@ export async function resetAllData(uid: string): Promise<number> {
     getDocsFromServer(noteLabelsCol(uid)),
     getDocsFromServer(todosCol(uid)),
     getDocsFromServer(todoListsCol(uid)),
+    getDocsFromServer(eventsCol(uid)),
+    getDocsFromServer(calendarsCol(uid)),
   ])
   const children = await Promise.all([
     ...materials.docs.flatMap((m) => [getDocsFromServer(unitsCol(uid, m.id)), getDocsFromServer(rangesCol(uid, m.id))]),
@@ -325,6 +366,8 @@ export async function resetAllData(uid: string): Promise<number> {
     ...labels.docs.map((d) => d.ref),
     ...todos.docs.map((d) => d.ref),
     ...todoLists.docs.map((d) => d.ref),
+    ...events.docs.map((d) => d.ref),
+    ...calendars.docs.map((d) => d.ref),
   ]
   // 設定と Google カレンダーの写しは1つずつのドキュメント（なくても消してよい）。件数には数えない
   const singles = [settingsDoc(uid), googleCalendarDoc(uid)]

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Sheet } from '../../components/Sheet.tsx'
 import { PlusIcon } from '../../components/ui.tsx'
 
-export type AddAction = 'first' | 'assignment' | 'redo' | 'event' | 'memorize' | 'todo'
+export type AddAction = 'first' | 'assignment' | 'redo' | 'exam' | 'event' | 'memorize' | 'todo'
 
 const ITEMS: { key: AddAction; label: string; hint: string; icon: string }[] = [
   // 開いた本
@@ -12,9 +12,11 @@ const ITEMS: { key: AddAction; label: string; hint: string; icon: string }[] = [
   // 回る矢印
   { key: 'redo', label: '解き直し', hint: 'もう一度解く単元', icon: 'M19 12a7 7 0 1 1-2.1-5M19 4v4h-4' },
   // 旗
-  { key: 'event', label: '予定', hint: '試験・大会・旅行', icon: 'M6 21V4m0 0h11l-2 4 2 4H6' },
+  { key: 'exam', label: '試験・目標', hint: '範囲を選ぶとタスクが自動でできる', icon: 'M6 21V4m0 0h11l-2 4 2 4H6' },
   // カード
   { key: 'memorize', label: '暗記の割り当て', hint: '日付を選んで範囲を入れる', icon: 'M4 7.5h12.5v11H4zM7.5 7.5V5h12.5v11h-3.5' },
+  // 暦（v0.15〜）
+  { key: 'event', label: '予定', hint: '時刻・繰り返しのある予定', icon: 'M5 5.5h14v14H5zM5 10h14M8.5 3.5v4M15.5 3.5v4' },
   // 丸にチェック（v0.14〜）
   { key: 'todo', label: 'ToDo', hint: '勉強以外のやること', icon: 'M12 20.5a8.5 8.5 0 1 0 0-17 8.5 8.5 0 0 0 0 17ZM8 12.5l2.8 2.8L16 9.5' },
 ]

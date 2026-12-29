@@ -4,12 +4,16 @@ import {
   DEFAULT_SETTINGS,
   DEFAULT_TARGET_LAPS,
   NOTE_COLORS,
+  EVENT_COLORS,
   type AttachmentSummary,
+  type CalendarEvent,
+  type CalendarInfo,
   type ChecklistItem,
   type Note,
   type NoteColor,
   type NoteLabel,
   type CompletionBefore,
+  type EventColor,
   type Exam,
   type GoogleCalendarCache,
   type GoogleCalendarInfo,
@@ -322,6 +326,51 @@ export function todoData(patch: Partial<Todo>): DocumentData {
     if (typeof patch[key] === 'number') data[key] = Timestamp.fromMillis(patch[key])
   }
   return data
+}
+
+// ---- カレンダーの予定（v0.15〜） ----
+
+const COLOR_VALUES = new Set<EventColor>(EVENT_COLORS.map((c) => c.value))
+const eventColor = (v: unknown): EventColor | null => (COLOR_VALUES.has(v as EventColor) ? (v as EventColor) : null)
+
+export function toCalendar(id: string, d: DocumentData): CalendarInfo {
+  const createdAt = millis(d.createdAt) ?? 0
+  return { id, name: str(d.name, 'カレンダー'), color: eventColor(d.color) ?? 'gold', order: num(d.order, createdAt), createdAt }
+}
+
+export function calendarData({ id: _id, ...calendar }: CalendarInfo): DocumentData {
+  return { ...calendar, createdAt: Timestamp.fromMillis(calendar.createdAt) }
+}
+
+export function toEvent(id: string, d: DocumentData): CalendarEvent {
+  const createdAt = millis(d.createdAt) ?? 0
+  const startDate = dateOrNull(d.startDate) ?? '1970-01-01'
+  const endDate = dateOrNull(d.endDate)
+  const startTime = timeOrNull(d.startTime)
+  return {
+    id,
+    calendarId: str(d.calendarId, 'default'),
+    title: str(d.title),
+    startDate,
+    endDate: endDate && endDate >= startDate ? endDate : startDate,
+    startTime,
+    endTime: startTime ? (timeOrNull(d.endTime) ?? startTime) : null,
+    location: str(d.location),
+    description: str(d.description),
+    color: eventColor(d.color),
+    reminders: Array.isArray(d.reminders) ? d.reminders.filter((m): m is number => typeof m === 'number' && Number.isFinite(m)) : [],
+    busy: d.busy !== false,
+    repeat: toRepeat(d.repeat),
+    exdates: Array.isArray(d.exdates) ? d.exdates.filter(isISODate) : [],
+    seriesId: typeof d.seriesId === 'string' ? d.seriesId : null,
+    originalDate: dateOrNull(d.originalDate),
+    createdAt,
+    updatedAt: millis(d.updatedAt) ?? createdAt,
+  }
+}
+
+export function eventData({ id: _id, ...event }: CalendarEvent): DocumentData {
+  return { ...event, createdAt: Timestamp.fromMillis(event.createdAt), updatedAt: Timestamp.fromMillis(event.updatedAt) }
 }
 
 // ---- Google カレンダー（v0.12〜） ----

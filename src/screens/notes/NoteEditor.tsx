@@ -380,7 +380,7 @@ export function NoteEditor({
       {popup === 'more' && (
         <div className="mb-2 grid grid-cols-1 gap-0.5 pc:grid-cols-2">
           <MenuItem icon="tag" label="ラベルを付ける" onClick={() => (setPopup(null), setSub('labels'))} />
-          <MenuItem icon="link" label="教材・予定とひも付け" onClick={() => (setPopup(null), setSub('links'))} />
+          <MenuItem icon="link" label="教材・試験とひも付け" onClick={() => (setPopup(null), setSub('links'))} />
           <MenuItem icon="copy" label="コピーを作成" onClick={() => void makeCopy()} />
           {note.kind === 'checklist' && (
             <>

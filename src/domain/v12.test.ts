@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { calendarDays, calendarMarks } from './calendar.ts'
+import { calendarMarks } from './calendar.ts'
 import { addDays } from './date.ts'
 import {
   fitEvents,
@@ -151,16 +151,13 @@ describe('Google カレンダーの予定をカレンダーに出す（v0.12）'
     expect(googleEventTime(makeEvent({ startTime: '09:00', endTime: '09:00' }), '2026-12-24')).toBe('09:00')
   })
 
-  test('カレンダーのマスと目印に、Google の予定も入る（予定・タスクとは別に数える）', () => {
+  test('カレンダーの目印に、Google の予定とカレンダーの予定も入る（試験・タスクとは別に数える）', () => {
     const google = googleEventsByDate(events, new Set(['me']))
     const tasks = [makeTask({ id: 't', dueDate: '2026-12-24' })]
     const exams = [makeExam({ id: 'e', date: '2026-12-24' })]
-    const marks = calendarMarks(tasks, exams, new Set(), google)
-    expect(marks.get('2026-12-24')).toEqual({ events: 1, memorize: 0, tasks: 1, google: 4 })
-    expect(marks.get('2026-12-23')).toEqual({ events: 0, memorize: 0, tasks: 0, google: 1 })
-    const days = calendarDays(tasks, exams, new Set(), google)
-    expect(days.get('2026-12-24')!.google.map((e) => e.id)).toEqual(['trip', 'allday', 'early', 'late'])
-    expect(days.get('2026-12-23')!.exams).toEqual([])
+    const marks = calendarMarks(tasks, exams, new Set(), google, new Map([['2026-12-24', 2]]))
+    expect(marks.get('2026-12-24')).toEqual({ events: 1, own: 2, memorize: 0, tasks: 1, google: 4 })
+    expect(marks.get('2026-12-23')).toEqual({ events: 0, own: 0, memorize: 0, tasks: 0, google: 1 })
   })
 
   test('同期した時刻は日本時間で、読み込んだ期間は年つきで表示する', () => {

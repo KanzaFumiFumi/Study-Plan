@@ -6,7 +6,7 @@ export const WEEKDAYS = ['日', '月', '火', '水', '木', '金', '土']
 
 /**
  * カレンダーの1日（v0.4〜、v0.6 でホームに移した）。
- * 目印：◆ 予定（試験・大会など）／◇ Google カレンダーの予定（v0.12〜）／暗N 暗記の数／・ そのほかのタスク。今日は朱の丸。
+ * 目印：◆ 試験・目標／● カレンダーの予定（v0.15〜）／◇ Google カレンダーの予定（v0.12〜）／暗N 暗記の数／・ そのほかのタスク。今日は朱の丸。
  */
 export function DayCell({
   date,
@@ -26,7 +26,8 @@ export function DayCell({
   const isPast = date < today
   const label = [
     `${formatMonthDay(date)}(${weekdayOf(date)})`,
-    mark?.events ? `予定${mark.events}件` : '',
+    mark?.events ? `試験・目標${mark.events}件` : '',
+    mark?.own ? `予定${mark.own}件` : '',
     mark?.google ? `Google の予定${mark.google}件` : '',
     mark?.memorize ? `暗記${mark.memorize}件` : '',
     mark?.tasks ? `タスク${mark.tasks}件` : '',
@@ -53,6 +54,7 @@ export function DayCell({
       </span>
       <span className="flex h-3 items-center gap-1" aria-hidden>
         {mark?.events ? <span className="h-1.5 w-1.5 rotate-45 bg-navy-600" /> : null}
+        {mark?.own ? <span className="h-1.5 w-1.5 rounded-full is-circle bg-navy-600" /> : null}
         {mark?.google ? <span className="h-1.5 w-1.5 rotate-45 border border-stone-500" /> : null}
         {mark?.memorize ? <span className="num text-[9px] leading-none font-semibold text-stone-600">暗{mark.memorize}</span> : null}
         {mark?.tasks ? <span className="h-1 w-1 rounded-full bg-stone-400" /> : null}
@@ -107,6 +109,10 @@ export function CalendarLegend({ google = false }: { google?: boolean }) {
     <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 px-1 text-[11px] text-stone-500">
       <span className="flex items-center gap-1.5">
         <span className="h-1.5 w-1.5 rotate-45 bg-navy-600" />
+        試験・目標
+      </span>
+      <span className="flex items-center gap-1.5">
+        <span className="h-1.5 w-1.5 rounded-full is-circle bg-navy-600" />
         予定
       </span>
       {google && (

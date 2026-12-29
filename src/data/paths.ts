@@ -36,5 +36,11 @@ export const todoDoc = (uid: string, todoId: string) => doc(db, 'users', uid, 't
 export const todoListsCol = (uid: string) => collection(db, 'users', uid, 'todoLists')
 export const todoListDoc = (uid: string, listId: string) => doc(db, 'users', uid, 'todoLists', listId)
 
+// カレンダーの予定（v0.15〜。範囲つきの「試験・目標」は exams のまま）
+export const eventsCol = (uid: string) => collection(db, 'users', uid, 'events')
+export const eventDoc = (uid: string, eventId: string) => doc(db, 'users', uid, 'events', eventId)
+export const calendarsCol = (uid: string) => collection(db, 'users', uid, 'calendars')
+export const calendarDoc = (uid: string, calendarId: string) => doc(db, 'users', uid, 'calendars', calendarId)
+
 // Google カレンダーから読み込んだ予定の写し（v0.12〜）
 export const googleCalendarDoc = (uid: string) => doc(db, 'users', uid, 'googleCalendar', 'main')

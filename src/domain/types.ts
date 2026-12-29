@@ -361,3 +361,73 @@ export interface Todo {
   createdAt: number
   updatedAt: number
 }
+
+// ---- カレンダーの予定（v0.15〜、Google カレンダーと同じ使い方。範囲つきの「試験・目標」は Exam のまま） ----
+
+/** 予定の色（Google カレンダーと同じ11色＋アプリの金茶） */
+export type EventColor =
+  | 'gold'
+  | 'tomato'
+  | 'flamingo'
+  | 'tangerine'
+  | 'banana'
+  | 'sage'
+  | 'basil'
+  | 'peacock'
+  | 'blueberry'
+  | 'lavender'
+  | 'grape'
+  | 'graphite'
+
+export const EVENT_COLORS: { value: EventColor; label: string }[] = [
+  { value: 'gold', label: '金茶' },
+  { value: 'tomato', label: 'トマト' },
+  { value: 'flamingo', label: 'フラミンゴ' },
+  { value: 'tangerine', label: 'ミカン' },
+  { value: 'banana', label: 'バナナ' },
+  { value: 'sage', label: 'セージ' },
+  { value: 'basil', label: 'バジル' },
+  { value: 'peacock', label: 'ピーコック' },
+  { value: 'blueberry', label: 'ブルーベリー' },
+  { value: 'lavender', label: 'ラベンダー' },
+  { value: 'grape', label: 'ブドウ' },
+  { value: 'graphite', label: 'グラファイト' },
+]
+
+/** 自分のカレンダー（users/{uid}/calendars/{id}）。「マイカレンダー」（default）と「誕生日」（birthday）は、なくてもあるものとして扱う */
+export interface CalendarInfo {
+  id: string
+  name: string
+  color: EventColor
+  order: number
+  createdAt: number
+}
+
+/** 予定（users/{uid}/events/{id}） */
+export interface CalendarEvent {
+  id: string
+  calendarId: string
+  title: string
+  startDate: ISODate
+  /** 最後の日（その日を含む） */
+  endDate: ISODate
+  /** `HH:mm`。終日なら null */
+  startTime: string | null
+  endTime: string | null
+  location: string
+  description: string
+  /** null ならカレンダーの色 */
+  color: EventColor | null
+  /** 何分前に知らせるか。終日は、始まりの日の 0:00 から数える（当日の朝9時は −540） */
+  reminders: number[]
+  /** 予定ありか（予定なし＝空き時間として扱う） */
+  busy: boolean
+  repeat: RepeatRule | null
+  /** 繰り返しから外した回の日付 */
+  exdates: ISODate[]
+  /** 繰り返しの1回だけを直した予定なら、元の予定と、元の回の日付 */
+  seriesId: string | null
+  originalDate: ISODate | null
+  createdAt: number
+  updatedAt: number
+}

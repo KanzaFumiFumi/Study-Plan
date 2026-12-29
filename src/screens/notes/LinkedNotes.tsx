@@ -25,7 +25,7 @@ export function LinkedNotes({ materialId, examId }: { materialId?: string; examI
         className="flex w-full items-center justify-center gap-1.5 rounded-2xl border border-dashed border-stone-300 py-2.5 text-sm font-medium text-stone-500 transition active:bg-stone-100 pc:hover:bg-stone-100 pc:hover:text-stone-700"
       >
         <NoteIcon name="plus" className="h-4 w-4" />
-        {materialId ? 'この教材のメモを書く' : 'この予定のメモを書く'}
+        {materialId ? 'この教材のメモを書く' : 'この試験・目標のメモを書く'}
       </button>
     </section>
   )

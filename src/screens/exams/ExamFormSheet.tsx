@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { deleteExam, newExamId, saveExam } from '../../data/commands.ts'
 import { useData } from '../../data/store.tsx'
 import { formatShortDate, isISODate } from '../../domain/date.ts'
@@ -21,22 +21,31 @@ function leadLabel(days: number): string {
   return `${days}日前`
 }
 
-/** 予定（試験・大会・旅行・趣味など）の追加（exam なし）と編集（exam あり）。保存すると 4.2 の処理でタスクを作る */
+/**
+ * 「試験・目標」（試験・大会・旅行など。v0.14 までの呼び名は「予定」）の追加（exam なし）と編集（exam あり）。保存すると 4.2 の処理でタスクを作る。
+ * top・initialName・onNameChange は、カレンダーの作成画面で種類を切り替えるときに使う（v0.15〜）
+ */
 export function ExamFormSheet({
   exam,
   defaultDate,
+  top,
+  initialName = '',
+  onNameChange,
   onClose,
 }: {
   exam?: Exam
   /** 新しい予定の日付の初期値（ホームのカレンダーで選んだ日） */
   defaultDate?: string
+  top?: ReactNode
+  initialName?: string
+  onNameChange?: (name: string) => void
   onClose: () => void
 }) {
   const { uid, exams, units, ranges, materials, openTasks, settings } = useData()
   const today = useToday()
   const toast = useToast()
   const [category, setCategory] = useState(exam?.category ?? EVENT_CATEGORIES[0])
-  const [name, setName] = useState(exam?.name ?? '')
+  const [name, setName] = useState(exam?.name ?? initialName)
   const [date, setDate] = useState(exam?.date ?? defaultDate ?? '')
   const [leadDays, setLeadDays] = useState(exam?.leadDays ?? settings.examLeadDays)
   const [selectedUnits, setSelectedUnits] = useState<Set<string>>(() => new Set(exam?.unitRefs.map(unitKey) ?? []))
@@ -98,16 +107,16 @@ export function ExamFormSheet({
 
   function handleDelete() {
     if (!exam) return
-    if (!window.confirm(`「${exam.name}」を削除しますか？\n作られたタスクは残り、この予定との紐づけだけが外れます。`)) return
+    if (!window.confirm(`「${exam.name}」を削除しますか？\n作られたタスクは残り、この試験・目標との紐づけだけが外れます。`)) return
     deleteExam(uid, exam.id, applyExamDelete(exam.id, openTasks))
-    toast('予定を削除しました')
+    toast('試験・目標を削除しました')
     onClose()
   }
 
   return (
     <Sheet
-      title={exam ? '予定を編集' : '予定を追加'}
-      subtitle="試験・大会・旅行・趣味など"
+      title={exam ? '試験・目標を編集' : '試験・目標を追加'}
+      subtitle="範囲を選ぶと、学習タスクが自動でできる"
       onClose={onClose}
       footer={
         <Button className="w-full" disabled={!canSave} onClick={handleSave}>
@@ -115,6 +124,7 @@ export function ExamFormSheet({
         </Button>
       }
     >
+      {top}
       <div className="space-y-5">
         <div>
           <p className="mb-2 text-sm font-medium text-stone-700">種類</p>
@@ -126,7 +136,10 @@ export function ExamFormSheet({
             <input
               className={inputClass}
               value={name}
-              onChange={(e) => setName(e.target.value)}
+              onChange={(e) => {
+                setName(e.target.value)
+                onNameChange?.(e.target.value)
+              }}
               placeholder={namePlaceholder(category)}
             />
           </Field>
@@ -150,7 +163,7 @@ export function ExamFormSheet({
         <div>
           <p className="mb-1 text-sm font-medium text-stone-700">範囲：単元（周回系）</p>
           <p className="mb-2 text-xs text-stone-500">
-            まだ卒業していない単元に、予定に向けたタスクを作ります（何周目かで表示）。ほかの予定と重なる単元は1つにまとめます。
+            まだ卒業していない単元に、この日に向けたタスクを作ります（何周目かで表示）。ほかの試験・目標と重なる単元は1つにまとめます。
           </p>
           <UnitPicker selected={selectedUnits} onChange={setSelectedUnits} alwaysShowMaterialIds={inRangeMaterialIds} />
         </div>
@@ -159,7 +172,7 @@ export function ExamFormSheet({
           <div>
             <p className="mb-1 text-sm font-medium text-stone-700">範囲：暗記</p>
             <p className="mb-2 text-xs text-stone-500">
-              カレンダーに入れた暗記があれば、その予定に向けたものにします。なければ、仕上げの期限に1回分を入れます。
+              カレンダーに入れた暗記があれば、この日に向けたものにします。なければ、仕上げの期限に1回分を入れます。
             </p>
             <RangePicker selected={selectedRanges} onChange={setSelectedRanges} alwaysShowMaterialIds={inRangeMaterialIds} />
           </div>
@@ -169,7 +182,7 @@ export function ExamFormSheet({
 
         {exam && (
           <Button variant="danger" className="w-full" onClick={handleDelete}>
-            この予定を削除
+            この試験・目標を削除
           </Button>
         )}
       </div>

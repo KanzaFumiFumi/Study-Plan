@@ -3,12 +3,12 @@ import { saveChangeSet } from '../../data/commands.ts'
 import { useData } from '../../data/store.tsx'
 import { viewTask } from '../../data/taskView.ts'
 import { daysBetween, formatMonthDay, weekdayOf } from '../../domain/date.ts'
-import { formatSyncRange, googleEventTime } from '../../domain/googleCalendar.ts'
+import { itemTimeText, itemsOn, type CalItem } from '../../domain/events.ts'
 import { rangeKey } from '../../domain/lookup.ts'
 import { isRangeFinished, scheduleRanges, unscheduleTask } from '../../domain/memorize.ts'
 import { tasksDueOn } from '../../domain/sort.ts'
-import type { Exam, GoogleCalendarCache, GoogleEvent, ISODate, Task } from '../../domain/types.ts'
-import { useGoogleEventsByDate } from '../../hooks/useGoogleCalendar.ts'
+import type { ISODate, Task } from '../../domain/types.ts'
+import { useCalendarItems } from '../../hooks/useCalendarItems.ts'
 import { useToday } from '../../hooks/useToday.ts'
 import { Sheet } from '../../components/Sheet.tsx'
 import { CheckBox, useTaskActions } from '../../components/TaskCheck.tsx'
@@ -16,6 +16,7 @@ import { TaskBadge } from '../../components/TaskBadge.tsx'
 import { useToast } from '../../components/Toast.tsx'
 import { RangePicker } from '../../components/UnitPicker.tsx'
 import { Button, PlusIcon } from '../../components/ui.tsx'
+import { ItemRow } from '../calendar/ItemBar.tsx'
 
 function SheetSection({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -65,57 +66,35 @@ function TaskLine({
   )
 }
 
-/** その日の Google カレンダーの予定（v0.12〜、見るだけ）。読み込んだ期間の外の日は、そう書く */
-function GoogleEvents({ date, cache, events }: { date: ISODate; cache: GoogleCalendarCache; events: GoogleEvent[] }) {
-  if (date < cache.rangeStart || date > cache.rangeEnd) {
-    return (
-      <p className="px-1 text-xs leading-relaxed text-stone-400">
-        読み込んだ期間（{formatSyncRange(cache.rangeStart, cache.rangeEnd)}）の外の日です。
-      </p>
-    )
-  }
-  if (events.length === 0) return <p className="px-1 text-sm text-stone-400">なし</p>
-  const names = new Map(cache.calendars.map((c) => [c.id, c.name]))
-  // カレンダーを2つ以上表示しているときだけ、どのカレンダーの予定かを添える
-  const several = cache.calendars.filter((c) => c.shown).length > 1
-  return (
-    <ul className="divide-y divide-stone-200 overflow-hidden rounded-2xl bg-surface ring-1 ring-stone-200">
-      {events.map((event) => (
-        <li key={`${event.calendarId}|${event.id}`} className="flex items-baseline gap-3 px-4 py-3">
-          <span className="num w-[5.75rem] shrink-0 text-xs text-stone-500">{googleEventTime(event, date)}</span>
-          <span className="min-w-0 flex-1">
-            <span className="block truncate text-sm font-medium">{event.title}</span>
-            {several && <span className="mt-0.5 block truncate text-[11px] text-stone-400">{names.get(event.calendarId)}</span>}
-          </span>
-        </li>
-      ))}
-    </ul>
-  )
-}
+/** 学習のタスクは下の欄に別に出すので、カレンダーの一覧からは除く */
+const STUDY_LAYERS = ['assignment', 'cycle', 'memorize']
 
 interface DayProps {
   date: ISODate
   onOpenTask: (task: Task) => void
-  onEditExam: (exam: Exam) => void
-  onAddExam: (date: ISODate) => void
+  /** 予定・試験・Google の予定・ToDo を開く（v0.15〜） */
+  onOpenItem: (item: CalItem) => void
+  onCheckItem: (item: CalItem) => void
+  onAddEvent: (date: ISODate) => void
 }
 
 /**
- * 選んだ日の中身（v0.4〜。v0.11 でホームのシートとカレンダーの画面の両方で使うよう分けた）。
+ * 選んだ日の中身（v0.4〜、ホームのカレンダーから開く。カレンダーの画面は v0.15 で時間割になった）。
  * その日の予定・タスク・暗記を見て、暗記の範囲をその日に割り当てる（1つの範囲に、残りの周回数まで先の日を入れられる）。
  * body が中身、footer が「この日に割り当てる」ボタン（割り当てられないときは undefined）。
  */
-function useDayDetail({ date, onOpenTask, onEditExam, onAddExam }: DayProps) {
+function useDayDetail({ date, onOpenTask, onOpenItem, onCheckItem, onAddEvent }: DayProps) {
   const data = useData()
-  const { uid, exams, materials, ranges, openTasks, googleCalendar } = data
-  const googleEvents = useGoogleEventsByDate().get(date) ?? []
+  const { uid, materials, ranges, openTasks } = data
+  const calItems = itemsOn(useCalendarItems(date, date, STUDY_LAYERS), date)
+  const todoItems = calItems.filter((i) => i.kind === 'todo')
+  const dayItems = calItems.filter((i) => i.kind !== 'todo')
   const today = useToday()
   const toast = useToast()
   const actions = useTaskActions(onOpenTask)
   const [selected, setSelected] = useState<Set<string>>(new Set())
 
   const hidden = new Set(materials.filter((m) => m.archived).map((m) => m.id))
-  const dayExams = exams.filter((e) => e.date === date)
   const dayTasks = tasksDueOn(openTasks, date, hidden)
   const memorize = dayTasks.filter((t) => t.type === 'memorize')
   const others = dayTasks.filter((t) => t.type !== 'memorize')
@@ -158,39 +137,30 @@ function useDayDetail({ date, onOpenTask, onEditExam, onAddExam }: DayProps) {
   const body = (
       <div className="space-y-6">
         <SheetSection title="予定">
-          {dayExams.length > 0 && (
-            <ul className="mb-2 space-y-2">
-              {dayExams.map((exam) => (
-                <li key={exam.id}>
-                  <button
-                    type="button"
-                    onClick={() => onEditExam(exam)}
-                    className="flex w-full items-center gap-2.5 rounded-2xl bg-stone-100 px-4 py-3 text-left ring-1 ring-stone-200 transition active:scale-[0.99] pc:hover:bg-stone-200/70"
-                  >
-                    <span className="h-2 w-2 rotate-45 bg-navy-600" aria-hidden />
-                    <span className="min-w-0 flex-1 truncate font-semibold">{exam.name}</span>
-                    {exam.category && <span className="text-xs text-stone-400">{exam.category}</span>}
-                  </button>
-                </li>
+          {dayItems.length > 0 && (
+            <div className="mb-2 space-y-1">
+              {dayItems.map((item) => (
+                <ItemRow key={item.key} item={item} time={item.kind === 'exam' ? undefined : itemTimeText(item, date)} onOpen={() => onOpenItem(item)} />
               ))}
-            </ul>
+            </div>
           )}
-          {!isPast && (
-            <button
-              type="button"
-              onClick={() => onAddExam(date)}
-              className="flex w-full items-center justify-center gap-1.5 rounded-2xl border border-dashed border-stone-300 py-2.5 text-sm font-medium text-stone-500 transition active:bg-stone-100 pc:hover:bg-stone-100 pc:hover:text-stone-700"
-            >
-              <PlusIcon />
-              この日に予定を追加
-            </button>
-          )}
-          {isPast && dayExams.length === 0 && none}
+          <button
+            type="button"
+            onClick={() => onAddEvent(date)}
+            className="flex w-full items-center justify-center gap-1.5 rounded-2xl border border-dashed border-stone-300 py-2.5 text-sm font-medium text-stone-500 transition active:bg-stone-100 pc:hover:bg-stone-100 pc:hover:text-stone-700"
+          >
+            <PlusIcon />
+            この日に予定を追加
+          </button>
         </SheetSection>
 
-        {googleCalendar && (
-          <SheetSection title="Google カレンダー">
-            <GoogleEvents date={date} cache={googleCalendar} events={googleEvents} />
+        {todoItems.length > 0 && (
+          <SheetSection title="ToDo">
+            <div className="space-y-1">
+              {todoItems.map((item) => (
+                <ItemRow key={item.key} item={item} time={item.startTime ?? undefined} onOpen={() => onOpenItem(item)} onCheck={() => onCheckItem(item)} />
+              ))}
+            </div>
           </SheetSection>
         )}
 
@@ -257,19 +227,3 @@ export function DaySheet({ onClose, ...props }: DayProps & { onClose: () => void
     </Sheet>
   )
 }
-
-/** カレンダーの画面（v0.11〜）の、選んだ日の欄。シートと同じ中身をその場に出す */
-export function DayPanel(props: DayProps) {
-  const { title, relative, body, footer } = useDayDetail(props)
-  return (
-    <section aria-label={`${title}の内容`} className="rounded-3xl bg-surface p-4 ring-1 ring-stone-200 pc:p-5">
-      <div className="mb-4 flex items-baseline gap-2 border-b-[3px] border-double border-stone-200 pb-3">
-        <h2 className="num text-lg font-semibold tracking-wide">{title}</h2>
-        <span className="text-xs text-stone-500">{relative}</span>
-      </div>
-      {body}
-      {footer && <div className="mt-5">{footer}</div>}
-    </section>
-  )
-}
-

@@ -6,7 +6,7 @@
 
 ## 見た目（v0.9〜：戦前の公文書・官製手帳のような漆黒の画面）
 - **漆黒の地に生成りの文字、明朝体、直角の枠と細い罫線。** 差し色は金茶（`navy` の名前のまま）、いちばん目立たせたいもの（カレンダーの今日）は朱（`shu`）。
-  ほかに色を使うのは「遅れ」（赤）と「残りの印」（琥珀）と、利用者が選ぶメモの色（`screens/notes/noteStyle.ts`）だけ。
+  ほかに色を使うのは「遅れ」（赤）と「残りの印」（琥珀）と、利用者が選ぶメモの色（`screens/notes/noteStyle.ts`）・予定の色（`screens/calendar/eventStyle.ts`）だけ。
 - 配色・角丸・書体はすべて `src/index.css` の `@theme` で定義する（変えるときはそこだけ直す）。
   - `paper` 漆黒 #0A0A0A（画面の背景）・`surface`／`raised` 墨黒 #141414（カード・シート・ヘッダー・下のタブ）。カードは `bg-surface`、`bg-white` は使わない。
   - `ink` 生成り #EAE5D9。`stone` は**数字が小さいほど背景に近い**：50〜100 面、200 罫線（鈍金・灰茶 #4A453C）、300 強い線、400〜500 銀鼠 #8C8881（注釈）、600〜900 文字。
@@ -29,15 +29,20 @@
     並びが大きく変わる画面（ホーム・リスト・アーカイブ）は `useIsPc()` で組み立てを分ける。
 - 周回系の単元のタスク（first / cycle / exam）は、画面では「何周目か」（一周目・二周目…）で表示する（`labels.ts` の `taskLabel`）。
   完了済みは完了したときの周（`lap`）で表示する。
-- ホーム（v0.6〜、`HomeScreen`、部品は `screens/home/`）：上から 日付と進み具合の輪／次の予定（タップで `EventsSheet`）／
+- ホーム（v0.6〜、`HomeScreen`、部品は `screens/home/`）：上から 日付と進み具合の輪／次の試験・目標（タップで `EventsSheet`）／
   カレンダー（`WeekCalendar`：ふだんは週の帯、「月」で月表示。PC版は最初から月）／今日提出の課題／今日のチェックリスト。
   日付をタップすると `DaySheet`（その日の予定・タスク・暗記。予定の追加、暗記の割り当てと取り消し）。追加は右下の「＋」（`AddMenu`）1つ。
   - チェックリスト：四角を押すと完了（残りの印の数が要る単元は `CompleteSheet`、暗記と単元のない課題は即完了）。
     今日完了したものはチェック済みで残し、四角でチェックを外せる・「アーカイブへ」で消せる（`TaskCheck.tsx` の `useTaskActions`）。
   - 今日提出の課題：締切が今日の課題を、未完了・完了済み・アーカイブ済みすべて（`assignmentsDueOn`）。
-- カレンダー（v0.11〜、`CalendarScreen`）：ホームのカレンダーはそのまま残し、月全体を大きく見るタブを別に置いた。
-  マスに予定（◆金茶）・タスクの名前・「暗記 N」を出す（`calendar.ts` の `calendarDays`。数え方はホームの `calendarMarks` と同じ）。
-  日付を選ぶと、下（PC版で窓が広いときは右）に `DayPanel` を出す。中身はホームの `DaySheet` と同じ（`DaySheet.tsx` の `useDayDetail` を共有）。
+- カレンダー（v0.11〜、`CalendarScreen`・部品は `screens/calendar/`）：v0.15 で Google カレンダーと同じ使い方にした。ホームのカレンダーはそのまま別にある。
+  - 表示は スケジュール・日・3日・週・月・年（端末ごとに覚える）。月の日付を押すとその日の時間割へ。スマホ版は ≡（表示と出し分け）・月名（小さな月）・左右に払って前後へ、
+    PC版は左に作成・小さな月・カレンダーの一覧、空いたところを押す／なぞると作成、キーボード（t・j・k・c・d・w・m など）。
+  - 出すもの（`domain/events.ts` の `calendarItems`、`useCalendarItems`）：試験・目標（金の帯 ◆）、予定（選んだ色の帯）、Google（枠と ◇、見るだけ）、ToDo（丸）、学習（四角。月では暗記を「暗記 N」にまとめる）。
+    左のメニューで種類・カレンダーごとに出し分ける（端末ごと）。開く・チェックは `useItemSheets`（ホームの `DaySheet` と共通）。
+  - 作成（`CreateSheet`）：上で「予定／タスク／試験・目標／暗記／誕生日」を選ぶ。書いたタイトルは引き継ぐ。
+  - 時間割（`TimeGrid`）：ドラッグで移動（指は長押し）、PC版は下の端で長さ。繰り返しの予定は「この予定／これ以降／すべて」を選ぶ（`editEvent`・`deleteEvent`）。
+  - 予定の色は Google と同じ11色＋金茶を、漆黒になじむ色合いで（`eventStyle.ts`。利用者が選ぶ中身の色）。
 - リスト（v0.3〜、`ListsScreen`）：v0.14 で Google ToDo リストの配置にし、上で「ToDo」と「学習」を切り替える（部品は `screens/lists/`、骨組みは `board.tsx`）。
   スマホ版は上のタブ＋右下の「＋」、PC版は左の欄で並べるリストを選び、右に列で並べる。
   - **ToDo（v0.14〜、`TodoBoard`）**：自分で書くやること。学習のタスク（tasks）とは別のデータ（`todos`・`todoLists`）。Google ToDo リストと同じ機能：
@@ -47,10 +52,10 @@
   - **学習（`StudyBoard`）**：提出物（課題）／周回系（一周目〜四周目以降・解き直し）／暗記系（暗記）（`lists.ts` の `tasksByList`）。
     四角で完了、タップはホームと同じ `CompleteSheet`、「今日やる」でホームのチェックリストに入れる。今日の完了済みは「完了」に残る（`doneTasksByList`）。
   - ホームの「今日の ToDo」（`TodayTodos`）：やる日か期限が今日までのもの。ない日は欄ごと出さない。進み具合の輪は学習だけを数える。
-  - お知らせ（`ReminderCenter`、Shell）：時刻（終日は朝9時）が来た ToDo を、開いているあいだはその場で、閉じていた分は次に開いたときにまとめて出す。端末ごと。
+  - お知らせ（`ReminderCenter`、Shell）：時刻（終日は朝9時）が来た ToDo と、通知の時刻が来た予定（v0.15〜）を、開いているあいだはその場で、閉じていた分は次に開いたときにまとめて出す。端末ごと。
 - **Google のアプリに寄せる方針（v0.14〜、利用者と決めたこと）**：リスト → カレンダー → メモの順に1つずつ出す。配置と操作は Google に合わせ、
   色・明朝・直角の枠は今のまま。アイコンは自分で描く。予定はまずアプリに保存し、Google への書き込みは後で決める。
-  カレンダーの作成画面で「予定／タスク／試験・目標」を選ぶ（今の「予定」＝exams は「試験・目標」）。本物の通知は3つの画面ができてから決める。
+  範囲つきの exams は「試験・目標」、カレンダーの普通の予定は events（v0.15〜）。本物の通知は3つの画面ができてから決める。
   日時（`DateTimeSheet`）・繰り返し（`RepeatSheet`、計算は `domain/repeat.ts`）・選ぶメニュー（`MenuSheet`）は ToDo と予定で共通に使う。
 - 本棚（v0.4〜）：周回系・暗記系（v0.10 で復習系を周回系にまとめた）。「並べ替え」で ↑↓、「教科別にまとめる」（端末ごとの好みとして localStorage）。
   暗記の範囲は周回を点で表示（`LapDots`）、タップで名前とやる日の追加・取り消し（`ItemEditSheet`）。アーカイブした教材はアーカイブの画面で見る。
@@ -65,8 +70,8 @@
   v0.8〜 アーカイブしたメモとメモのゴミ箱。
   v0.6〜：タスクの「未完了に戻す」（`uncompleteTask`、すべての完了済みと照らし合わせる）、教材の「本棚に戻す」。
 - **Google カレンダー（v0.12〜、読むだけ・表示だけ）**：設定の「Google カレンダー」でつなぐと、Google の予定をホームとカレンダーのタブのマス（◇・銀鼠）と、
-  その日の欄（`DaySheet.tsx` の `GoogleEvents`）に出す。アプリの予定・タスクは作らず、Google カレンダーも変えない。
-  - サーバーがないので**自動では同期しない**。「同期」（設定・カレンダーのタブのマス目の下）を押したときだけ、ブラウザから Calendar API を呼ぶ。
+  その日の欄に出す。アプリの予定・タスクは作らず、Google カレンダーも変えない。
+  - サーバーがないので**自動では同期しない**。「同期」（設定・カレンダーのメニュー）を押したときだけ、ブラウザから Calendar API を呼ぶ。
     許可は `firebase.ts` の `requestCalendarAccess`（ログイン中のユーザーの再認証で `calendar.readonly` を足す。ログインと同じく Hosting のドメインではリダイレクト方式）。
     アクセストークン（1時間ほど）はメモリにだけ置き、50分で捨てる。リダイレクトから戻ったら `GoogleCalendarRedirect`（Shell）が同期を続ける。
   - 同期の手順とエラーの文言は `hooks/useGoogleCalendar.ts`、API は `data/googleCalendarApi.ts`、変換と日付わけは `domain/googleCalendar.ts`。
@@ -108,7 +113,8 @@ Windows で Node / Java を winget で入れた直後は、シェルの PATH を
 - `src/data/` … Firestore の読み書き。`onSnapshot` で全データをメモリに保持し、`ChangeSet` を `writeBatch` で保存する。
 - `src/screens/` … ホーム・リスト・本棚・アーカイブ・設定・使い方・ログインの各画面。`src/components/` … 共通部品。
 - 「予定」は v0.1 の「試験」を広げたもの。**保存先・型・関数名は互換のため exam のまま**（`exams` コレクション、`Exam`、`examIds`、
-  入力のシートは `screens/exams/ExamFormSheet.tsx`）。画面の文言だけ「予定」。タスク種別 `exam` の表示名は「仕上げ」。
+  入力のシートは `screens/exams/ExamFormSheet.tsx`）。画面の文言は v0.15 から「試験・目標」（それまでは「予定」）。タスク種別 `exam` の表示名は「仕上げ」。
+  このファイルで exams のことを「予定」と書いているところは、画面の「試験・目標」のこと。
   v0.6 で「予定」のタブはホームにまとめた（一覧は `screens/home/EventsSheet.tsx`）。
 
 ## 実装上の約束
@@ -120,7 +126,7 @@ Windows で Node / Java を winget で入れた直後は、シェルの PATH を
   それより前の完了済みは、アーカイブの画面を開いているあいだ（`status == done`）と JSON 書き出しのときだけ読む。
   メモ（v0.8〜）とメモのラベルはすべて購読する（添付の本体は除く。本体はメモを開いているあいだだけ `useAttachmentBodies` で読む）。
   今日提出の課題は、ホームを開いているあいだ `dueDate == 今日` で読む（`data/queries.ts`。どちらも1フィールドなので複合インデックスは不要）。
-  ToDo とそのリスト（v0.14〜）も、完了したものを含めてすべて購読する。
+  ToDo とそのリスト（v0.14〜）、カレンダーの予定と自分のカレンダー（v0.15〜）も、すべて購読する。
   Google カレンダーの写し（v0.12〜、`googleCalendar/main`）も購読する（ドキュメント1つ）。
 - Firestore の Timestamp（`createdAt`, `completedAt`）は domain 側ではミリ秒の数値で扱い、data 層で変換する。
 - Firebase の接続設定は `.env`（`VITE_FIREBASE_*`）から読む。コミットするのは `.env.example` だけ。
@@ -158,11 +164,16 @@ Windows で Node / Java を winget で入れた直後は、シェルの PATH を
   - `repeat`：`freq('day'|'week'|'month'|'year'), interval, weekdays[](0=日), monthly('day'|'nth'|'last'), end{type:'never'|'until'|'count'}`。`repeatStart` から数える。
   - 繰り返しは未完了を1つだけ持つ。完了すると、今日以降の次の回を作る（`createdFrom` が前の回）。未完了に戻すと、作った次の回を消す。
   - 親を完了するとサブタスクも完了。変更は `TodoChanges` で返し、`invertTodoChanges` で「元に戻す」を作る。
+- `calendars/{id}` 自分のカレンダー（v0.15〜）：`name, color, order, createdAt`。「マイカレンダー」（`default`）と「誕生日」（`birthday`）は保存されていなくてもある（`visibleCalendars`）。
+- `events/{id}` カレンダーの予定（v0.15〜）：`calendarId, title, startDate, endDate, startTime|null, endTime|null, location, description, color|null,
+  reminders[]（何分前。終日は 0:00 から数え、当日の朝9時は −540）, busy, repeat|null, exdates[], seriesId|null, originalDate|null, createdAt, updatedAt`
+  - 終わりの `00:00` はその日の 24:00（`endToSaved`・`endToForm`）。繰り返しは1つの予定のまま持ち、表示のときに展開する（`expandEvents`）。
+  - 1回だけ直した予定は、元の `exdates` にその日を足し、別の予定（`seriesId`・`originalDate` つき）にする。変更は `EventChanges` で返し、`invertEventChanges` で「元に戻す」。
 - `googleCalendar/main` Google カレンダーから最後に同期した予定の写し（v0.12〜）：`syncedAt, rangeStart, rangeEnd,
   calendars{id,name,primary,shown}[], events{id,calendarId,title,startDate,endDate,startTime|null,endTime|null}[], truncated`
   - 同期のたびに丸ごと置き換える。日付・時刻は日本時間（終日の予定の `endDate` はその日を含む）。ないときは「つないでいない」。
   - 1件 1MB の上限に収まるよう、遠い先の予定から省く（`fitEvents`、省いたら `truncated`）。JSON の書き出しには入れない（同期で作り直せる）。
-- リセット（v0.7〜、設定のいちばん下）：`data/commands.ts` の `resetAllData` が教材（単元・範囲も）・予定・タスク・メモ（添付も）・ラベル・ToDo とリスト・設定・
+- リセット（v0.7〜、設定のいちばん下）：`data/commands.ts` の `resetAllData` が教材（単元・範囲も）・予定・タスク・メモ（添付も）・ラベル・ToDo とリスト・カレンダーの予定・設定・
   Google カレンダーの写しをすべて消す。
   消し残しがないよう `getDocsFromServer` で一覧を読むので、オンラインのときだけ。確認のシートで「リセット」と入力してから実行する。
 - `settings/main` 設定：`cycleIntervalDays(7), examLeadDays(3)`（v0.6 で `memorizeIntervals` をなくした。古い値は読まない）

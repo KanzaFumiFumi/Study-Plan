@@ -77,8 +77,8 @@ function TaskSettings() {
     >
       <DaysRow label="定例周回の間隔" hint="周回系の単元を完了してから、次の周までの日数（初期値 7）" value={cycle} onChange={setCycle} />
       <DaysRow
-        label="予定の何日前までに仕上げるか"
-        hint="新しい予定の最初の値（初期値 3）。予定ごとに変えられます"
+        label="試験・目標の何日前までに仕上げるか"
+        hint="新しい試験・目標の最初の値（初期値 3）。1つずつ変えられます"
         value={lead}
         onChange={setLead}
       />
@@ -294,7 +294,7 @@ function ResetGroup() {
  * 消し残しがないようサーバーの一覧を読んで消すので、インターネットにつながっているときだけ実行できる。
  */
 function ResetSheet({ onClose }: { onClose: () => void }) {
-  const { uid, materials, exams, openTasks, notes, todos, googleCalendar } = useData()
+  const { uid, materials, exams, events, openTasks, notes, todos, googleCalendar } = useData()
   const toast = useToast()
   const exporter = useExportJson()
   const [word, setWord] = useState('')
@@ -334,7 +334,7 @@ function ResetSheet({ onClose }: { onClose: () => void }) {
           <p className="text-sm font-semibold text-red-700">この操作は元に戻せません</p>
           <ul className="mt-2 space-y-1 text-sm text-stone-600">
             <li>教材 {materials.length}冊（単元・範囲・周回の記録を含む）</li>
-            <li>予定 {exams.length}件</li>
+            <li>試験・目標 {exams.length}件と、カレンダーの予定 {events.length}件</li>
             <li>タスク すべて（未完了 {openTasks.length}件と、完了済み・アーカイブ）</li>
             <li>メモ {notes.length}件（ラベル・画像・手書き・録音を含む）</li>
             <li>ToDo {todos.length}件（完了済みと、リストを含む）</li>
